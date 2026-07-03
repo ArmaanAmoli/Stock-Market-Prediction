@@ -1,0 +1,32 @@
+# Data & analysis
+pandas>=2.2,<3.0
+numpy>=2.4.6
+matplotlib>=3.9
+seaborn>=0.13
+
+# Data source
+yfinance>=0.2.50
+
+# ML
+scikit-learn>=1.9.0
+joblib>=1.4
+ta>=0.11
+
+# Backend
+fastapi>=0.139.0
+uvicorn[standard]>=0.30
+pydantic>=2.13.3
+python-dotenv>=1.0
+
+# Database
+sqlalchemy>=2.0
+psycopg2-binary>=2.9
+alembic>=1.14
+
+# Notebooks
+jupyter>=1.0
+notebook>=7.0
+ipykernel>=6.29
+
+# Testing
+pytest>=8.0
