@@ -54,7 +54,7 @@ Here is a video on how to create a branch of github webinterface.
     **Create a virtual environment and install dependencies**
     ```
     python -m venv notebookvenv
-    source notebookvenv/bin/activate
+    .\notebookvenv\Scripts\activate.ps1
     pip install -r requirement.txt
     ```
     
@@ -62,7 +62,7 @@ Here is a video on how to create a branch of github webinterface.
 - If you are working on the **backend** folder navigate to **`./Stock-Market-Prediction/backend`**
     ```
     python -m venv backendvenv
-    source backendvenv/bin/activate
+    .\backendvenv\Scripts\activate.ps1
     pip install -r requirement.txt
     ```
 
