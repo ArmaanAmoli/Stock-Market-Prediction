@@ -13,4 +13,4 @@ if(not DATABASE_URL):
 
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine) # session maker that will initiate session (temp connection to execute queries)
-Base=declarative_base()
+Base=declarative_base() #Any class that inherits from base becomes a database table.
