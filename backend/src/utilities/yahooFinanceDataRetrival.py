@@ -146,14 +146,14 @@ async def last_candle(ticker , interval):
     output["timestamp"] = time.time()
     return output
 
-async def get_quote(ticker):
+async def get_quote(ticker:str):
     
     if(ticker in tickerCache):
         
         currentTime = datetime.datetime.now()
         timeDifference = currentTime - tickerCache[ticker]["time"]
         timeDifferenceInSeconds = timeDifference.total_seconds()
-        if(timeDifferenceInSeconds < 15):
+        if(timeDifferenceInSeconds < 15 and tickerCache[ticker]["quote"]):
             return tickerCache[ticker]["quote"]
      # LOGIC
     def _fetch():
