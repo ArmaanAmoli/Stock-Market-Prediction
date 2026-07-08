@@ -1,10 +1,11 @@
-import { quote, subscriptionMessage } from "@/types/types";
+import { quote, subscriptionMessage  , dynamicQuote} from "@/types/types";
+import { Dispatch, SetStateAction } from "react";
 
 class WebSocketManager{
     private ws:WebSocket;
     private shouldReconnect:boolean;
     private reconnectTimer:NodeJS.Timeout | null;
-    subscribers = [
+    public subscribers = [
     //Banking & Financial Services
     "HDFCBANK.NS",
     "ICICIBANK.NS",
@@ -34,7 +35,7 @@ class WebSocketManager{
         this._open();
     }
     tickerList:string[] = []
-    dataMap:Map<string , quote> = new Map()
+    dataRecord:Record<string , dynamicQuote> = {}
 
     _open(){
         this.ws.onopen = ()=>{
@@ -49,7 +50,9 @@ class WebSocketManager{
 
         this.ws.onmessage = (event) =>{
             const data = JSON.parse(event.data) as quote;
-            this.dataMap.set(data.ticker , data);
+            this.dataRecord[data.ticker].quote = data;
+
+            this.dataRecord[data.ticker].handlers.forEach(handler=>{handler(data)});
         }
 
         this.ws.onclose= ()=>{
@@ -66,6 +69,15 @@ class WebSocketManager{
             }
         }
     
+    }
+
+    addHandler(ticker:string , handler:Dispatch<SetStateAction<quote|undefined>>):boolean{
+        if(!handler) return false;
+        if(this.dataRecord[ticker]){
+            this.dataRecord[ticker].handlers.push(handler);
+            return true;
+        }
+        return false;
     }
 
     disconnect(){

@@ -1,6 +1,16 @@
+
 import Image from "next/image";
+import { wsManager } from "@/lib/webSockets";
+
 import { TickerContainer } from "@/components/ticker";
+import { useEffect } from "react";
 export default function Home() {
+  
+  useEffect(()=>{
+    //clean up for websocket when unmount
+    return ()=> wsManager.disconnect();
+  } , [])
+
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-white font-sans min-h-[600px] min-w-[900px] text-black p-0.5 gap-0.5 ">
       <div className="flex w-full h-[48px] border border-black/10">
@@ -19,7 +29,7 @@ export default function Home() {
         </div>
 
         <div className="flex flex-col border border-black/10 w-[320px]">
-          <TickerContainer></TickerContainer>
+          <TickerContainer ticker={"RELIANCE.NS"} />
         </div>
       </div>
 
