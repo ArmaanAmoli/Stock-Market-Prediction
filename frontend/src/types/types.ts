@@ -1,3 +1,4 @@
+import { Dispatch , SetStateAction , useState } from "react";
 
 export interface quote{
     ticker:string
@@ -9,4 +10,13 @@ export interface quote{
 export interface subscriptionMessage{
     action : "subscribe" | "unsubscribe";
     ticker : string;
+}
+
+export interface dynamicQuote{
+    quote:quote;
+    handlers:Dispatch<SetStateAction<quote | undefined>>[];
+}
+
+export interface tickerContainerProps{
+    ticker:string;
 }
