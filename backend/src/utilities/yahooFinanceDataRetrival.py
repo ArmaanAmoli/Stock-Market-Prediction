@@ -7,7 +7,7 @@ import pandas as pd
 import datetime
 from talib import MA_Type
 import time
-
+from typing import Optional , Any
 tickerCache = {}
 
 def _normalize_history_period(interval: str, timeperiod: int) -> str:
@@ -146,7 +146,7 @@ async def last_candle(ticker , interval):
     output["timestamp"] = time.time()
     return output
 
-async def get_quote(ticker:str):
+async def get_quote(ticker:str) -> Optional[dict[str, Any]]:
     
     if(ticker in tickerCache):
         
@@ -186,6 +186,7 @@ async def get_quote(ticker:str):
                 "quote":response,
                 "time":datetime.datetime.now()
             }
+            if(response is None) :return {}
             return response
         except Exception as e:
             print("An error occured in get_quote function in data.py :\n ",e)
