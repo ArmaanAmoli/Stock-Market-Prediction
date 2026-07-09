@@ -1,14 +1,15 @@
-
+"use client"
 import Image from "next/image";
 import { wsManager } from "@/lib/webSockets";
 
 import { TickerContainer } from "@/components/ticker";
 import { useEffect } from "react";
 export default function Home() {
-  
+
   useEffect(()=>{
     //clean up for websocket when unmount
-    return ()=> wsManager.disconnect();
+    wsManager.connect('quote' , 'ws://127.0.0.1:8000/ws/quote')
+    return ()=> wsManager.disconnect('quote');
   } , [])
 
   return (

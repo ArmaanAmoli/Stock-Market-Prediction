@@ -9,47 +9,21 @@ import uvicorn
 from collections import defaultdict
 import json
 import datetime
-import jwt
 import os
 from typing import Annotated, List
-
-JWT_SECRET = os.getenv('JWT_SECRET')
-'''
-This is an under development websocket server whose purpose
-is to reduce constant http polling.
-'''
-
-async def verifyJWT(websocket:WebSocket):
-    subprotocols = websocket.headers.get("sec-websocket-protocol")
-    print(subprotocols)
-    if subprotocols:
-        # Clean the header string (browsers separate multiple protocols with commas)
-        token = [p.strip() for p in subprotocols.split(",")][0]
-        
-        # IMPORTANT: You must accept the matching subprotocol during handshake!
-        await websocket.accept(subprotocol=token)
-        print(f"Token successfully received via subprotocol: {token}")
-    else:
-        await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
-        return False
-
-    try:
-        decoded_payload = jwt.decode(token , JWT_SECRET , algorithms = ["HS256"])
-        return True
-    except jwt.ExpiredSignatureError:
-        # await websocket.send_text("Auth falied : Expired Session")
-        await websocket.close()
-        return False
-    except jwt.InvalidTokenError:
-        await websocket.close()
-        return False
 
 ticker_subscribers:dict[str , list[WebSocket]] = defaultdict(list)
 fetcher_tasks: dict[str, asyncio.Task] = {} # stores all the fetch_broadcast() running for different tickers
 
 
 app = FastAPI()
-app.add_middleware(CORSMiddleware)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],      # Allows all origins
+    allow_credentials=True,
+    allow_methods=["*"],      # Allows all methods (GET, POST, etc.)
+    allow_headers=["*"],      # Allows all headers
+)
 
 async def fetch_and_broadcast(ticker:str):
     while True:
@@ -84,7 +58,7 @@ def stop_fetcher(ticker:str):
 @app.websocket("/ws/quote")
 async def quote_ws(websocket: WebSocket): # This endpoint just maintains the ticker_subscriber dictionary
     subscribed:set[str] = set() # each user have their own subscribed set
-    # await websocket.accept() # Initial Handshake request by client
+    await websocket.accept() # Initial Handshake request by client
     try:
         while True:
             # msg-example: {action:"subscribe" or "unsubscribe" , ticker: "AAPL"}
@@ -197,7 +171,7 @@ async def BBAND_endpoint(
     ticker: str,
     period: Annotated[str, Query(..., description="e.g., '1d', '5d', '1mo', '3mo', '1y', 'max'")],
     interval: Annotated[str, Query(..., description="e.g., '1m', '5m', '1d', '1wk', '1mo'")],
-    matype:bool,
+    matype:int,
     timeperiod: int,
     stdUp:int,
     stdDown:int
@@ -205,7 +179,7 @@ async def BBAND_endpoint(
     try:
         data = await collect_data(ticker=ticker , interval=interval , period=period)
         data_df = format_data(data)
-        final_data = BBAND_(df = data_df,timeperiod=timeperiod , matype=MA_Type(matype) , stdDown=stdDown , stdUp=stdUp)
+        final_data = BBAND_(df = data_df,timeperiod=timeperiod , matype=matype , stdDown=stdDown , stdUp=stdUp)
         return final_data
     except Exception as e:
         print("Their was an error in the BBAND data endpoint" , e)
@@ -225,7 +199,7 @@ async def STOCH_endpoint(
         data = await collect_data(ticker=ticker , interval=interval , period=period)
         data_df = format_data(data)
         final_data = STOCH_(df=data_df , fastk_period = fastk_period , slowk_period = slowk_period ,
-           slowk_matype = MA_Type(slowk_matype) , slowd_period = slowd_period, slowd_matype=MA_Type(slowd_matype))
+           slowk_matype = slowk_matype , slowd_period = slowd_period, slowd_matype=slowd_matype)
         return final_data
     
     except Exception as e:
@@ -299,5 +273,4 @@ async def get_quote(ticker: str):
 
 
 if __name__ =="__main__":
-    print("Server Running in ws://0.0.0.0:8000")
-    uvicorn.run("websockets_server:app", host = "0.0.0.0" , port=8000, reload=True)
+    uvicorn.run("server:app", host = "localhost" , port=8000, reload=True)

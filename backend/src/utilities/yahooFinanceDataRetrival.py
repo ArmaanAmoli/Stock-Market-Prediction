@@ -289,7 +289,7 @@ def RSI_(df , timeperiod=14):
         print("Problem occured in RSI_",e)
         raise HTTPException(status_code=500 , detail=str(e))
     
-def BBAND_(df , timeperiod=20 , stdUp=2 , stdDown=2 , matype=MA_Type(0)):
+def BBAND_(df , timeperiod=20 , stdUp=2 , stdDown=2 , matype=0):
     try:
         data = df['Close'].to_numpy()
         time = df['Date'][timeperiod:].to_numpy()
@@ -350,7 +350,7 @@ def OBV_(df):
 # slowd_period: int= 3, 
 # slowd_matype: MA_Type = MA_Type.SMA
 def STOCH_(df , fastk_period: int= 5 , slowk_period: int= 3 ,
-           slowk_matype = MA_Type(0) , slowd_period: int= 3, slowd_matype=MA_Type(0)):
+           slowk_matype = 0 , slowd_period: int= 3, slowd_matype=0):
     try:
         close = df['Close'].to_numpy().reshape(-1,len(df))[0].astype(np.float64)
         high = df['High'].to_numpy().reshape(-1,len(df))[0].astype(np.float64)
