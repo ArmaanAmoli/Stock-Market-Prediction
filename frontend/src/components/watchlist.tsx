@@ -3,6 +3,8 @@ import { TickerContainer } from './ticker'
 
 export function Watchlist() {
 
+    let i = 0;
+
     return (
         <div className="flex flex-col flex-1 w-full">
 
@@ -14,7 +16,7 @@ export function Watchlist() {
             </div>
 
             <div className="flex flex-col flex-1 w-full">
-                {wsManager.subscribers.map((ticker) => (<TickerContainer ticker={ticker} />))}
+                {wsManager.subscribers.map((ticker) => (<TickerContainer ticker={ticker} key={i++}/>))}
 
             </div>
 
