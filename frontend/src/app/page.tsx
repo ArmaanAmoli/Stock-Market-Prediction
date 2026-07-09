@@ -4,7 +4,10 @@ import { wsManager } from "@/lib/webSockets";
 import { TickerContainer} from "@/components/ticker";
 import {Watchlist} from "@/components/watchlist";
 import { useEffect } from "react";
+import {CandleStickChartComponent} from "../components/stockChart"
 export default function Home() {
+
+  
 
   useEffect(()=>{
     //clean up for websocket when unmount
@@ -21,8 +24,9 @@ export default function Home() {
         <div className="flex flex-col flex-1 gap-0.5">
 
           <div className="flex flex-1 border border-black/10">
-            chart
+            <CandleStickChartComponent ticker={"RELIANCE.NS"}  interval= {"1h"} />
           </div>
+
           <div className="w-full h-[200px] border border-black/10">
             info
           </div>
