@@ -16,6 +16,6 @@ export function useTicker(ticker:string){
         }
         wsManager.addHandler(ticker , setQuote);
     })
-
-    return quote;
+    if(quote)
+        return quote;
 }
