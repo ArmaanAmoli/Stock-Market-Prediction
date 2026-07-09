@@ -1,8 +1,8 @@
 "use client"
 import Image from "next/image";
 import { wsManager } from "@/lib/webSockets";
-
-import { TickerContainer } from "@/components/ticker";
+import { TickerContainer} from "@/components/ticker";
+import {Watchlist} from "@/components/watchlist";
 import { useEffect } from "react";
 export default function Home() {
 
@@ -29,8 +29,9 @@ export default function Home() {
 
         </div>
 
-        <div className="flex flex-col border border-black/10 w-[320px]">
-          <TickerContainer ticker={"RELIANCE.NS"} />
+        <div className="flex flex-col border border-black/10 w-[360px]">
+          {/* <TickerContainer ticker={"RELIANCE.NS"} /> */}
+          <Watchlist/>
         </div>
       </div>
 
