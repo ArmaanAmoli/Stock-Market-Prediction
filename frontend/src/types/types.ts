@@ -14,7 +14,7 @@ export interface subscriptionMessage{
 
 export interface dynamicQuote{
     quote:quote;
-    handlers:Dispatch<SetStateAction<quote | undefined>>[];
+    handlers:Dispatch<SetStateAction<quote>>[];
 }
 
 export interface tickerContainerProps{

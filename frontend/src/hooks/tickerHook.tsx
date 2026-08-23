@@ -9,13 +9,13 @@ because our websocket have access to it setState function.
 */
 
 export function useTicker(ticker:string){
-    const [quote , setQuote] = useState<quote>();
+    const [quote , setQuote] = useState<quote>({ticker:ticker , currentPrice:0 , change:0 , percentChange:0});
     useEffect(()=>{
         if(!setQuote){
             return
         }
-        wsManager.addHandler(ticker , setQuote);
-    })
-    if(quote)
-        return quote;
+        let added:boolean = wsManager.addHandler(ticker , setQuote);
+        
+    },)
+    return quote
 }

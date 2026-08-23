@@ -108,11 +108,17 @@ class WebSocketManager {
 
     }
 
-    addHandler(ticker: string, handler: Dispatch<SetStateAction<quote | undefined>>): boolean {
+    addHandler(ticker: string, handler: Dispatch<SetStateAction<quote>>): boolean {
         if (!handler) return false;
         if (this.dataRecord[ticker]) {
             this.dataRecord[ticker].handlers.push(handler);
             return true;
+        }
+        else{
+            this.dataRecord[ticker] = {quote:{ticker:ticker , currentPrice:0 , change:0 , percentChange:0} , handlers:[handler]}
+        /* if the data record dont exist we need to define this default state otherwise watchlist won't update
+        because in the watchlist code we dont have polling to constantly check if the ws is connected, this default state 
+        at least provide us with the handler function for that particular watchlist row so that we can update it when ws is available*/
         }
         return false;
     }
