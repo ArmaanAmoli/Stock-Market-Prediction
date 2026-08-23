@@ -1,4 +1,4 @@
-"use client"
+'use client';
 import Image from "next/image";
 import { wsManager } from "@/lib/webSockets";
 import { TickerContainer } from "@/components/ticker";
