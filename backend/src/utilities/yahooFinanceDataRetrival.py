@@ -218,6 +218,7 @@ async def collect_data(ticker , interval , period):
 
 async def get_data(ticker , interval , period):
     try:
+        print("get_data called for " , ticker , interval , period)
         stock = yf.Ticker(ticker)
         df = await collect_data(ticker , interval , period)
     
