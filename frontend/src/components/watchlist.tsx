@@ -1,3 +1,5 @@
+"use client"
+
 import { wsManager } from '../lib/webSockets'
 import { useContext } from 'react'
 import { WatchlistContext } from '../context/watchlist'
