@@ -1,3 +1,4 @@
+"use client"
 import { useTicker } from "@/hooks/tickerHook";
 import { WatchlistQuote } from "@/types/types";
 import { TickerContainerProps } from "@/types/types";
