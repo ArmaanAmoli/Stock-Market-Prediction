@@ -1,5 +1,6 @@
-import { createChart, ColorType, CandlestickSeries, LineSeries, HistogramSeries, LineStyle } from "lightweight-charts";
-import { useEffect, useRef, useState, useContext } from "react";
+import { createChart, ColorType, CandlestickSeries} from "lightweight-charts";
+import type { IChartApi, ISeriesApi, CandlestickData, Time } from "lightweight-charts";
+import { useEffect, useRef, useState} from "react";
 import { fetchData } from '@/lib/fetchData'
 import { useCallback } from "react";
 import { CrosshairMode } from "lightweight-charts";
@@ -13,6 +14,24 @@ const INTERVAL_SECONDS = {
     "1wk": 86400 * 7
 };
 
+const API_INTERVALS = {
+    "15m": { interval: "15m", period: "60d" },
+    "30m": { interval: "30m", period: "60d" },
+    "1h": { interval: "60m", period: "730d" },
+    "1d": { interval: "1d", period: "max" },
+    "1wk": { interval: "1wk", period: "max" }
+} as const;
+
+type ChartCandle = CandlestickData<Time>;
+
+interface HistoricalQuote {
+    Date: string;
+    Open: number;
+    High: number;
+    Low: number;
+    Close: number;
+}
+
 export interface CandleStickChartParam {
     ticker: string;
     interval: "15m" | "30m" | "1h" | "1d" | "1wk";
@@ -23,69 +42,59 @@ export function CandleStickChartComponent(param: CandleStickChartParam) {
 
     const currentData = useTicker(ticker); // WS connection for realtime candle
 
-    const chartContainerRef = useRef(null);
-    const chartRef = useRef(null);
-    const seriesRef = useRef(null);
-    const bufferedCandleUpdaterRef = useRef(null);
-    const [data, SetData] = useState([]);
+    const chartContainerRef = useRef<HTMLDivElement>(null);
+    const chartRef = useRef< IChartApi>(null);
+    const seriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
+    const bufferedCandleUpdaterRef = useRef<((candle: ChartCandle) => void) | null>(null);
+    const [data, SetData] = useState<ChartCandle[]>([]);
 
     const paneManagerRef = useRef(null);
-    const ohlcvDataRef = useRef([]);
-    const indicatorHandlersRef = useRef(new Map()); // id -> { handler, properties }
-    const latestQuotePriceRef = useRef(null);
-    const lastAppliedQuotePriceRef = useRef(null);
+    const ohlcvDataRef = useRef<ChartCandle[]>([]);
+    const latestQuotePriceRef = useRef<number|null>(null);
+    const lastAppliedQuotePriceRef = useRef<number>(null);
     const [historyLoaded, setHistoryLoaded] = useState(false);
 
 
 
     // function to update chart
-    const mergePriceIntoLastCandle = useCallback((price: any) => {
-        if (!Number.isFinite(price)) return;
+    const mergePriceIntoLastCandle = useCallback((price: number) => {
 
         if (!seriesRef.current || !ohlcvDataRef.current.length) return;
 
         const intervalSec = INTERVAL_SECONDS[interval];
         const lastCandle = ohlcvDataRef.current[ohlcvDataRef.current.length - 1];
-        // @ts-ignore
-        const nextCandleTime = lastCandle.time + intervalSec;
-        // @ts-ignore
-        if (nextCandleTime <= lastCandle.time) {
+        
+        const lastCandleTime = Number(lastCandle.time);
+        const nextCandleTime = lastCandleTime + intervalSec;
+        if (nextCandleTime <= lastCandleTime) {
             return;
         }
 
         if (Math.floor(Date.now() / 1000) < nextCandleTime) {
             const updated = {
-                //@ts-ignore
                 ...lastCandle,
-                //@ts-ignore
                 high: Math.max(lastCandle.high, price),
-                //@ts-ignore
                 low: Math.min(lastCandle.low, price),
                 close: price,
             };
-            //@ts-ignore
             ohlcvDataRef.current[ohlcvDataRef.current.length - 1] = updated;
-            //@ts-ignore
-            const updater = bufferedCandleUpdaterRef.current ?? ((p) => seriesRef.current.update(p));
+            const updater = bufferedCandleUpdaterRef.current ?? ((p: ChartCandle) => seriesRef.current!.update(p));
             updater(updated);
         } else {
             const newCandle = {
-                time: nextCandleTime,
-                //@ts-ignore
+                time: nextCandleTime as Time,
                 open: lastCandle.close,
                 high: price,
                 low: price,
                 close: price,
             };
-            //@ts-ignore
             ohlcvDataRef.current.push(newCandle);
-            //@ts-ignore
-            const updater = bufferedCandleUpdaterRef.current ?? ((p) => seriesRef.current.update(p));
+            const updater = bufferedCandleUpdaterRef.current ?? ((p: ChartCandle) => seriesRef.current!.update(p));
             updater(newCandle);
         }
     }, [interval]);
 
-    const applyQuoteToChart = useCallback((price: any) => {
+    const applyQuoteToChart = useCallback((price: number) => {
         if (!Number.isFinite(price)) return;
         if (lastAppliedQuotePriceRef.current === price) return;
 
@@ -96,24 +105,39 @@ export function CandleStickChartComponent(param: CandleStickChartParam) {
 
     //fetching Historical data
     useEffect(() => {
+        let cancelled = false;
+
         const getData = async () => {
             setHistoryLoaded(false);
-            const rawData = await fetchData(ticker, interval, "max");
-            console.log("RAW DATA ", rawData)
-            const finalData = rawData.map((quote: any) => {
-                return ({
-                    time: (new Date(quote.Date)).getTime() / 1000,
-                    open: quote.Open,
+            const request = API_INTERVALS[interval];
+            const rawData = await fetchData(ticker, request.interval, request.period);
+            if (cancelled) return;
+
+            const finalData = rawData.flatMap((quote: HistoricalQuote) => {
+                const time = new Date(quote.Date).getTime() / 1000;
+                const values = [quote.Open, quote.High, quote.Low, quote.Close];
+                if (!Number.isFinite(time) || values.some((value) => !Number.isFinite(value))) {
+                    return [];
+                }
+
+                const quoteFinal: ChartCandle = {
+                    time: time as Time,
                     high: quote.High,
-                    low: quote.Low,
-                    close: quote.Close
-                });
+                    close: quote.Close,
+                    open: quote.Open,
+                    low: quote.Low
+                };
+                return [quoteFinal];
             });
             ohlcvDataRef.current = finalData
             SetData(finalData);
             setHistoryLoaded(true);
         }
         getData();
+
+        return () => {
+            cancelled = true;
+        };
     }, [ticker, interval]);
 
     //Creating the chart
@@ -123,9 +147,7 @@ export function CandleStickChartComponent(param: CandleStickChartParam) {
         const chart = createChart(chartContainerRef.current, {
             autoSize: true,
             layout: {
-                // @ts-ignore
-                type: ColorType.Solid,
-                color: '#FFFFFF', // Your clean white background
+                background: { type: ColorType.Solid, color: '#FFFFFF' },
                 textColor: 'black',
             },
             grid: {
@@ -137,9 +159,7 @@ export function CandleStickChartComponent(param: CandleStickChartParam) {
                 timeVisible: true,
                 secondsVisible: false,
             },
-            // @ts-ignore
             width: chartContainerRef.current.clientWidth,
-            // @ts-ignore
             height: chartContainerRef.current.clientHeight,
 
             crosshair: { mode: CrosshairMode.Normal },
@@ -154,16 +174,13 @@ export function CandleStickChartComponent(param: CandleStickChartParam) {
             wickUpColor: '#26a69a',
             wickDownColor: '#ef5350',
         }, 0);
-        // @ts-ignore
         chartRef.current = chart; // Saving the chart object accross rerender
-        // @ts-ignore
         seriesRef.current = series;
         // Create a buffered updater for the main candlestick series to avoid
         // blocking the main thread when many quote updates arrive.
 
         const handleResize = () => {
-            //@ts-ignore
-            chart.applyOptions({ width: chartContainerRef.current.clientWidth });
+            chart.applyOptions({ width: chartContainerRef.current?.clientWidth });
         }
         window.addEventListener('resize', handleResize);
 
@@ -179,17 +196,14 @@ export function CandleStickChartComponent(param: CandleStickChartParam) {
     // Set candle data when fetched or ticker/interval changes
     useEffect(() => {
         if (!seriesRef.current || !data.length) return;
-        //@ts-ignore
         seriesRef.current.setData(data);
     }, [data]);
 
     // Websockts updating candlestick
     useEffect(() => {
-        //@ts-ignore
         if (!currentData) return
         const price = Number(currentData.currentPrice);
         if (!Number.isFinite(price) || price === 0) return;
-        //@ts-ignore
         latestQuotePriceRef.current = price;
         if (seriesRef.current && historyLoaded) {
             applyQuoteToChart(price);
