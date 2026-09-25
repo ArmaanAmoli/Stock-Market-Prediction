@@ -1,10 +1,10 @@
 import {createContext , JSX, ReactElement, useContext , useState} from 'react'
-import { quote } from '@/types/types';
+import { WatchlistQuote } from '@/types/types';
 import React from 'react';
 import { wsManager } from '@/lib/webSockets';
 import { useTicker } from '@/hooks/tickerHook';
 
-export const WatchlistContext = createContext<Record<string , quote>>({});
+export const WatchlistContext = createContext<Record<string , WatchlistQuote>>({});
 
 interface WatchlistContextComponentArg{
     children:React.JSX.Element
@@ -14,7 +14,7 @@ export function WatchlistContextComponent({children}:WatchlistContextComponentAr
 
     //we will create a hashmap cosisting of state of all the symbols
 
-    const quotes:Record<string , quote> = {}
+    const quotes:Record<string , WatchlistQuote> = {}
 
     wsManager.subscribers.forEach(ticker=>{
         quotes[ticker] = useTicker(ticker)

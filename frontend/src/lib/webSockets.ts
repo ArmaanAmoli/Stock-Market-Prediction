@@ -1,8 +1,8 @@
-import { quote, subscriptionMessage, dynamicQuote, wsConnection } from "@/types/types";
+import { WatchlistQuote, SubscriptionMessage, DynamicQuote, WsConnection } from "@/types/types";
 import { Dispatch, SetStateAction } from "react";
 
 class WebSocketManager {
-    private connections: Record<string, wsConnection> = {};
+    private connections: Record<string, WsConnection> = {};
     public subscribers = [
         //Banking & Financial Services
         "HDFCBANK.NS",
@@ -27,14 +27,14 @@ class WebSocketManager {
     ]
 
     tickerList: string[] = []
-    dataRecord: Record<string, dynamicQuote> = {}
+    dataRecord: Record<string, DynamicQuote> = {}
 
     constructor() {
     }
 
 
     connect(name: string, url: string, shouldReconnect?: boolean) {
-        const wsCon: wsConnection = {
+        const wsCon: WsConnection = {
             name,
             url,
             wsObj: new WebSocket(url),
@@ -54,7 +54,7 @@ class WebSocketManager {
 
             console.log("WS connection successfull");
             for (const ticker of this.subscribers) {
-                const messageObj: subscriptionMessage = { action: "subscribe", ticker };
+                const messageObj: SubscriptionMessage = { action: "subscribe", ticker };
                 ws.send(JSON.stringify(messageObj));
             }
         }
@@ -66,7 +66,7 @@ class WebSocketManager {
     percentChange:number;
     ticker:string; */
             if (data.ticker && data.change && data.percentChange && data.ticker) {
-                data = data as quote
+                data = data as WatchlistQuote
             }
 
             // 1. Ensure the entry for this specific ticker exists in the record
@@ -108,7 +108,7 @@ class WebSocketManager {
 
     }
 
-    addHandler(ticker: string, handler: Dispatch<SetStateAction<quote>>): boolean {
+    addHandler(ticker: string, handler: Dispatch<SetStateAction<WatchlistQuote>>): boolean {
         if (!handler) return false;
         if (this.dataRecord[ticker]) {
             this.dataRecord[ticker].handlers.push(handler);
