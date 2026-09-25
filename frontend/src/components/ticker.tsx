@@ -1,10 +1,11 @@
+"use client"
 import { useTicker } from "@/hooks/tickerHook";
-import { quote } from "@/types/types";
-import { tickerContainerProps } from "@/types/types";
+import { WatchlistQuote } from "@/types/types";
+import { TickerContainerProps } from "@/types/types";
 import { useState } from "react";
 import Link from 'next/link'
 
-export function TickerContainer({ ticker, currentPrice, change, percentChange }: quote) {
+export function TickerContainer({ ticker, currentPrice, change, percentChange }: WatchlistQuote) {
 
     // add a onclick to the div such that it navigates to the chart page of that ticker
     return (

@@ -27,34 +27,5 @@ export default function Home() {
     return () => wsManager.disconnect('quote');
   }, [])
 
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-white font-sans min-h-[600px] min-w-[900px] text-black p-0.5 gap-0.5 ">
-      <div className="flex w-full h-[48px] border border-black/10">
-        <h1>{tick}</h1>
-      </div>
-      <div className="flex flex-1  w-full gap-1">
-        <div className="flex flex-col flex-1 gap-0.5">
-
-          <div className="flex flex-1 border border-black/10">
-            <CandleStickChartComponent ticker={tick} interval={"1h"} />
-          </div>
-
-          <div className="w-full h-[200px] border border-black/10">
-            info
-          </div>
-
-        </div>
-        <WatchlistContextComponent>
-
-          <div className="flex flex-col border border-black/10 w-[360px]">
-            {/* watchlist should only render when we are sure websockets are connected*/}
-            <Watchlist />
-          </div>
-
-        </WatchlistContextComponent>
-
-      </div>
-
-    </div>
-  );
+  return (<CandleStickChartComponent ticker={tick} interval={"1h"} />);
 }

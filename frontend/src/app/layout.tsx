@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { WatchlistContextComponent } from "../context/watchlist"
+import { Watchlist } from "@/components/watchlist";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,7 +29,38 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <div className="flex flex-col flex-1 items-center justify-center bg-white font-sans min-h-[600px] min-w-[900px] text-black p-0.5 gap-0.5 ">
+      <div className="flex w-full h-[48px] border border-black/10">
+        Navbar
+      </div>
+      <div className="flex flex-1  w-full gap-1">
+        <div className="flex flex-col flex-1 gap-0.5">
+
+          <div className="flex flex-1 border border-black/10">
+            {/* <CandleStickChartComponent ticker={"RELIANCE.NS"} interval={"1h"} /> */}
+          {children}
+
+          </div>
+
+          <div className="w-full h-[200px] border border-black/10">
+            info
+          </div>
+
+        </div>
+        <WatchlistContextComponent>
+
+          <div className="flex flex-col border border-black/10 w-[360px]">
+            {/* watchlist should only render when we are sure websockets are connected*/}
+            <Watchlist />
+          </div>
+
+        </WatchlistContextComponent>
+
+      </div>
+
+    </div>
+      </body>
     </html>
   );
 }
