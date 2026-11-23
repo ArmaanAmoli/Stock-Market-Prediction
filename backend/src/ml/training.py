@@ -46,6 +46,31 @@ def _atomic_json(path: Path, payload: dict) -> None:
     os.replace(temporary, path)
 
 
+def _model_comparison(model_rows: list[dict]) -> list[dict]:
+    fields = (
+        "cv_rmse", "cv_mae", "cv_mape_percent", "cv_r2",
+        "cv_directional_accuracy_percent", "test_rmse", "test_mae",
+        "test_mape_percent", "test_r2", "test_directional_accuracy_percent",
+    )
+    comparison = []
+    for row in model_rows:
+        item = {
+            "ticker": row["ticker"],
+            "family": row["family"],
+            "model_label": row["model_label"],
+            "selected_champion": bool(row["selected_champion"]),
+            "best_parameters": json.loads(row["best_parameters_json"]),
+            "candidates_evaluated": int(row["candidates_evaluated"]),
+            "cv_observations": int(row["cv_observations"]),
+            "interval_test_coverage": (
+                float(row["interval_test_coverage"]) if row["selected_champion"] else None
+            ),
+        }
+        item.update({field: float(row[field]) for field in fields})
+        comparison.append(item)
+    return comparison
+
+
 def _publish_production_registry(
     experiment_id: str,
     snapshot_manifest: dict,
@@ -144,6 +169,9 @@ def _publish_production_registry(
         }
         (staging_dir / "manifest.json").write_text(
             json.dumps(manifest, indent=2), encoding="utf-8"
+        )
+        (staging_dir / "model_comparison.json").write_text(
+            json.dumps(_model_comparison(model_rows), indent=2), encoding="utf-8"
         )
         os.replace(staging_dir, final_dir)
     except Exception:
