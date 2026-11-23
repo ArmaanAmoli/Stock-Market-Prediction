@@ -34,7 +34,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DATA_ROOT = PROJECT_ROOT / "data"
 SNAPSHOT_ROOT = DATA_ROOT / "snapshots"
 SNAPSHOT_POINTER = DATA_ROOT / "latest_snapshot.json"
-EXPERIMENT_ROOT = PROJECT_ROOT / "artifacts" / "experiments"
+EXPERIMENT_ROOT = PROJECT_ROOT / "artifacts" / "training"
 PRODUCTION_MODEL_ROOT = PROJECT_ROOT / "backend" / "models"
 REPORT_METRICS_ROOT = PROJECT_ROOT / "reports" / "metrics"
 
