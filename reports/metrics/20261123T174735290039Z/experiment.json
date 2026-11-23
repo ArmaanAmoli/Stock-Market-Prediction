@@ -1,0 +1,860 @@
+{
+  "schema_version": 1,
+  "experiment_id": "20261123T174735290039Z",
+  "snapshot_id": "20261123T161855497495Z",
+  "created_at": "2026-11-23T18:00:07.877237+00:00",
+  "stocks": 15,
+  "model_families": [
+    "linear_regression",
+    "ridge",
+    "svr_rbf",
+    "random_forest",
+    "extra_trees",
+    "hist_gradient_boosting"
+  ],
+  "evaluated_stock_model_combinations": 90,
+  "tuned_candidates": 825,
+  "max_candidates_per_family": 12,
+  "time_series_splits": 5,
+  "development_fraction": 0.8,
+  "production_registry": "backend/models/20261123T174735290039Z/manifest.json",
+  "all_fitted_models_local_archive": "artifacts/training/20261123T174735290039Z",
+  "stock_summaries": [
+    {
+      "ticker": "HDFCBANK.NS",
+      "slug": "hdfcbank",
+      "company": "HDFC Bank",
+      "sector": "Banking & Financial Services",
+      "champion": "ridge",
+      "champion_label": "Ridge Regression",
+      "champion_parameters": {
+        "alpha": 1000.0
+      },
+      "trained_at": "2026-11-23T17:47:35.348940+00:00",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "development_feature_start": "2017-09-11",
+      "development_feature_end": "2025-01-17",
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "training_data_through": "2026-11-23",
+      "interval_nominal_coverage": 0.9,
+      "interval_residual_log_lower": -0.024407694439138948,
+      "interval_residual_log_upper": 0.023729133366271544,
+      "interval_test_coverage": 0.9318681318681319,
+      "persistence_cv": {
+        "rmse": 10.08425733480983,
+        "mae": 7.100143675140662,
+        "mape_percent": 1.1082072020884963,
+        "r2": 0.9921487872476283,
+        "directional_accuracy_percent": 0.0
+      },
+      "historical_average_cv": {
+        "rmse": 10.085696047656533,
+        "mae": 7.0964198526195705,
+        "mape_percent": 1.1079507991129331,
+        "r2": 0.9921465468354603,
+        "directional_accuracy_percent": 51.85430463576159
+      },
+      "persistence_test": {
+        "rmse": 10.60069418537029,
+        "mae": 7.878874592201537,
+        "mape_percent": 0.9427245456590181,
+        "r2": 0.9883219652105211,
+        "directional_accuracy_percent": 0.8791208791208791
+      },
+      "historical_average_test": {
+        "rmse": 10.606138661377447,
+        "mae": 7.898454698630457,
+        "mape_percent": 0.9452529429525498,
+        "r2": 0.9883099665420314,
+        "directional_accuracy_percent": 47.25274725274725
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true
+    },
+    {
+      "ticker": "ICICIBANK.NS",
+      "slug": "icicibank",
+      "company": "ICICI Bank",
+      "sector": "Banking & Financial Services",
+      "champion": "svr_rbf",
+      "champion_label": "RBF Support Vector Regression",
+      "champion_parameters": {
+        "C": 0.1,
+        "epsilon": 0.2,
+        "gamma": "scale"
+      },
+      "trained_at": "2026-11-23T17:48:20.031036+00:00",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "development_feature_start": "2017-09-11",
+      "development_feature_end": "2025-01-17",
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "training_data_through": "2026-11-23",
+      "interval_nominal_coverage": 0.9,
+      "interval_residual_log_lower": -0.025310412140546253,
+      "interval_residual_log_upper": 0.030021917961831672,
+      "interval_test_coverage": 0.9648351648351648,
+      "persistence_cv": {
+        "rmse": 11.239037923292118,
+        "mae": 7.993085080582782,
+        "mape_percent": 1.296222299120429,
+        "r2": 0.9984049531850884,
+        "directional_accuracy_percent": 0.06622516556291391
+      },
+      "historical_average_cv": {
+        "rmse": 11.229101088957865,
+        "mae": 7.979716290314541,
+        "mape_percent": 1.2948163118322829,
+        "r2": 0.9984077724138184,
+        "directional_accuracy_percent": 52.317880794701985
+      },
+      "persistence_test": {
+        "rmse": 16.525756853959958,
+        "mae": 12.015114182695825,
+        "mape_percent": 0.8865889321840583,
+        "r2": 0.956166247776237,
+        "directional_accuracy_percent": 0.43956043956043955
+      },
+      "historical_average_test": {
+        "rmse": 16.513155174974138,
+        "mae": 12.058121472380062,
+        "mape_percent": 0.8900785598550686,
+        "r2": 0.9562330729475752,
+        "directional_accuracy_percent": 50.10989010989011
+      },
+      "baseline_outperformed_models": false,
+      "persistence_outperformed_on_test": true
+    },
+    {
+      "ticker": "SBIN.NS",
+      "slug": "sbin",
+      "company": "State Bank of India",
+      "sector": "Banking & Financial Services",
+      "champion": "random_forest",
+      "champion_label": "Random Forest",
+      "champion_parameters": {
+        "max_depth": 4,
+        "max_features": 1.0,
+        "min_samples_leaf": 5
+      },
+      "trained_at": "2026-11-23T17:49:10.303561+00:00",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "development_feature_start": "2017-09-11",
+      "development_feature_end": "2025-01-17",
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "training_data_through": "2026-11-23",
+      "interval_nominal_coverage": 0.9,
+      "interval_residual_log_lower": -0.034217051912556334,
+      "interval_residual_log_upper": 0.03087325059995214,
+      "interval_test_coverage": 0.967032967032967,
+      "persistence_cv": {
+        "rmse": 8.653238105452955,
+        "mae": 5.781443867462318,
+        "mape_percent": 1.4496168553787987,
+        "r2": 0.9979038233714836,
+        "directional_accuracy_percent": 0.4635761589403974
+      },
+      "historical_average_cv": {
+        "rmse": 8.649741677357499,
+        "mae": 5.772598992884524,
+        "mape_percent": 1.4480864482058489,
+        "r2": 0.9979055169918517,
+        "directional_accuracy_percent": 53.576158940397356
+      },
+      "persistence_test": {
+        "rmse": 13.25873203623533,
+        "mae": 9.299414330787913,
+        "mape_percent": 0.9939108388483278,
+        "r2": 0.9899728555680284,
+        "directional_accuracy_percent": 0.8791208791208791
+      },
+      "historical_average_test": {
+        "rmse": 13.23834209790512,
+        "mae": 9.274833061742665,
+        "mape_percent": 0.9918379876717959,
+        "r2": 0.99000367233801,
+        "directional_accuracy_percent": 53.62637362637363
+      },
+      "baseline_outperformed_models": false,
+      "persistence_outperformed_on_test": true
+    },
+    {
+      "ticker": "KOTAKBANK.NS",
+      "slug": "kotakbank",
+      "company": "Kotak Mahindra Bank",
+      "sector": "Banking & Financial Services",
+      "champion": "ridge",
+      "champion_label": "Ridge Regression",
+      "champion_parameters": {
+        "alpha": 1000.0
+      },
+      "trained_at": "2026-11-23T17:49:57.513453+00:00",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "development_feature_start": "2017-09-11",
+      "development_feature_end": "2025-01-17",
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "training_data_through": "2026-11-23",
+      "interval_nominal_coverage": 0.9,
+      "interval_residual_log_lower": -0.027957633236036346,
+      "interval_residual_log_upper": 0.024453756775064187,
+      "interval_test_coverage": 0.9296703296703297,
+      "persistence_cv": {
+        "rmse": 5.725539205641158,
+        "mae": 4.044395143622052,
+        "mape_percent": 1.230254870195726,
+        "r2": 0.9825830095402648,
+        "directional_accuracy_percent": 0.26490066225165565
+      },
+      "historical_average_cv": {
+        "rmse": 5.727978015723508,
+        "mae": 4.045722462394074,
+        "mape_percent": 1.2308918885161997,
+        "r2": 0.9825681687446801,
+        "directional_accuracy_percent": 50.9271523178808
+      },
+      "persistence_test": {
+        "rmse": 5.656827834615917,
+        "mae": 4.151528025197142,
+        "mape_percent": 1.012984096792353,
+        "r2": 0.9529205220008994,
+        "directional_accuracy_percent": 0.8791208791208791
+      },
+      "historical_average_test": {
+        "rmse": 5.652369223602854,
+        "mae": 4.153740552452673,
+        "mape_percent": 1.0135938876200425,
+        "r2": 0.9529947071668371,
+        "directional_accuracy_percent": 50.10989010989011
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true
+    },
+    {
+      "ticker": "AXISBANK.NS",
+      "slug": "axisbank",
+      "company": "Axis Bank",
+      "sector": "Banking & Financial Services",
+      "champion": "svr_rbf",
+      "champion_label": "RBF Support Vector Regression",
+      "champion_parameters": {
+        "C": 0.1,
+        "epsilon": 0.2,
+        "gamma": "scale"
+      },
+      "trained_at": "2026-11-23T17:50:42.949657+00:00",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "development_feature_start": "2017-09-11",
+      "development_feature_end": "2025-01-17",
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "training_data_through": "2026-11-23",
+      "interval_nominal_coverage": 0.9,
+      "interval_residual_log_lower": -0.030696982743205273,
+      "interval_residual_log_upper": 0.03045126416019742,
+      "interval_test_coverage": 0.945054945054945,
+      "persistence_cv": {
+        "rmse": 14.573155163145824,
+        "mae": 10.42422594487338,
+        "mape_percent": 1.4350168785142785,
+        "r2": 0.9953675528172811,
+        "directional_accuracy_percent": 0.1986754966887417
+      },
+      "historical_average_cv": {
+        "rmse": 14.576604398518342,
+        "mae": 10.420211140492206,
+        "mape_percent": 1.434845038386579,
+        "r2": 0.9953653597037895,
+        "directional_accuracy_percent": 51.72185430463576
+      },
+      "persistence_test": {
+        "rmse": 18.600089956914232,
+        "mae": 13.011741017772966,
+        "mape_percent": 1.0656357775559122,
+        "r2": 0.9684556266072207,
+        "directional_accuracy_percent": 0.6593406593406593
+      },
+      "historical_average_test": {
+        "rmse": 18.587829426982086,
+        "mae": 13.02420289345612,
+        "mape_percent": 1.0669205587918265,
+        "r2": 0.9684971988005572,
+        "directional_accuracy_percent": 49.45054945054945
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": false
+    },
+    {
+      "ticker": "TCS.NS",
+      "slug": "tcs",
+      "company": "Tata Consultancy Services",
+      "sector": "IT & Technology",
+      "champion": "svr_rbf",
+      "champion_label": "RBF Support Vector Regression",
+      "champion_parameters": {
+        "C": 0.1,
+        "epsilon": 0.2,
+        "gamma": "scale"
+      },
+      "trained_at": "2026-11-23T17:51:35.418117+00:00",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "development_feature_start": "2017-09-11",
+      "development_feature_end": "2025-01-17",
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "training_data_through": "2026-11-23",
+      "interval_nominal_coverage": 0.9,
+      "interval_residual_log_lower": -0.022914603730963296,
+      "interval_residual_log_upper": 0.023084598768407304,
+      "interval_test_coverage": 0.8769230769230769,
+      "persistence_cv": {
+        "rmse": 39.42937722550724,
+        "mae": 28.236249466449138,
+        "mape_percent": 1.0830201812381086,
+        "r2": 0.9971420412493138,
+        "directional_accuracy_percent": 0.1986754966887417
+      },
+      "historical_average_cv": {
+        "rmse": 39.454894420255904,
+        "mae": 28.272254917906,
+        "mape_percent": 1.084874643112179,
+        "r2": 0.9971383409277272,
+        "directional_accuracy_percent": 51.45695364238411
+      },
+      "persistence_test": {
+        "rmse": 43.60019285467289,
+        "mae": 31.11333705357187,
+        "mape_percent": 1.1496961330079774,
+        "r2": 0.9915659627428364,
+        "directional_accuracy_percent": 0.43956043956043955
+      },
+      "historical_average_test": {
+        "rmse": 43.83512036011348,
+        "mae": 31.459676850868718,
+        "mape_percent": 1.1623040058364036,
+        "r2": 0.9914748289527929,
+        "directional_accuracy_percent": 43.956043956043956
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true
+    },
+    {
+      "ticker": "INFY.NS",
+      "slug": "infy",
+      "company": "Infosys",
+      "sector": "IT & Technology",
+      "champion": "extra_trees",
+      "champion_label": "Extra Trees",
+      "champion_parameters": {
+        "max_depth": 4,
+        "max_features": 0.7,
+        "min_samples_leaf": 10
+      },
+      "trained_at": "2026-11-23T17:52:23.261431+00:00",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "development_feature_start": "2017-09-11",
+      "development_feature_end": "2025-01-17",
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "training_data_through": "2026-11-23",
+      "interval_nominal_coverage": 0.9,
+      "interval_residual_log_lower": -0.025764265197563124,
+      "interval_residual_log_upper": 0.024949615723709434,
+      "interval_test_coverage": 0.8615384615384616,
+      "persistence_cv": {
+        "rmse": 18.81573685598391,
+        "mae": 13.13750800328543,
+        "mape_percent": 1.2031552947528317,
+        "r2": 0.9975795792787487,
+        "directional_accuracy_percent": 0.13245033112582782
+      },
+      "historical_average_cv": {
+        "rmse": 18.831297411143268,
+        "mae": 13.124581553647245,
+        "mape_percent": 1.202697730213284,
+        "r2": 0.9975755742627285,
+        "directional_accuracy_percent": 52.45033112582781
+      },
+      "persistence_test": {
+        "rmse": 23.597982033836267,
+        "mae": 17.182742208965713,
+        "mape_percent": 1.319821417309823,
+        "r2": 0.9867821928571411,
+        "directional_accuracy_percent": 0.6593406593406593
+      },
+      "historical_average_test": {
+        "rmse": 23.706665837455457,
+        "mae": 17.31022409336313,
+        "mape_percent": 1.3303656627887424,
+        "r2": 0.9866601595666491,
+        "directional_accuracy_percent": 46.59340659340659
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true
+    },
+    {
+      "ticker": "WIPRO.NS",
+      "slug": "wipro",
+      "company": "Wipro",
+      "sector": "IT & Technology",
+      "champion": "svr_rbf",
+      "champion_label": "RBF Support Vector Regression",
+      "champion_parameters": {
+        "C": 0.1,
+        "epsilon": 0.2,
+        "gamma": "scale"
+      },
+      "trained_at": "2026-11-23T17:53:14.061833+00:00",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "development_feature_start": "2017-09-11",
+      "development_feature_end": "2025-01-17",
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "training_data_through": "2026-11-23",
+      "interval_nominal_coverage": 0.9,
+      "interval_residual_log_lower": -0.027579637607625926,
+      "interval_residual_log_upper": 0.02641847126837769,
+      "interval_test_coverage": 0.9164835164835164,
+      "persistence_cv": {
+        "rmse": 3.39030786604889,
+        "mae": 2.289499057995033,
+        "mape_percent": 1.2228177670996523,
+        "r2": 0.9968983086173379,
+        "directional_accuracy_percent": 0.5298013245033113
+      },
+      "historical_average_cv": {
+        "rmse": 3.39374120482857,
+        "mae": 2.2916236504336536,
+        "mape_percent": 1.224084200970244,
+        "r2": 0.9968920233182513,
+        "directional_accuracy_percent": 50.993377483443716
+      },
+      "persistence_test": {
+        "rmse": 3.7284603094344733,
+        "mae": 2.6862914032993404,
+        "mape_percent": 1.217246947089683,
+        "r2": 0.9882086909845269,
+        "directional_accuracy_percent": 0.43956043956043955
+      },
+      "historical_average_test": {
+        "rmse": 3.7384452477795107,
+        "mae": 2.692183274092571,
+        "mape_percent": 1.2205526021589177,
+        "r2": 0.9881454513984839,
+        "directional_accuracy_percent": 48.57142857142857
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true
+    },
+    {
+      "ticker": "HCLTECH.NS",
+      "slug": "hcltech",
+      "company": "HCL Technologies",
+      "sector": "IT & Technology",
+      "champion": "svr_rbf",
+      "champion_label": "RBF Support Vector Regression",
+      "champion_parameters": {
+        "C": 0.1,
+        "epsilon": 0.05,
+        "gamma": "scale"
+      },
+      "trained_at": "2026-11-23T17:54:03.279412+00:00",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "development_feature_start": "2017-09-11",
+      "development_feature_end": "2025-01-17",
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "training_data_through": "2026-11-23",
+      "interval_nominal_coverage": 0.9,
+      "interval_residual_log_lower": -0.02631483132529636,
+      "interval_residual_log_upper": 0.026770856537688764,
+      "interval_test_coverage": 0.9010989010989011,
+      "persistence_cv": {
+        "rmse": 14.780890597403477,
+        "mae": 9.920179637377947,
+        "mape_percent": 1.2020563426136657,
+        "r2": 0.9984619330285524,
+        "directional_accuracy_percent": 0.33112582781456956
+      },
+      "historical_average_cv": {
+        "rmse": 14.760515380902259,
+        "mae": 9.904416240461414,
+        "mape_percent": 1.2006470846122097,
+        "r2": 0.9984661705063363,
+        "directional_accuracy_percent": 52.78145695364238
+      },
+      "persistence_test": {
+        "rmse": 24.029743761475633,
+        "mae": 17.037989086109228,
+        "mape_percent": 1.2377279402292642,
+        "r2": 0.9756218024123691,
+        "directional_accuracy_percent": 0.6593406593406593
+      },
+      "historical_average_test": {
+        "rmse": 24.112110183078173,
+        "mae": 17.133299696132152,
+        "mape_percent": 1.2451488280247294,
+        "r2": 0.9754543943681625,
+        "directional_accuracy_percent": 47.69230769230769
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true
+    },
+    {
+      "ticker": "RELIANCE.NS",
+      "slug": "reliance",
+      "company": "Reliance Industries",
+      "sector": "Energy & Conglomerate",
+      "champion": "extra_trees",
+      "champion_label": "Extra Trees",
+      "champion_parameters": {
+        "max_depth": 4,
+        "max_features": 0.7,
+        "min_samples_leaf": 10
+      },
+      "trained_at": "2026-11-23T17:54:56.479869+00:00",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "development_feature_start": "2017-09-11",
+      "development_feature_end": "2025-01-17",
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "training_data_through": "2026-11-23",
+      "interval_nominal_coverage": 0.9,
+      "interval_residual_log_lower": -0.02526466288188029,
+      "interval_residual_log_upper": 0.026884896895629194,
+      "interval_test_coverage": 0.9362637362637363,
+      "persistence_cv": {
+        "rmse": 16.559353425252528,
+        "mae": 11.847305762689336,
+        "mape_percent": 1.247583785865844,
+        "r2": 0.9966532926281453,
+        "directional_accuracy_percent": 0.06622516556291391
+      },
+      "historical_average_cv": {
+        "rmse": 16.568178775773497,
+        "mae": 11.844185166234654,
+        "mape_percent": 1.248625982887241,
+        "r2": 0.9966497244047374,
+        "directional_accuracy_percent": 51.58940397350993
+      },
+      "persistence_test": {
+        "rmse": 18.65103461670235,
+        "mae": 13.36841303228066,
+        "mape_percent": 0.9926438994384511,
+        "r2": 0.9648091465215995,
+        "directional_accuracy_percent": 0.8791208791208791
+      },
+      "historical_average_test": {
+        "rmse": 18.676098845145198,
+        "mae": 13.391434814853229,
+        "mape_percent": 0.994658614735529,
+        "r2": 0.9647145003779686,
+        "directional_accuracy_percent": 49.67032967032967
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true
+    },
+    {
+      "ticker": "ITC.NS",
+      "slug": "itc",
+      "company": "ITC",
+      "sector": "Consumer Goods",
+      "champion": "svr_rbf",
+      "champion_label": "RBF Support Vector Regression",
+      "champion_parameters": {
+        "C": 0.1,
+        "epsilon": 0.2,
+        "gamma": "scale"
+      },
+      "trained_at": "2026-11-23T17:55:45.371076+00:00",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "development_feature_start": "2017-09-11",
+      "development_feature_end": "2025-01-17",
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "training_data_through": "2026-11-23",
+      "interval_nominal_coverage": 0.9,
+      "interval_residual_log_lower": -0.020692029971672667,
+      "interval_residual_log_upper": 0.023408415826473655,
+      "interval_test_coverage": 0.9340659340659341,
+      "persistence_cv": {
+        "rmse": 3.501223306846485,
+        "mae": 2.4788860902102656,
+        "mape_percent": 1.0771820511626156,
+        "r2": 0.9988427316116315,
+        "directional_accuracy_percent": 0.33112582781456956
+      },
+      "historical_average_cv": {
+        "rmse": 3.501018644611727,
+        "mae": 2.4796397762591247,
+        "mape_percent": 1.0770862213975745,
+        "r2": 0.998842866902752,
+        "directional_accuracy_percent": 49.5364238410596
+      },
+      "persistence_test": {
+        "rmse": 4.160399370804139,
+        "mae": 2.8934183980070323,
+        "mape_percent": 0.8715007738253745,
+        "r2": 0.9940037964055681,
+        "directional_accuracy_percent": 0.6593406593406593
+      },
+      "historical_average_test": {
+        "rmse": 4.171964351911354,
+        "mae": 2.9076144428400177,
+        "mape_percent": 0.8757985486070182,
+        "r2": 0.9939704138582375,
+        "directional_accuracy_percent": 46.15384615384615
+      },
+      "baseline_outperformed_models": false,
+      "persistence_outperformed_on_test": true
+    },
+    {
+      "ticker": "HINDUNILVR.NS",
+      "slug": "hindunilvr",
+      "company": "Hindustan Unilever",
+      "sector": "Consumer Goods",
+      "champion": "svr_rbf",
+      "champion_label": "RBF Support Vector Regression",
+      "champion_parameters": {
+        "C": 0.1,
+        "epsilon": 0.05,
+        "gamma": "scale"
+      },
+      "trained_at": "2026-11-23T17:56:40.529527+00:00",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "development_feature_start": "2017-09-11",
+      "development_feature_end": "2025-01-17",
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "training_data_through": "2026-11-23",
+      "interval_nominal_coverage": 0.9,
+      "interval_residual_log_lower": -0.02067958381470587,
+      "interval_residual_log_upper": 0.021264971781810835,
+      "interval_test_coverage": 0.9076923076923077,
+      "persistence_cv": {
+        "rmse": 29.970884135375353,
+        "mae": 20.636939284975497,
+        "mape_percent": 0.9830702045999916,
+        "r2": 0.9908412459295094,
+        "directional_accuracy_percent": 0.0
+      },
+      "historical_average_cv": {
+        "rmse": 30.005518555816437,
+        "mae": 20.72186138689889,
+        "mape_percent": 0.9875558326915536,
+        "r2": 0.9908200659455639,
+        "directional_accuracy_percent": 49.271523178807946
+      },
+      "persistence_test": {
+        "rmse": 29.177197053252268,
+        "mae": 21.472918365813406,
+        "mape_percent": 0.9723541236805654,
+        "r2": 0.9739516863622258,
+        "directional_accuracy_percent": 0.6593406593406593
+      },
+      "historical_average_test": {
+        "rmse": 29.21490942029311,
+        "mae": 21.546460282192164,
+        "mape_percent": 0.9758774792108729,
+        "r2": 0.9738843064547882,
+        "directional_accuracy_percent": 46.59340659340659
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true
+    },
+    {
+      "ticker": "LT.NS",
+      "slug": "lt",
+      "company": "Larsen & Toubro",
+      "sector": "Infrastructure & Engineering",
+      "champion": "extra_trees",
+      "champion_label": "Extra Trees",
+      "champion_parameters": {
+        "max_depth": 4,
+        "max_features": 0.7,
+        "min_samples_leaf": 5
+      },
+      "trained_at": "2026-11-23T17:57:31.234535+00:00",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "development_feature_start": "2017-09-11",
+      "development_feature_end": "2025-01-17",
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "training_data_through": "2026-11-23",
+      "interval_nominal_coverage": 0.9,
+      "interval_residual_log_lower": -0.02452927381618205,
+      "interval_residual_log_upper": 0.025567585638596627,
+      "interval_test_coverage": 0.9054945054945055,
+      "persistence_cv": {
+        "rmse": 34.39383130834185,
+        "mae": 22.42469296486987,
+        "mape_percent": 1.2301857934989706,
+        "r2": 0.9985353172949287,
+        "directional_accuracy_percent": 0.0
+      },
+      "historical_average_cv": {
+        "rmse": 34.37334483708595,
+        "mae": 22.402767377978673,
+        "mape_percent": 1.2301189300658024,
+        "r2": 0.9985370616335207,
+        "directional_accuracy_percent": 50.264900662251655
+      },
+      "persistence_test": {
+        "rmse": 56.31131185202268,
+        "mae": 38.94816009186044,
+        "mape_percent": 1.0518239049428995,
+        "r2": 0.964773763296334,
+        "directional_accuracy_percent": 0.43956043956043955
+      },
+      "historical_average_test": {
+        "rmse": 56.32751689809317,
+        "mae": 39.09183697894684,
+        "mape_percent": 1.0563029976800147,
+        "r2": 0.9647534858455934,
+        "directional_accuracy_percent": 48.79120879120879
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true
+    },
+    {
+      "ticker": "MARUTI.NS",
+      "slug": "maruti",
+      "company": "Maruti Suzuki India",
+      "sector": "Automobiles",
+      "champion": "extra_trees",
+      "champion_label": "Extra Trees",
+      "champion_parameters": {
+        "max_depth": 4,
+        "max_features": 0.7,
+        "min_samples_leaf": 5
+      },
+      "trained_at": "2026-11-23T17:58:24.478311+00:00",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "development_feature_start": "2017-09-11",
+      "development_feature_end": "2025-01-17",
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "training_data_through": "2026-11-23",
+      "interval_nominal_coverage": 0.9,
+      "interval_residual_log_lower": -0.02518245022520266,
+      "interval_residual_log_upper": 0.028440795453611133,
+      "interval_test_coverage": 0.9406593406593406,
+      "persistence_cv": {
+        "rmse": 134.11782167861267,
+        "mae": 94.17156262934668,
+        "mape_percent": 1.2502814955881487,
+        "r2": 0.9956892792362005,
+        "directional_accuracy_percent": 0.06622516556291391
+      },
+      "historical_average_cv": {
+        "rmse": 134.10742075367284,
+        "mae": 94.21540527776493,
+        "mape_percent": 1.250626195263565,
+        "r2": 0.9956899478087143,
+        "directional_accuracy_percent": 48.94039735099337
+      },
+      "persistence_test": {
+        "rmse": 198.67421777085693,
+        "mae": 141.44447330013736,
+        "mape_percent": 1.0570103820430774,
+        "r2": 0.9841843936284908,
+        "directional_accuracy_percent": 0.43956043956043955
+      },
+      "historical_average_test": {
+        "rmse": 198.64813615491377,
+        "mae": 141.44751935376254,
+        "mape_percent": 1.0572293247080484,
+        "r2": 0.9841885458481395,
+        "directional_accuracy_percent": 50.32967032967033
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true
+    },
+    {
+      "ticker": "SUNPHARMA.NS",
+      "slug": "sunpharma",
+      "company": "Sun Pharmaceutical Industries",
+      "sector": "Pharmaceuticals",
+      "champion": "extra_trees",
+      "champion_label": "Extra Trees",
+      "champion_parameters": {
+        "max_depth": 4,
+        "max_features": 0.7,
+        "min_samples_leaf": 10
+      },
+      "trained_at": "2026-11-23T17:59:16.423006+00:00",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "development_feature_start": "2017-09-11",
+      "development_feature_end": "2025-01-17",
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "training_data_through": "2026-11-23",
+      "interval_nominal_coverage": 0.9,
+      "interval_residual_log_lower": -0.02281911414051649,
+      "interval_residual_log_upper": 0.02845626485807756,
+      "interval_test_coverage": 0.9384615384615385,
+      "persistence_cv": {
+        "rmse": 12.276827337170502,
+        "mae": 8.805706686058146,
+        "mape_percent": 1.1895633061228663,
+        "r2": 0.9991800631619842,
+        "directional_accuracy_percent": 0.1986754966887417
+      },
+      "historical_average_cv": {
+        "rmse": 12.251008565631752,
+        "mae": 8.792315670426332,
+        "mape_percent": 1.1889552442697298,
+        "r2": 0.9991835082705275,
+        "directional_accuracy_percent": 50.9271523178808
+      },
+      "persistence_test": {
+        "rmse": 22.02012048862381,
+        "mae": 15.984094640709229,
+        "mape_percent": 0.9209444397116671,
+        "r2": 0.9543196003427328,
+        "directional_accuracy_percent": 0.6593406593406593
+      },
+      "historical_average_test": {
+        "rmse": 22.053948715504873,
+        "mae": 15.99407553379463,
+        "mape_percent": 0.9217166354920439,
+        "r2": 0.9541791402674565,
+        "directional_accuracy_percent": 51.42857142857142
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": false
+    }
+  ]
+}

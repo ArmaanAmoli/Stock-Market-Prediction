@@ -1,0 +1,1014 @@
+{
+  "schema_version": 1,
+  "experiment_id": "20261123T174735290039Z",
+  "snapshot_id": "20261123T161855497495Z",
+  "created_at": "2026-11-23T18:00:07.626034+00:00",
+  "target": "next_observed_session_log_return_converted_to_adjusted_close",
+  "currency": "INR",
+  "feature_columns": [
+    "return_1d",
+    "return_1d_lag_1",
+    "return_1d_lag_2",
+    "return_1d_lag_3",
+    "return_2d",
+    "return_5d",
+    "return_10d",
+    "return_20d",
+    "return_60d",
+    "sma_5_gap",
+    "sma_10_gap",
+    "sma_20_gap",
+    "sma_50_gap",
+    "sma_200_gap",
+    "ema_12_gap",
+    "ema_26_gap",
+    "ema_50_gap",
+    "volatility_5d",
+    "volatility_20d",
+    "volatility_60d",
+    "rsi_14",
+    "macd_gap",
+    "macd_signal_gap",
+    "bollinger_width_20",
+    "bollinger_position_20",
+    "atr_14_normalized",
+    "candle_body",
+    "candle_range",
+    "upper_wick",
+    "lower_wick",
+    "volume_log_change_1d",
+    "volume_log_change_5d",
+    "volume_zscore_20",
+    "obv_change_5d_normalized",
+    "weekday_sin",
+    "weekday_cos",
+    "month_sin",
+    "month_cos"
+  ],
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.0",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.9.0",
+    "joblib": "1.5.3"
+  },
+  "stocks": [
+    {
+      "slug": "hdfcbank",
+      "ticker": "HDFCBANK.NS",
+      "company": "HDFC Bank",
+      "sector": "Banking & Financial Services",
+      "file": "hdfcbank.joblib",
+      "sha256": "214e51b6504c704fbe2aeb34c28ca9428fb58c6483909c562ccbdc017d2f89f8",
+      "size_bytes": 2443,
+      "family": "ridge",
+      "model_label": "Ridge Regression",
+      "parameters": {
+        "alpha": 1000.0
+      },
+      "trained_at": "2026-11-23T17:47:35.348940+00:00",
+      "training_data_through": "2026-11-23",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "interval": {
+        "method": "development OOF empirical log-residual quantiles",
+        "nominal_coverage": 0.9,
+        "residual_log_lower": -0.024407694439138948,
+        "residual_log_upper": 0.023729133366271544,
+        "test_coverage": 0.9318681318681319
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true,
+      "persistence_cv": {
+        "rmse": 10.08425733480983,
+        "mae": 7.100143675140662,
+        "mape_percent": 1.1082072020884963,
+        "r2": 0.9921487872476283,
+        "directional_accuracy_percent": 0.0
+      },
+      "persistence_test": {
+        "rmse": 10.60069418537029,
+        "mae": 7.878874592201537,
+        "mape_percent": 0.9427245456590181,
+        "r2": 0.9883219652105211,
+        "directional_accuracy_percent": 0.8791208791208791
+      },
+      "champion_cv": {
+        "observations": 1510,
+        "rmse": 10.120333467570788,
+        "mae": 7.128673410677396,
+        "mape_percent": 1.1142349623654015,
+        "r2": 0.9920925118020446,
+        "directional_accuracy_percent": 52.384105960264904,
+        "mean_fold_rmse": 9.870989791410379,
+        "std_fold_rmse": 2.2326464190967323
+      },
+      "champion_test": {
+        "rmse": 10.688363969274244,
+        "mae": 8.008838787039139,
+        "mape_percent": 0.9587335663613729,
+        "r2": 0.9881280072819747,
+        "directional_accuracy_percent": 47.03296703296703
+      },
+      "latest_frozen_smoke_prediction": 814.9036992526561
+    },
+    {
+      "slug": "icicibank",
+      "ticker": "ICICIBANK.NS",
+      "company": "ICICI Bank",
+      "sector": "Banking & Financial Services",
+      "file": "icicibank.joblib",
+      "sha256": "3d1599067d8b6288f40640172cc8ac852914bf32eb00a714c202e27626b19964",
+      "size_bytes": 467578,
+      "family": "svr_rbf",
+      "model_label": "RBF Support Vector Regression",
+      "parameters": {
+        "C": 0.1,
+        "epsilon": 0.2,
+        "gamma": "scale"
+      },
+      "trained_at": "2026-11-23T17:48:20.031036+00:00",
+      "training_data_through": "2026-11-23",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "interval": {
+        "method": "development OOF empirical log-residual quantiles",
+        "nominal_coverage": 0.9,
+        "residual_log_lower": -0.025310412140546253,
+        "residual_log_upper": 0.030021917961831672,
+        "test_coverage": 0.9648351648351648
+      },
+      "baseline_outperformed_models": false,
+      "persistence_outperformed_on_test": true,
+      "persistence_cv": {
+        "rmse": 11.239037923292118,
+        "mae": 7.993085080582782,
+        "mape_percent": 1.296222299120429,
+        "r2": 0.9984049531850884,
+        "directional_accuracy_percent": 0.06622516556291391
+      },
+      "persistence_test": {
+        "rmse": 16.525756853959958,
+        "mae": 12.015114182695825,
+        "mape_percent": 0.8865889321840583,
+        "r2": 0.956166247776237,
+        "directional_accuracy_percent": 0.43956043956043955
+      },
+      "champion_cv": {
+        "observations": 1510,
+        "rmse": 11.230876286385888,
+        "mae": 7.989089553503962,
+        "mape_percent": 1.2935097981564494,
+        "r2": 0.9984072689466729,
+        "directional_accuracy_percent": 54.56953642384106,
+        "mean_fold_rmse": 10.910178250746645,
+        "std_fold_rmse": 2.6646937341915553
+      },
+      "champion_test": {
+        "rmse": 16.671652902503855,
+        "mae": 12.21210102330837,
+        "mape_percent": 0.9010104107363995,
+        "r2": 0.9553888672453555,
+        "directional_accuracy_percent": 45.934065934065934
+      },
+      "latest_frozen_smoke_prediction": 1587.7561320605844
+    },
+    {
+      "slug": "sbin",
+      "ticker": "SBIN.NS",
+      "company": "State Bank of India",
+      "sector": "Banking & Financial Services",
+      "file": "sbin.joblib",
+      "sha256": "4ae439d1a449229b88fb9212445eac78aa6e3e8b81174427bf4a6532f2e19794",
+      "size_bytes": 65978,
+      "family": "random_forest",
+      "model_label": "Random Forest",
+      "parameters": {
+        "max_depth": 4,
+        "max_features": 1.0,
+        "min_samples_leaf": 5
+      },
+      "trained_at": "2026-11-23T17:49:10.303561+00:00",
+      "training_data_through": "2026-11-23",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "interval": {
+        "method": "development OOF empirical log-residual quantiles",
+        "nominal_coverage": 0.9,
+        "residual_log_lower": -0.034217051912556334,
+        "residual_log_upper": 0.03087325059995214,
+        "test_coverage": 0.967032967032967
+      },
+      "baseline_outperformed_models": false,
+      "persistence_outperformed_on_test": true,
+      "persistence_cv": {
+        "rmse": 8.653238105452955,
+        "mae": 5.781443867462318,
+        "mape_percent": 1.4496168553787987,
+        "r2": 0.9979038233714836,
+        "directional_accuracy_percent": 0.4635761589403974
+      },
+      "persistence_test": {
+        "rmse": 13.25873203623533,
+        "mae": 9.299414330787913,
+        "mape_percent": 0.9939108388483278,
+        "r2": 0.9899728555680284,
+        "directional_accuracy_percent": 0.8791208791208791
+      },
+      "champion_cv": {
+        "observations": 1510,
+        "rmse": 8.613030916831498,
+        "mae": 5.791505493034892,
+        "mape_percent": 1.4606559913647785,
+        "r2": 0.9979232578448615,
+        "directional_accuracy_percent": 52.58278145695364,
+        "mean_fold_rmse": 8.207989311283601,
+        "std_fold_rmse": 2.6102132173731243
+      },
+      "champion_test": {
+        "rmse": 13.359870568601064,
+        "mae": 9.362843840406764,
+        "mape_percent": 1.000291088660921,
+        "r2": 0.9898192966004558,
+        "directional_accuracy_percent": 53.40659340659341
+      },
+      "latest_frozen_smoke_prediction": 1133.4694778936648
+    },
+    {
+      "slug": "kotakbank",
+      "ticker": "KOTAKBANK.NS",
+      "company": "Kotak Mahindra Bank",
+      "sector": "Banking & Financial Services",
+      "file": "kotakbank.joblib",
+      "sha256": "e70aee939ca659989e404f4e9fa87df7bc293cfdc798c1892ec814ed06ef2d66",
+      "size_bytes": 2438,
+      "family": "ridge",
+      "model_label": "Ridge Regression",
+      "parameters": {
+        "alpha": 1000.0
+      },
+      "trained_at": "2026-11-23T17:49:57.513453+00:00",
+      "training_data_through": "2026-11-23",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "interval": {
+        "method": "development OOF empirical log-residual quantiles",
+        "nominal_coverage": 0.9,
+        "residual_log_lower": -0.027957633236036346,
+        "residual_log_upper": 0.024453756775064187,
+        "test_coverage": 0.9296703296703297
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true,
+      "persistence_cv": {
+        "rmse": 5.725539205641158,
+        "mae": 4.044395143622052,
+        "mape_percent": 1.230254870195726,
+        "r2": 0.9825830095402648,
+        "directional_accuracy_percent": 0.26490066225165565
+      },
+      "persistence_test": {
+        "rmse": 5.656827834615917,
+        "mae": 4.151528025197142,
+        "mape_percent": 1.012984096792353,
+        "r2": 0.9529205220008994,
+        "directional_accuracy_percent": 0.8791208791208791
+      },
+      "champion_cv": {
+        "observations": 1510,
+        "rmse": 5.744377528150168,
+        "mae": 4.061902924087409,
+        "mape_percent": 1.2346981189282533,
+        "r2": 0.9824682092936355,
+        "directional_accuracy_percent": 49.93377483443708,
+        "mean_fold_rmse": 5.572487160500698,
+        "std_fold_rmse": 1.394725790960895
+      },
+      "champion_test": {
+        "rmse": 5.666602659827708,
+        "mae": 4.1421163481799175,
+        "mape_percent": 1.0113890192873685,
+        "r2": 0.9527576776357356,
+        "directional_accuracy_percent": 49.89010989010989
+      },
+      "latest_frozen_smoke_prediction": 502.98484287971996
+    },
+    {
+      "slug": "axisbank",
+      "ticker": "AXISBANK.NS",
+      "company": "Axis Bank",
+      "sector": "Banking & Financial Services",
+      "file": "axisbank.joblib",
+      "sha256": "3752cae63a43a17f6ef1a48b6ed73c3fbfd9b4bdabf07d799393201f9b84d15c",
+      "size_bytes": 469438,
+      "family": "svr_rbf",
+      "model_label": "RBF Support Vector Regression",
+      "parameters": {
+        "C": 0.1,
+        "epsilon": 0.2,
+        "gamma": "scale"
+      },
+      "trained_at": "2026-11-23T17:50:42.949657+00:00",
+      "training_data_through": "2026-11-23",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "interval": {
+        "method": "development OOF empirical log-residual quantiles",
+        "nominal_coverage": 0.9,
+        "residual_log_lower": -0.030696982743205273,
+        "residual_log_upper": 0.03045126416019742,
+        "test_coverage": 0.945054945054945
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": false,
+      "persistence_cv": {
+        "rmse": 14.573155163145824,
+        "mae": 10.42422594487338,
+        "mape_percent": 1.4350168785142785,
+        "r2": 0.9953675528172811,
+        "directional_accuracy_percent": 0.1986754966887417
+      },
+      "persistence_test": {
+        "rmse": 18.600089956914232,
+        "mae": 13.011741017772966,
+        "mape_percent": 1.0656357775559122,
+        "r2": 0.9684556266072207,
+        "directional_accuracy_percent": 0.6593406593406593
+      },
+      "champion_cv": {
+        "observations": 1510,
+        "rmse": 14.633391667483128,
+        "mae": 10.454600000845208,
+        "mape_percent": 1.4382143539698233,
+        "r2": 0.9953291782694244,
+        "directional_accuracy_percent": 51.72185430463576,
+        "mean_fold_rmse": 14.342260995168635,
+        "std_fold_rmse": 2.9044278680024096
+      },
+      "champion_test": {
+        "rmse": 18.52070850794874,
+        "mae": 13.02356911283962,
+        "mape_percent": 1.0677562000342165,
+        "r2": 0.9687243021573488,
+        "directional_accuracy_percent": 53.18681318681319
+      },
+      "latest_frozen_smoke_prediction": 1393.103381074298
+    },
+    {
+      "slug": "tcs",
+      "ticker": "TCS.NS",
+      "company": "Tata Consultancy Services",
+      "sector": "IT & Technology",
+      "file": "tcs.joblib",
+      "sha256": "00c150c66a7e43e3803e41b86548baf831dde14884c8ce6c58860a031555043c",
+      "size_bytes": 481130,
+      "family": "svr_rbf",
+      "model_label": "RBF Support Vector Regression",
+      "parameters": {
+        "C": 0.1,
+        "epsilon": 0.2,
+        "gamma": "scale"
+      },
+      "trained_at": "2026-11-23T17:51:35.418117+00:00",
+      "training_data_through": "2026-11-23",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "interval": {
+        "method": "development OOF empirical log-residual quantiles",
+        "nominal_coverage": 0.9,
+        "residual_log_lower": -0.022914603730963296,
+        "residual_log_upper": 0.023084598768407304,
+        "test_coverage": 0.8769230769230769
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true,
+      "persistence_cv": {
+        "rmse": 39.42937722550724,
+        "mae": 28.236249466449138,
+        "mape_percent": 1.0830201812381086,
+        "r2": 0.9971420412493138,
+        "directional_accuracy_percent": 0.1986754966887417
+      },
+      "persistence_test": {
+        "rmse": 43.60019285467289,
+        "mae": 31.11333705357187,
+        "mape_percent": 1.1496961330079774,
+        "r2": 0.9915659627428364,
+        "directional_accuracy_percent": 0.43956043956043955
+      },
+      "champion_cv": {
+        "observations": 1510,
+        "rmse": 39.52692047240276,
+        "mae": 28.309677569267627,
+        "mape_percent": 1.086103661278025,
+        "r2": 0.9971278833081016,
+        "directional_accuracy_percent": 51.65562913907284,
+        "mean_fold_rmse": 38.583921232793806,
+        "std_fold_rmse": 8.582450951401688
+      },
+      "champion_test": {
+        "rmse": 44.10028415228778,
+        "mae": 31.79952202323186,
+        "mape_percent": 1.1721524409985553,
+        "r2": 0.9913713774790938,
+        "directional_accuracy_percent": 47.03296703296703
+      },
+      "latest_frozen_smoke_prediction": 2464.032790857863
+    },
+    {
+      "slug": "infy",
+      "ticker": "INFY.NS",
+      "company": "Infosys",
+      "sector": "IT & Technology",
+      "file": "infy.joblib",
+      "sha256": "e66e8b83479d6f20959977d17a11bb411cb94c5b9df514fa078146cd7ca8c431",
+      "size_bytes": 101655,
+      "family": "extra_trees",
+      "model_label": "Extra Trees",
+      "parameters": {
+        "max_depth": 4,
+        "max_features": 0.7,
+        "min_samples_leaf": 10
+      },
+      "trained_at": "2026-11-23T17:52:23.261431+00:00",
+      "training_data_through": "2026-11-23",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "interval": {
+        "method": "development OOF empirical log-residual quantiles",
+        "nominal_coverage": 0.9,
+        "residual_log_lower": -0.025764265197563124,
+        "residual_log_upper": 0.024949615723709434,
+        "test_coverage": 0.8615384615384616
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true,
+      "persistence_cv": {
+        "rmse": 18.81573685598391,
+        "mae": 13.13750800328543,
+        "mape_percent": 1.2031552947528317,
+        "r2": 0.9975795792787487,
+        "directional_accuracy_percent": 0.13245033112582782
+      },
+      "persistence_test": {
+        "rmse": 23.597982033836267,
+        "mae": 17.182742208965713,
+        "mape_percent": 1.319821417309823,
+        "r2": 0.9867821928571411,
+        "directional_accuracy_percent": 0.6593406593406593
+      },
+      "champion_cv": {
+        "observations": 1510,
+        "rmse": 18.869246819966058,
+        "mae": 13.12120160245494,
+        "mape_percent": 1.202569013128656,
+        "r2": 0.997565792862368,
+        "directional_accuracy_percent": 53.64238410596026,
+        "mean_fold_rmse": 18.325827187693775,
+        "std_fold_rmse": 4.49583512148553
+      },
+      "champion_test": {
+        "rmse": 23.649508621893816,
+        "mae": 17.312204644225098,
+        "mape_percent": 1.331784371277351,
+        "r2": 0.9867244072325122,
+        "directional_accuracy_percent": 47.69230769230769
+      },
+      "latest_frozen_smoke_prediction": 1104.4670057282851
+    },
+    {
+      "slug": "wipro",
+      "ticker": "WIPRO.NS",
+      "company": "Wipro",
+      "sector": "IT & Technology",
+      "file": "wipro.joblib",
+      "sha256": "b824500d0a138233a5d3570ac371418a686a67e9c32f68eef518d14efb527fc0",
+      "size_bytes": 476882,
+      "family": "svr_rbf",
+      "model_label": "RBF Support Vector Regression",
+      "parameters": {
+        "C": 0.1,
+        "epsilon": 0.2,
+        "gamma": "scale"
+      },
+      "trained_at": "2026-11-23T17:53:14.061833+00:00",
+      "training_data_through": "2026-11-23",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "interval": {
+        "method": "development OOF empirical log-residual quantiles",
+        "nominal_coverage": 0.9,
+        "residual_log_lower": -0.027579637607625926,
+        "residual_log_upper": 0.02641847126837769,
+        "test_coverage": 0.9164835164835164
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true,
+      "persistence_cv": {
+        "rmse": 3.39030786604889,
+        "mae": 2.289499057995033,
+        "mape_percent": 1.2228177670996523,
+        "r2": 0.9968983086173379,
+        "directional_accuracy_percent": 0.5298013245033113
+      },
+      "persistence_test": {
+        "rmse": 3.7284603094344733,
+        "mae": 2.6862914032993404,
+        "mape_percent": 1.217246947089683,
+        "r2": 0.9882086909845269,
+        "directional_accuracy_percent": 0.43956043956043955
+      },
+      "champion_cv": {
+        "observations": 1510,
+        "rmse": 3.3969745377212037,
+        "mae": 2.30284644962282,
+        "mape_percent": 1.230297002460271,
+        "r2": 0.9968860983465467,
+        "directional_accuracy_percent": 50.198675496688736,
+        "mean_fold_rmse": 3.2148984403608067,
+        "std_fold_rmse": 1.0972073769765858
+      },
+      "champion_test": {
+        "rmse": 3.7424182757332094,
+        "mae": 2.6982814589864175,
+        "mape_percent": 1.2238792780775838,
+        "r2": 0.9881202411965098,
+        "directional_accuracy_percent": 49.89010989010989
+      },
+      "latest_frozen_smoke_prediction": 187.31166625844625
+    },
+    {
+      "slug": "hcltech",
+      "ticker": "HCLTECH.NS",
+      "company": "HCL Technologies",
+      "sector": "IT & Technology",
+      "file": "hcltech.joblib",
+      "sha256": "b84af0841f4a83ff6cc9174833ebfd062ac828d46d9066f77df907b66c7479bd",
+      "size_bytes": 583697,
+      "family": "svr_rbf",
+      "model_label": "RBF Support Vector Regression",
+      "parameters": {
+        "C": 0.1,
+        "epsilon": 0.05,
+        "gamma": "scale"
+      },
+      "trained_at": "2026-11-23T17:54:03.279412+00:00",
+      "training_data_through": "2026-11-23",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "interval": {
+        "method": "development OOF empirical log-residual quantiles",
+        "nominal_coverage": 0.9,
+        "residual_log_lower": -0.02631483132529636,
+        "residual_log_upper": 0.026770856537688764,
+        "test_coverage": 0.9010989010989011
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true,
+      "persistence_cv": {
+        "rmse": 14.780890597403477,
+        "mae": 9.920179637377947,
+        "mape_percent": 1.2020563426136657,
+        "r2": 0.9984619330285524,
+        "directional_accuracy_percent": 0.33112582781456956
+      },
+      "persistence_test": {
+        "rmse": 24.029743761475633,
+        "mae": 17.037989086109228,
+        "mape_percent": 1.2377279402292642,
+        "r2": 0.9756218024123691,
+        "directional_accuracy_percent": 0.6593406593406593
+      },
+      "champion_cv": {
+        "observations": 1510,
+        "rmse": 14.877357748794555,
+        "mae": 10.001352685008474,
+        "mape_percent": 1.209729953656815,
+        "r2": 0.9984417911954556,
+        "directional_accuracy_percent": 51.85430463576159,
+        "mean_fold_rmse": 13.816461892025202,
+        "std_fold_rmse": 5.5173503035272935
+      },
+      "champion_test": {
+        "rmse": 24.18719686009793,
+        "mae": 17.244076670777922,
+        "mape_percent": 1.2540251153793744,
+        "r2": 0.9753012831195956,
+        "directional_accuracy_percent": 49.01098901098901
+      },
+      "latest_frozen_smoke_prediction": 1368.261042318089
+    },
+    {
+      "slug": "reliance",
+      "ticker": "RELIANCE.NS",
+      "company": "Reliance Industries",
+      "sector": "Energy & Conglomerate",
+      "file": "reliance.joblib",
+      "sha256": "958ee4fa57f978016ca88ba3a1dab3554b897c9b2b10fe9202a94c39efe540dc",
+      "size_bytes": 89512,
+      "family": "extra_trees",
+      "model_label": "Extra Trees",
+      "parameters": {
+        "max_depth": 4,
+        "max_features": 0.7,
+        "min_samples_leaf": 10
+      },
+      "trained_at": "2026-11-23T17:54:56.479869+00:00",
+      "training_data_through": "2026-11-23",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "interval": {
+        "method": "development OOF empirical log-residual quantiles",
+        "nominal_coverage": 0.9,
+        "residual_log_lower": -0.02526466288188029,
+        "residual_log_upper": 0.026884896895629194,
+        "test_coverage": 0.9362637362637363
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true,
+      "persistence_cv": {
+        "rmse": 16.559353425252528,
+        "mae": 11.847305762689336,
+        "mape_percent": 1.247583785865844,
+        "r2": 0.9966532926281453,
+        "directional_accuracy_percent": 0.06622516556291391
+      },
+      "persistence_test": {
+        "rmse": 18.65103461670235,
+        "mae": 13.36841303228066,
+        "mape_percent": 0.9926438994384511,
+        "r2": 0.9648091465215995,
+        "directional_accuracy_percent": 0.8791208791208791
+      },
+      "champion_cv": {
+        "observations": 1510,
+        "rmse": 16.600089044701548,
+        "mae": 11.884703361221192,
+        "mape_percent": 1.2556171969441234,
+        "r2": 0.996636806732961,
+        "directional_accuracy_percent": 50.66225165562914,
+        "mean_fold_rmse": 16.139691069252443,
+        "std_fold_rmse": 3.8824384710016107
+      },
+      "champion_test": {
+        "rmse": 18.654900456219437,
+        "mae": 13.389671197282652,
+        "mape_percent": 0.9944879399085196,
+        "r2": 0.964794556844009,
+        "directional_accuracy_percent": 49.89010989010989
+      },
+      "latest_frozen_smoke_prediction": 1351.4297841181994
+    },
+    {
+      "slug": "itc",
+      "ticker": "ITC.NS",
+      "company": "ITC",
+      "sector": "Consumer Goods",
+      "file": "itc.joblib",
+      "sha256": "e9c271de411dbc5eaab012d47db2d075c1c7f735da9203ac6ba5a6889f37c633",
+      "size_bytes": 483366,
+      "family": "svr_rbf",
+      "model_label": "RBF Support Vector Regression",
+      "parameters": {
+        "C": 0.1,
+        "epsilon": 0.2,
+        "gamma": "scale"
+      },
+      "trained_at": "2026-11-23T17:55:45.371076+00:00",
+      "training_data_through": "2026-11-23",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "interval": {
+        "method": "development OOF empirical log-residual quantiles",
+        "nominal_coverage": 0.9,
+        "residual_log_lower": -0.020692029971672667,
+        "residual_log_upper": 0.023408415826473655,
+        "test_coverage": 0.9340659340659341
+      },
+      "baseline_outperformed_models": false,
+      "persistence_outperformed_on_test": true,
+      "persistence_cv": {
+        "rmse": 3.501223306846485,
+        "mae": 2.4788860902102656,
+        "mape_percent": 1.0771820511626156,
+        "r2": 0.9988427316116315,
+        "directional_accuracy_percent": 0.33112582781456956
+      },
+      "persistence_test": {
+        "rmse": 4.160399370804139,
+        "mae": 2.8934183980070323,
+        "mape_percent": 0.8715007738253745,
+        "r2": 0.9940037964055681,
+        "directional_accuracy_percent": 0.6593406593406593
+      },
+      "champion_cv": {
+        "observations": 1510,
+        "rmse": 3.49263746056815,
+        "mae": 2.481825057301176,
+        "mape_percent": 1.0775479608527272,
+        "r2": 0.9988484004563298,
+        "directional_accuracy_percent": 52.64900662251656,
+        "mean_fold_rmse": 3.4096451217478148,
+        "std_fold_rmse": 0.756859679666757
+      },
+      "champion_test": {
+        "rmse": 4.193259958409275,
+        "mae": 2.923378280145153,
+        "mape_percent": 0.878615043584097,
+        "r2": 0.993908701245936,
+        "directional_accuracy_percent": 47.25274725274725
+      },
+      "latest_frozen_smoke_prediction": 300.8774935281584
+    },
+    {
+      "slug": "hindunilvr",
+      "ticker": "HINDUNILVR.NS",
+      "company": "Hindustan Unilever",
+      "sector": "Consumer Goods",
+      "file": "hindunilvr.joblib",
+      "sha256": "71ad060c679ff1aa810aabe12d3a773ddb7cddde2ea0962125e817a22c2bc5e4",
+      "size_bytes": 588455,
+      "family": "svr_rbf",
+      "model_label": "RBF Support Vector Regression",
+      "parameters": {
+        "C": 0.1,
+        "epsilon": 0.05,
+        "gamma": "scale"
+      },
+      "trained_at": "2026-11-23T17:56:40.529527+00:00",
+      "training_data_through": "2026-11-23",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "interval": {
+        "method": "development OOF empirical log-residual quantiles",
+        "nominal_coverage": 0.9,
+        "residual_log_lower": -0.02067958381470587,
+        "residual_log_upper": 0.021264971781810835,
+        "test_coverage": 0.9076923076923077
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true,
+      "persistence_cv": {
+        "rmse": 29.970884135375353,
+        "mae": 20.636939284975497,
+        "mape_percent": 0.9830702045999916,
+        "r2": 0.9908412459295094,
+        "directional_accuracy_percent": 0.0
+      },
+      "persistence_test": {
+        "rmse": 29.177197053252268,
+        "mae": 21.472918365813406,
+        "mape_percent": 0.9723541236805654,
+        "r2": 0.9739516863622258,
+        "directional_accuracy_percent": 0.6593406593406593
+      },
+      "champion_cv": {
+        "observations": 1510,
+        "rmse": 30.057760097245204,
+        "mae": 20.839451106160364,
+        "mape_percent": 0.9928899023646114,
+        "r2": 0.9907880724048516,
+        "directional_accuracy_percent": 48.41059602649007,
+        "mean_fold_rmse": 29.462435591647665,
+        "std_fold_rmse": 5.952632280895467
+      },
+      "champion_test": {
+        "rmse": 29.395689478210095,
+        "mae": 21.707083870109646,
+        "mape_percent": 0.9825034636079063,
+        "r2": 0.9735601018673153,
+        "directional_accuracy_percent": 48.13186813186813
+      },
+      "latest_frozen_smoke_prediction": 2021.7058207926943
+    },
+    {
+      "slug": "lt",
+      "ticker": "LT.NS",
+      "company": "Larsen & Toubro",
+      "sector": "Infrastructure & Engineering",
+      "file": "lt.joblib",
+      "sha256": "663ab5a159e8866b3ccfceead151c24e3454f0a70c5abeb72f9e6f76643ee0b7",
+      "size_bytes": 73892,
+      "family": "extra_trees",
+      "model_label": "Extra Trees",
+      "parameters": {
+        "max_depth": 4,
+        "max_features": 0.7,
+        "min_samples_leaf": 5
+      },
+      "trained_at": "2026-11-23T17:57:31.234535+00:00",
+      "training_data_through": "2026-11-23",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "interval": {
+        "method": "development OOF empirical log-residual quantiles",
+        "nominal_coverage": 0.9,
+        "residual_log_lower": -0.02452927381618205,
+        "residual_log_upper": 0.025567585638596627,
+        "test_coverage": 0.9054945054945055
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true,
+      "persistence_cv": {
+        "rmse": 34.39383130834185,
+        "mae": 22.42469296486987,
+        "mape_percent": 1.2301857934989706,
+        "r2": 0.9985353172949287,
+        "directional_accuracy_percent": 0.0
+      },
+      "persistence_test": {
+        "rmse": 56.31131185202268,
+        "mae": 38.94816009186044,
+        "mape_percent": 1.0518239049428995,
+        "r2": 0.964773763296334,
+        "directional_accuracy_percent": 0.43956043956043955
+      },
+      "champion_cv": {
+        "observations": 1510,
+        "rmse": 34.565515919881086,
+        "mae": 22.568095642319985,
+        "mape_percent": 1.2409547998933228,
+        "r2": 0.9985206582069374,
+        "directional_accuracy_percent": 51.85430463576159,
+        "mean_fold_rmse": 31.35331379570713,
+        "std_fold_rmse": 14.551446829627412
+      },
+      "champion_test": {
+        "rmse": 56.87968460149572,
+        "mae": 39.5031158345207,
+        "mape_percent": 1.0677180578647032,
+        "r2": 0.9640590693725096,
+        "directional_accuracy_percent": 47.03296703296703
+      },
+      "latest_frozen_smoke_prediction": 4102.458132502576
+    },
+    {
+      "slug": "maruti",
+      "ticker": "MARUTI.NS",
+      "company": "Maruti Suzuki India",
+      "sector": "Automobiles",
+      "file": "maruti.joblib",
+      "sha256": "cf4ca103c4e8f82b485431ddb642de92cb1179c29cc079b07610b7d401284352",
+      "size_bytes": 71128,
+      "family": "extra_trees",
+      "model_label": "Extra Trees",
+      "parameters": {
+        "max_depth": 4,
+        "max_features": 0.7,
+        "min_samples_leaf": 5
+      },
+      "trained_at": "2026-11-23T17:58:24.478311+00:00",
+      "training_data_through": "2026-11-23",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "interval": {
+        "method": "development OOF empirical log-residual quantiles",
+        "nominal_coverage": 0.9,
+        "residual_log_lower": -0.02518245022520266,
+        "residual_log_upper": 0.028440795453611133,
+        "test_coverage": 0.9406593406593406
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": true,
+      "persistence_cv": {
+        "rmse": 134.11782167861267,
+        "mae": 94.17156262934668,
+        "mape_percent": 1.2502814955881487,
+        "r2": 0.9956892792362005,
+        "directional_accuracy_percent": 0.06622516556291391
+      },
+      "persistence_test": {
+        "rmse": 198.67421777085693,
+        "mae": 141.44447330013736,
+        "mape_percent": 1.0570103820430774,
+        "r2": 0.9841843936284908,
+        "directional_accuracy_percent": 0.43956043956043955
+      },
+      "champion_cv": {
+        "observations": 1510,
+        "rmse": 134.60430269540927,
+        "mae": 94.46914400647051,
+        "mape_percent": 1.2545967967562017,
+        "r2": 0.9956579502579269,
+        "directional_accuracy_percent": 50.52980132450331,
+        "mean_fold_rmse": 132.9270011412889,
+        "std_fold_rmse": 21.183263952968705
+      },
+      "champion_test": {
+        "rmse": 199.6430148679152,
+        "mae": 142.94597676871604,
+        "mape_percent": 1.06794908412074,
+        "r2": 0.9840297739561259,
+        "directional_accuracy_percent": 46.37362637362637
+      },
+      "latest_frozen_smoke_prediction": 13997.259553602407
+    },
+    {
+      "slug": "sunpharma",
+      "ticker": "SUNPHARMA.NS",
+      "company": "Sun Pharmaceutical Industries",
+      "sector": "Pharmaceuticals",
+      "file": "sunpharma.joblib",
+      "sha256": "b0bbcca539a37435bd1b50fdf5e28d536dcaed59366509b79a87f7f2f4b32b36",
+      "size_bytes": 95449,
+      "family": "extra_trees",
+      "model_label": "Extra Trees",
+      "parameters": {
+        "max_depth": 4,
+        "max_features": 0.7,
+        "min_samples_leaf": 10
+      },
+      "trained_at": "2026-11-23T17:59:16.423006+00:00",
+      "training_data_through": "2026-11-23",
+      "training_rows": 2272,
+      "development_rows": 1817,
+      "test_rows": 455,
+      "test_feature_start": "2025-01-20",
+      "test_feature_end": "2026-11-20",
+      "interval": {
+        "method": "development OOF empirical log-residual quantiles",
+        "nominal_coverage": 0.9,
+        "residual_log_lower": -0.02281911414051649,
+        "residual_log_upper": 0.02845626485807756,
+        "test_coverage": 0.9384615384615385
+      },
+      "baseline_outperformed_models": true,
+      "persistence_outperformed_on_test": false,
+      "persistence_cv": {
+        "rmse": 12.276827337170502,
+        "mae": 8.805706686058146,
+        "mape_percent": 1.1895633061228663,
+        "r2": 0.9991800631619842,
+        "directional_accuracy_percent": 0.1986754966887417
+      },
+      "persistence_test": {
+        "rmse": 22.02012048862381,
+        "mae": 15.984094640709229,
+        "mape_percent": 0.9209444397116671,
+        "r2": 0.9543196003427328,
+        "directional_accuracy_percent": 0.6593406593406593
+      },
+      "champion_cv": {
+        "observations": 1510,
+        "rmse": 12.30446804698075,
+        "mae": 8.828839796672021,
+        "mape_percent": 1.1960889372447487,
+        "r2": 0.9991763669058352,
+        "directional_accuracy_percent": 52.913907284768214,
+        "mean_fold_rmse": 11.810660445050392,
+        "std_fold_rmse": 3.4508308812360577
+      },
+      "champion_test": {
+        "rmse": 21.995102361798605,
+        "mae": 15.938329819396932,
+        "mape_percent": 0.9186362129114102,
+        "r2": 0.9544233408118901,
+        "directional_accuracy_percent": 52.087912087912095
+      },
+      "latest_frozen_smoke_prediction": 1860.3833389215604
+    }
+  ],
+  "total_artifact_bytes": 4053041
+}
