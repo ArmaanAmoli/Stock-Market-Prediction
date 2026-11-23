@@ -229,7 +229,7 @@ def run_training(jobs: int = 4, *, compute_importance: bool = True) -> dict:
         "time_series_splits": CV_SPLITS,
         "development_fraction": 0.80,
         "production_registry": str(registry_manifest.relative_to(PROJECT_ROOT)),
-        "all_fitted_models_local_archive": str(work_dir),
+        "all_fitted_models_local_archive": str(work_dir.relative_to(PROJECT_ROOT)),
         "stock_summaries": public_summaries,
     }
     _atomic_json(metrics_dir / "experiment.json", experiment)
