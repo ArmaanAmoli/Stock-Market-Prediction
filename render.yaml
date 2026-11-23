@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: nse-classical-ml-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: MODEL_CACHE_SIZE
+        value: "4"
+      - key: PREDICTION_CACHE_SECONDS
+        value: "900"
+      - key: QUOTE_CACHE_SECONDS
+        value: "20"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: FRONTEND_ORIGINS
+        sync: false
