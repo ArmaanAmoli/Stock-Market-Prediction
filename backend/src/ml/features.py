@@ -112,10 +112,11 @@ def make_training_dataset(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 def latest_completed_features(raw: pd.DataFrame) -> tuple[pd.Timestamp, pd.DataFrame, float]:
-    features = make_feature_frame(raw).dropna()
+    validated = validate_daily_history(raw)
+    features = make_feature_frame(validated).dropna()
     if features.empty:
         raise ValueError("Insufficient completed history to calculate all model features")
     session = features.index[-1]
     row = features.iloc[[-1]]
-    close = float(raw.loc[session, "Close"])
+    close = float(validated.loc[session, "Close"])
     return session, row, close
