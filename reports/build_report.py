@@ -93,7 +93,7 @@ def main() -> None:
     ).stdout.strip()
     result = {
         "verification_date": datetime.now(timezone.utc).isoformat(),
-        "scope": "methodology, aggregate results, and per-stock studies draft",
+        "scope": "complete technical report",
         "compiler": compiler,
         "pdf": str(OUTPUT.relative_to(ROOT)),
         "pages": len(reader.pages),

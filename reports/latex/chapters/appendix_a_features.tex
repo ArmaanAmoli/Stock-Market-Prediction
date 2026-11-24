@@ -1,0 +1,8 @@
+\chapter{Complete Feature Dictionary}\label{app:feature-dictionary}
+
+The following table preserves the exact \texttt{FEATURE\_COLUMNS} order stored in every model package. Training and inference select columns in this order and reject a mismatch. All calculations use data no later than the feature session; a row enters supervised training only when every feature is finite and the next observed target is known.
+
+\input{generated/feature_dictionary_table.tex}
+
+\section{Warm-up accounting}
+Although individual indicators have different minimum histories, the 200-session simple moving average is the binding feature requirement. The final raw bar cannot be a supervised training example because its next target is unknown. These rules produce \TrainingRowCount\ model rows from \RawRowCount\ raw rows per stock. The latest complete raw bar remains valid at inference because its unknown next-session return is the quantity being predicted.

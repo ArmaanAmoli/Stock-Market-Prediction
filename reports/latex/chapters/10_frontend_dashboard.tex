@@ -1,0 +1,44 @@
+\chapter{Frontend Research Dashboard}\label{ch:frontend-dashboard}
+
+\section{Implementation stack and responsibilities}
+The dashboard documented in this report is a Next.js 16.2.10 and React 19.2.4 application with strict TypeScript, Tailwind CSS 4, lightweight-charts, and Zod response validation. It uses pnpm with a frozen lockfile. Public endpoint configuration is limited to \texttt{NEXT\_PUBLIC\_API\_URL} and \texttt{NEXT\_PUBLIC\_WS\_URL}; no frontend secret is required.
+
+The component structure separates data ownership from presentation:
+\begin{itemize}
+  \item \filepath{components/dashboard.tsx} loads the catalog and health registry, owns selected-ticker state, coordinates refresh, and updates URL deep links.
+  \item \filepath{components/watchlist.tsx} presents the searchable 15-stock catalog, best-effort quotes, connection status, and baseline-caution markers.
+  \item \filepath{components/stock-chart.tsx} displays hourly, daily, and weekly provider bars with interval-specific formatting and a separate forecast reference.
+  \item \filepath{components/prediction-panel.tsx} presents the point forecast, heuristic range, latest completed close, data status, evaluation metrics, warnings, and model/data provenance.
+  \item \filepath{components/model-comparison.tsx} shows all six development/test records while allowing inference only from the deployed champion.
+\end{itemize}
+
+\section{Research interaction flow}
+The initial view selects RELIANCE.NS when no valid ticker is supplied. Selecting another stock updates \filepath{/?ticker=<SYMBOL.NS>} without a server navigation. Legacy routes such as \filepath{/RELIANCE} redirect into the equivalent query-parameter view, preserving existing links.
+
+Catalog and health requests load independently enough for health failure to avoid blocking the core stock workflow. Prediction and model requests have separate error states. When selection changes or a new refresh supersedes an old request, \filepath{hooks/useStockResearch.ts} aborts the obsolete request so a slow response cannot overwrite newer stock research.
+
+The interface exposes the research protocol directly in the page: ten-year frozen history, 38 causal features, five chronological folds, a final 20\% test block, and a four-model serving LRU. This is intentional product copy for an evidence-oriented dashboard, not a claim that the interface itself validates those properties.
+
+\section{Forecast presentation}
+The forecast panel displays the expected target session before the numerical estimate. The point forecast is accompanied by its signed absolute and percentage change, latest completed adjusted close, empirical lower/upper range, observed test coverage, and model label. A marker distinguishes the current completed close from the forecast point inside the interval.
+
+Development RMSE, test RMSE, MAPE, directional accuracy, price-level $R^2$, and persistence RMSE remain visible. If persistence wins, the panel uses a caution explanation rather than presenting the champion as superior. A small test-only improvement is labelled as a single-window result rather than a trading edge.
+
+Warnings are rendered as first-class content for stale provider history, cached fallback, baseline underperformance, and the heuristic interval method. Provenance includes training time, training-data cutoff, row count, and selected parameters. The disclaimer states that output is educational research and not financial advice.
+
+\section{Streaming and failure behavior}
+\filepath{hooks/useQuoteStream.ts} owns one WebSocket connection and removes handlers during cleanup. Reconnection uses bounded exponential delay, and a 60-second REST fallback provides best-effort quotes when streaming is unavailable. The previous handler-leaking singleton implementation was removed.
+
+Loading skeletons reserve space for asynchronous panels. Errors provide retry actions and do not silently turn into empty successful cards. Completed historical bars remain distinct from best-effort live quotes. The model-comparison table remains available even when its purpose is to show that the champion is not the best test performer.
+
+\section{Desktop implementation}
+\Cref{fig:frontend-desktop} is an actual screenshot from the production browser smoke test, not a design mockup. It shows the responsive watchlist, historical chart, forecast range, model metrics, and research warnings rendered against the real Docker backend.
+
+\fullfigure[0.99]{frontend-desktop.png}{Production desktop dashboard captured during browser verification with real API responses.}{fig:frontend-desktop}
+
+\section{Mobile implementation}
+The mobile layout preserves the same research content while stacking navigation and forecast panels. Browser verification measured zero pixels of horizontal page overflow at the tested mobile viewport. The screenshot in \Cref{fig:frontend-mobile} is the corresponding actual mobile render.
+
+\fullfigure[0.38]{frontend-mobile.png}{Production mobile dashboard captured during browser verification. Content stacks without horizontal page overflow at the tested viewport.}{fig:frontend-mobile}
+
+Responsive screenshots and zero-overflow checks are useful regression evidence, but they are not a complete accessibility audit. Keyboard-only operation, screen-reader semantics, color-contrast measurement, and broader device coverage remain separate quality responsibilities.
