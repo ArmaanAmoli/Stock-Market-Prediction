@@ -1,0 +1,62 @@
+\chapter{Reproducibility Matrix}\label{app:reproducibility-matrix}
+
+\section{Experiment identity}
+\begin{table}[htbp]
+\centering
+\caption{Exact identifiers and evidence locations for this report revision.}\label{tab:report-identity}
+\small
+\begin{tabularx}{\textwidth}{L{4.1cm}Y}
+\toprule
+\textbf{Item} & \textbf{Value / location} \\
+\midrule
+Data snapshot & \texttt{\SnapshotID} \\
+Experiment & \texttt{\ExperimentID} \\
+Snapshot manifest & \filepath{data/snapshots/20261123T161855497495Z/manifest.json} \\
+Experiment manifest & \filepath{reports/metrics/20261123T174735290039Z/experiment.json} \\
+Production registry & \filepath{backend/models/20261123T174735290039Z/manifest.json} \\
+Report PDF verification & \filepath{reports/verification/report.json} \\
+Backend runtime evidence & \filepath{reports/verification/backend-runtime.json} \\
+Frontend build evidence & \filepath{reports/verification/frontend-build.json} \\
+Browser evidence and screenshots & \filepath{reports/verification/frontend-browser.json}, \filepath{frontend-desktop.png}, \filepath{frontend-mobile.png} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Principal implementation versions}
+\begin{table}[htbp]
+\centering
+\caption{Recorded language, library, and build-tool versions.}\label{tab:implementation-versions}
+\small
+\begin{tabular}{l l l}
+\toprule
+\textbf{Area} & \textbf{Component} & \textbf{Version / setting} \\
+\midrule
+Backend & Python & 3.12 (3.12-slim container) \\
+Data & yfinance & 1.5.1 \\
+Data & pandas & 2.3.3 \\
+Numerical & NumPy & 2.5.0 \\
+Models & scikit-learn & 1.9.0 \\
+Persistence & joblib & 1.5.3 \\
+Frontend & Next.js / React & 16.2.10 / 19.2.4 \\
+Frontend validation & Zod & 4.6.x \\
+Frontend package manager & pnpm & 11.10.0 \\
+Report & Tectonic & 0.15.0 \\
+Experiment control & Random seed & 42 \\
+Serving & Worker / model LRU & 1 / 4 packages \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Document-only rebuild checklist}
+\begin{enumerate}
+  \item Install the exact report Python dependencies from \filepath{backend/requirement-report.txt} and provide Tectonic 0.15.0.
+  \item Do not create a new market snapshot and do not run full training for a document-only rebuild.
+  \item Run \filepath{reports/build_report.py}; it regenerates figures, verifies metric cardinalities, generates all LaTeX tables and stock pages, compiles with three TeX passes plus BibTeX, and checks the resulting PDF.
+  \item Confirm that \filepath{reports/verification/report.json} contains no blank pages or unresolved-reference pages.
+  \item Render the final PDF with an independent reader and inspect charts, tables, references, and screenshots before publishing.
+\end{enumerate}
+
+\section{New-experiment checklist}
+A new experiment must begin with a new immutable snapshot and a new experiment ID. Preserve chronological selection, dependency pins, candidate limits, and baseline calculations. Do not overwrite the earlier test evidence. Once a final test block has informed a new modeling decision, subsequent claims require another forward holdout rather than continued optimization against the same block.
+
+Promote artifacts only after finite latest-row predictions, exact feature-order checks, SHA-256 verification, registry coverage checks, and separate runtime tests pass. Update the report's generated facts and verification files rather than manually copying metrics into prose.

@@ -1,16 +1,16 @@
 {
-  "verification_date": "2026-11-24T09:47:18.484528+00:00",
-  "scope": "methodology, aggregate results, and per-stock studies draft",
+  "verification_date": "2026-11-24T12:17:05.005950+00:00",
+  "scope": "complete technical report",
   "compiler": "tectonic 0.15.0Tectonic 0.15.0",
   "pdf": "reports/Stock_Market_Prediction_Technical_Report.pdf",
-  "pages": 64,
-  "file_size_bytes": 6410059,
-  "sha256": "435228face22f26bc13ba48620bf4f0e878d6188c7c3055f933ef0563195f92f",
+  "pages": 82,
+  "file_size_bytes": 7478417,
+  "sha256": "1d2f907260a959163981973000149de9a8db8e50f3f9e4f348e986d65d1e2968",
   "pdf_title": "Next-Session NSE Stock-Price Prediction: Technical Report",
   "figures_available": 33,
-  "figures_included": 31,
-  "latex_chapters": 10,
+  "figures_included": 35,
+  "latex_chapters": 16,
   "blank_pages": [],
   "unresolved_reference_pages": [],
-  "figure_generation_skipped": true
+  "figure_generation_skipped": false
 }
