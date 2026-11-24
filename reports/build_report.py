@@ -93,7 +93,7 @@ def main() -> None:
     ).stdout.strip()
     result = {
         "verification_date": datetime.now(timezone.utc).isoformat(),
-        "scope": "methodology draft",
+        "scope": "methodology and aggregate results draft",
         "compiler": compiler,
         "pdf": str(OUTPUT.relative_to(ROOT)),
         "pages": len(reader.pages),
@@ -101,6 +101,10 @@ def main() -> None:
         "sha256": sha256(OUTPUT),
         "pdf_title": reader.metadata.title if reader.metadata else None,
         "figures_available": len(expected_figures),
+        "figures_included": sum(
+            path.read_text(encoding="utf-8").count("\\fullfigure")
+            for path in (LATEX / "chapters").glob("*.tex")
+        ),
         "latex_chapters": len(list((LATEX / "chapters").glob("*.tex"))),
         "blank_pages": blank_pages,
         "unresolved_reference_pages": unresolved_pages,

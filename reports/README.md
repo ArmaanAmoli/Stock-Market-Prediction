@@ -4,10 +4,10 @@
 
 - **PDF:** `Stock_Market_Prediction_Technical_Report.pdf`
 - **LaTeX entry point:** `latex/main.tex`
-- **Scope:** methodology draft covering problem formulation, data, causal features, chronological validation, six model families, metrics, empirical intervals, and reproducibility.
+- **Scope:** methodology and aggregate-results draft covering problem formulation, data, causal features, chronological validation, six model families, metrics, empirical intervals, all-family/champion results, persistence diagnostics, residual analysis, and reproducibility.
 - **Verification:** `verification/report.json` records the compiler, page count, PDF hash, and reference/blank-page checks.
 
-This is an intermediate report phase, not the completed final report. Aggregate results, 15 per-stock studies, and implementation/testing chapters are added in later phases.
+This is an intermediate report phase, not the completed final report. Fifteen per-stock studies and implementation/testing chapters are added in later phases.
 
 ## Data lineage
 
