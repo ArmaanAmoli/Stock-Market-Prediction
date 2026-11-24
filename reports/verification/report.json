@@ -1,0 +1,15 @@
+{
+  "verification_date": "2026-11-24T06:00:26.338146+00:00",
+  "scope": "methodology draft",
+  "compiler": "tectonic 0.15.0Tectonic 0.15.0",
+  "pdf": "reports/Stock_Market_Prediction_Technical_Report.pdf",
+  "pages": 36,
+  "file_size_bytes": 2274491,
+  "sha256": "620916a3b506c3642f8a28cc32db06cafb609b282e747b6d05b5f39a1b6539b3",
+  "pdf_title": "Next-Session NSE Stock-Price Prediction: Technical Report",
+  "figures_available": 33,
+  "latex_chapters": 8,
+  "blank_pages": [],
+  "unresolved_reference_pages": [],
+  "figure_generation_skipped": false
+}

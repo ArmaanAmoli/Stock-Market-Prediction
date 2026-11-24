@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\caption{Actual expanding-window folds for the \DevelopmentRowCount-row development segment. Dates refer to feature sessions; each validation target is the following observed session.}\label{tab:cv-folds}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{c r r X X}
+\toprule
+\textbf{Fold} & \textbf{Train $n$} & \textbf{Valid.\ $n$} & \textbf{Training feature dates} & \textbf{Validation feature dates} \\
+\midrule
+1 & 307 & 302 & 2017-09-11--2018-12-06 & 2018-12-07--2020-03-02 \\
+2 & 609 & 302 & 2017-09-11--2020-03-02 & 2020-03-03--2021-05-21 \\
+3 & 911 & 302 & 2017-09-11--2021-05-21 & 2021-05-24--2022-08-04 \\
+4 & 1,213 & 302 & 2017-09-11--2022-08-04 & 2022-08-05--2023-10-26 \\
+5 & 1,515 & 302 & 2017-09-11--2023-10-26 & 2023-10-27--2025-01-17 \\
+\midrule
+\multicolumn{5}{l}{\textbf{Out-of-fold scored rows per family:} 1,510; initial training-only warm-up rows are not scored.} \\
+\bottomrule
+\end{tabularx}
+\end{table}

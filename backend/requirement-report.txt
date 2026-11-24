@@ -1,0 +1,5 @@
+-r requirement-training.txt
+reportlab==5.1.0
+python-docx==1.2.0
+pypdf==7.1.1
+lxml==6.1.3
