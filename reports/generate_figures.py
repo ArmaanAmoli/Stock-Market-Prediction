@@ -45,22 +45,85 @@ def load_results():
 
 
 def diagram(name: str, title: str, columns: list[list[tuple[str, str]]]) -> None:
+    """Draw six ordered stages in a bounded, edge-connected serpentine flow."""
+    if len(columns) != 3 or any(len(boxes) != 2 for boxes in columns):
+        raise ValueError("Flow diagrams require three column pairs (six stages)")
+
     fig, ax = plt.subplots(figsize=(12, 5.4))
     ax.set(xlim=(0, 1), ylim=(0, 1))
     ax.axis("off")
     ax.set_title(title, pad=18)
-    ncols = len(columns)
-    for col_idx, boxes in enumerate(columns):
-        x = 0.04 + col_idx * (0.94 / max(1, ncols - 1)) if ncols > 1 else 0.36
-        width = 0.22 if ncols > 2 else 0.28
-        for row_idx, (heading, detail) in enumerate(boxes):
-            y = 0.75 - row_idx * 0.28
-            patch = FancyBboxPatch((x, y), width, 0.18, boxstyle="round,pad=0.012", facecolor="#eff6ff", edgecolor="#60a5fa", linewidth=1.3)
-            ax.add_patch(patch)
-            ax.text(x + width / 2, y + 0.115, heading, ha="center", va="center", weight="bold", color="#1e3a8a")
-            ax.text(x + width / 2, y + 0.052, detail, ha="center", va="center", fontsize=7.5, color="#475569", wrap=True)
-        if col_idx < ncols - 1:
-            ax.annotate("", xy=(x + 0.31, 0.83), xytext=(x + width + 0.015, 0.83), arrowprops={"arrowstyle": "->", "color": SLATE, "lw": 1.5})
+
+    stages = [box for pair in columns for box in pair]
+    width, height = 0.26, 0.23
+    xs = [0.04, 0.37, 0.70]
+    top_y, bottom_y = 0.60, 0.18
+    positions = [
+        (xs[0], top_y),
+        (xs[1], top_y),
+        (xs[2], top_y),
+        (xs[2], bottom_y),
+        (xs[1], bottom_y),
+        (xs[0], bottom_y),
+    ]
+
+    for index, ((heading, detail), (x, y)) in enumerate(zip(stages, positions), start=1):
+        patch = FancyBboxPatch(
+            (x, y),
+            width,
+            height,
+            boxstyle="round,pad=0.012",
+            facecolor="#eff6ff",
+            edgecolor="#60a5fa",
+            linewidth=1.3,
+            zorder=2,
+        )
+        ax.add_patch(patch)
+        ax.text(
+            x + 0.018,
+            y + height - 0.035,
+            f"{index:02d}",
+            ha="left",
+            va="center",
+            fontsize=7,
+            weight="bold",
+            color=BLUE,
+            zorder=3,
+        )
+        ax.text(
+            x + width / 2,
+            y + 0.145,
+            heading,
+            ha="center",
+            va="center",
+            weight="bold",
+            color="#1e3a8a",
+            zorder=3,
+        )
+        ax.text(
+            x + width / 2,
+            y + 0.062,
+            detail,
+            ha="center",
+            va="center",
+            fontsize=7.5,
+            color="#475569",
+            zorder=3,
+        )
+
+    arrow = {"arrowstyle": "-|>", "color": SLATE, "lw": 1.6, "mutation_scale": 16}
+    top_mid = top_y + height / 2
+    bottom_mid = bottom_y + height / 2
+    connections = [
+        ((xs[0] + width, top_mid), (xs[1], top_mid)),
+        ((xs[1] + width, top_mid), (xs[2], top_mid)),
+        ((xs[2] + width / 2, top_y), (xs[2] + width / 2, bottom_y + height)),
+        ((xs[2], bottom_mid), (xs[1] + width, bottom_mid)),
+        ((xs[1], bottom_mid), (xs[0] + width, bottom_mid)),
+    ]
+    for start, end in connections:
+        ax.annotate("", xy=end, xytext=start, arrowprops=arrow, zorder=4)
+
     save(fig, name)
 
 
