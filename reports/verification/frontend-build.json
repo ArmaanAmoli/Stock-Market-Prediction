@@ -1,5 +1,6 @@
 {
   "verification_date": "2026-11-24",
+  "branch": "frontend/shadcn-product-redesign",
   "package_manager": "pnpm@11.10.0",
   "lint": {
     "command": "cd frontend && pnpm lint",
@@ -17,18 +18,31 @@
     }
   },
   "production_browser": {
-    "command": "cd frontend && pnpm test:browser",
-    "server": "next start",
-    "backend": "Docker container on port 8000",
+    "command": "cd frontend && pnpm test:browser:managed",
+    "server": "managed next start with 300-second outer deadline and process-group cleanup",
+    "backend": "healthy real Docker API on port 8000",
     "passed": true,
     "watchlist_rows": 15,
     "model_rows": 6,
     "stock_switch_passed": true,
     "interval_switch_passed": true,
+    "command_menu_passed": true,
+    "methodology_passed": true,
     "legacy_deep_link_passed": true,
+    "mobile_watchlist_passed": true,
     "mobile_overflow_pixels": 0,
+    "desktop_accessibility_violations": [],
+    "models_accessibility_violations": [],
+    "mobile_accessibility_violations": [],
+    "accessibility_scope": "axe WCAG 2.1 A/AA; serious and critical violations",
     "page_errors": [],
-    "console_errors": []
+    "console_errors": [],
+    "leftover_frontend_processes": 0,
+    "screenshots": [
+      "frontend-desktop.png",
+      "frontend-models.png",
+      "frontend-mobile.png"
+    ]
   },
   "vercel_deployment_performed": false
 }
