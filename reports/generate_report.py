@@ -72,6 +72,11 @@ def main() -> None:
     experiment_path = ROOT / experiment_pointer["manifest"]
     experiment = json.loads(experiment_path.read_text())
     metric_dir = experiment_path.parent
+    verification_dir = ROOT / "reports" / "verification"
+    backend_runtime = json.loads((verification_dir / "backend-runtime.json").read_text())
+    frontend_build = json.loads((verification_dir / "frontend-build.json").read_text())
+    frontend_browser = json.loads((verification_dir / "frontend-browser.json").read_text())
+    ci = json.loads((verification_dir / "ci.json").read_text())
     with (metric_dir / "model_metrics.csv").open(newline="") as handle:
         models = list(csv.DictReader(handle))
     with (metric_dir / "candidate_metrics.csv").open(newline="") as handle:
@@ -487,6 +492,109 @@ def main() -> None:
         write(f"stocks/{stock.slug}.tex", "\n".join(page))
         stock_inputs.append(rf"\input{{generated/stocks/{stock.slug}.tex}}")
     write("stock_sections.tex", "\n".join(stock_inputs))
+
+    docker = backend_runtime["docker"]
+    browser = frontend_build["production_browser"]
+    verification_rows = [
+        ("Backend unit/integration tests", f"{backend_runtime['pytest']['passed']} passed; {backend_runtime['pytest']['failed']} failed", "cd backend; pytest -q with one numerical thread"),
+        ("Docker build and health", f"Build succeeded; {docker['build_context_mib']:.2f} MiB context; default/custom PORT healthy", "Root Dockerfile; non-root single-worker runtime"),
+        ("Bounded model loading", f"{docker['startup_models_loaded']} at startup; {docker['models_loaded_after_five_tickers']} after five tickers", "Lazy four-model LRU; all five additional predictions returned HTTP 200"),
+        ("Observed runtime memory", f"{docker['memory_mib_after_one_prediction']:.1f} MiB after one; {docker['memory_mib_after_five_tickers']:.1f} MiB after five", "Measured Docker runtime, below the 512 MiB target"),
+        ("Live provider behavior", "Incomplete trailing row excluded; stale forecast and warning returned", "RELIANCE.NS REST and WebSocket checks succeeded"),
+        ("Frontend static checks", f"Lint: {frontend_build['lint']['errors']} errors/{frontend_build['lint']['warnings']} warnings; production TypeScript build passed", frontend_build["production_build"]["command"]),
+        ("Production browser flow", f"{browser['watchlist_rows']} watchlist rows; {browser['model_rows']} model rows; stock/interval/deep-link flows passed", f"Mobile overflow {browser['mobile_overflow_pixels']} px; page/console errors 0"),
+        ("Continuous integration", f"Push run {ci['push_run']['id']}: {ci['push_run']['conclusion']}; PR run {ci['pull_request_run']['id']}: {ci['pull_request_run']['conclusion']}", f"Workflow on {ci['branch']}; observed {ci['verification_date']}"),
+    ]
+    verification_table = [
+        r"\begingroup",
+        r"\footnotesize",
+        r"\setlength{\tabcolsep}{3.5pt}",
+        r"\begin{longtable}{L{3.45cm}L{5.65cm}L{6.35cm}}",
+        r"\caption{Observed verification evidence. These records describe checks actually run on the stated implementation; hosted deployment is addressed separately.}\label{tab:verification-evidence}\\",
+        r"\toprule",
+        r"\textbf{Area} & \textbf{Observed result} & \textbf{Evidence / command} \\",
+        r"\midrule",
+        r"\endfirsthead",
+        r"\toprule",
+        r"\textbf{Area} & \textbf{Observed result} & \textbf{Evidence / command} \\",
+        r"\midrule",
+        r"\endhead",
+        r"\midrule\multicolumn{3}{r}{\footnotesize Continued on next page}\\",
+        r"\endfoot",
+        r"\bottomrule",
+        r"\endlastfoot",
+    ]
+    for area, result, evidence in verification_rows:
+        evidence_text = latex_escape(evidence)
+        verification_table.append(f"{latex_escape(area)} & {latex_escape(result)} & {evidence_text} \\\\")
+    verification_table.extend([r"\end{longtable}", r"\endgroup"])
+    write("verification_table.tex", "\n".join(verification_table))
+
+    feature_definitions = {
+        "return_1d": ("2 bars", "One-session simple close-to-close return."),
+        "return_1d_lag_1": ("3 bars", "One-session simple return lagged by one session."),
+        "return_1d_lag_2": ("4 bars", "One-session simple return lagged by two sessions."),
+        "return_1d_lag_3": ("5 bars", "One-session simple return lagged by three sessions."),
+        "return_2d": ("3 bars", "Two-session simple price return."),
+        "return_5d": ("6 bars", "Five-session simple price return."),
+        "return_10d": ("11 bars", "Ten-session simple price return."),
+        "return_20d": ("21 bars", "Twenty-session simple price return."),
+        "return_60d": ("61 bars", "Sixty-session simple price return."),
+        "sma_5_gap": ("5 bars", "Close divided by five-session SMA, minus one."),
+        "sma_10_gap": ("10 bars", "Close divided by ten-session SMA, minus one."),
+        "sma_20_gap": ("20 bars", "Close divided by 20-session SMA, minus one."),
+        "sma_50_gap": ("50 bars", "Close divided by 50-session SMA, minus one."),
+        "sma_200_gap": ("200 bars", "Close divided by 200-session SMA, minus one; binding warm-up."),
+        "ema_12_gap": ("12 bars", "Close divided by 12-span EMA, minus one."),
+        "ema_26_gap": ("26 bars", "Close divided by 26-span EMA, minus one."),
+        "ema_50_gap": ("50 bars", "Close divided by 50-span EMA, minus one."),
+        "volatility_5d": ("6 bars", "Five-session daily log-return standard deviation times square root of 252."),
+        "volatility_20d": ("21 bars", "Twenty-session daily log-return standard deviation times square root of 252."),
+        "volatility_60d": ("61 bars", "Sixty-session daily log-return standard deviation times square root of 252."),
+        "rsi_14": ("15 bars", "Wilder-style 14-period RSI scaled from 0--100 to 0--1."),
+        "macd_gap": ("26 bars", "EMA(12) minus EMA(26), divided by current close."),
+        "macd_signal_gap": ("34 bars", "MACD minus its nine-period signal EMA, divided by close."),
+        "bollinger_width_20": ("20 bars", "Upper minus lower 20-session, two-standard-deviation band, divided by middle band."),
+        "bollinger_position_20": ("20 bars", "Close location between lower and upper Bollinger Bands."),
+        "atr_14_normalized": ("14 bars", "Wilder-smoothed 14-period true range divided by close."),
+        "candle_body": ("1 bar", "Close minus open, divided by open."),
+        "candle_range": ("1 bar", "High minus low, divided by close."),
+        "upper_wick": ("1 bar", "High minus maximum(open, close), divided by close."),
+        "lower_wick": ("1 bar", "Minimum(open, close) minus low, divided by close."),
+        "volume_log_change_1d": ("2 bars", "One-session difference in log(1 + volume)."),
+        "volume_log_change_5d": ("6 bars", "Five-session difference in log(1 + volume)."),
+        "volume_zscore_20": ("20 bars", "Current log volume relative to its 20-session rolling mean and standard deviation."),
+        "obv_change_5d_normalized": ("20 bars", "Five-session on-balance-volume change divided by 20-session volume sum."),
+        "weekday_sin": ("1 bar", "Sine encoding of weekday on a five-day cycle."),
+        "weekday_cos": ("1 bar", "Cosine encoding of weekday on a five-day cycle."),
+        "month_sin": ("1 bar", "Sine encoding of month on a 12-month cycle."),
+        "month_cos": ("1 bar", "Cosine encoding of month on a 12-month cycle."),
+    }
+    assert set(feature_definitions) == set(FEATURE_COLUMNS)
+    dictionary = [
+        r"\begingroup",
+        r"\scriptsize",
+        r"\setlength{\tabcolsep}{3pt}",
+        r"\begin{longtable}{>{\ttfamily}L{4.35cm}>{\normalfont\centering\arraybackslash}p{1.5cm}L{8.6cm}}",
+        r"\caption{Complete ordered feature dictionary. Warm-up counts describe the individual calculation; the combined training frame applies the binding 200-session requirement and next-target availability.}\label{tab:feature-dictionary}\\",
+        r"\toprule",
+        r"\normalfont\textbf{Feature} & \textbf{Warm-up} & \textbf{Implemented meaning} \\",
+        r"\midrule",
+        r"\endfirsthead",
+        r"\toprule",
+        r"\normalfont\textbf{Feature} & \textbf{Warm-up} & \textbf{Implemented meaning} \\",
+        r"\midrule",
+        r"\endhead",
+        r"\midrule\multicolumn{3}{r}{\footnotesize Continued on next page}\\",
+        r"\endfoot",
+        r"\bottomrule",
+        r"\endlastfoot",
+    ]
+    for feature in FEATURE_COLUMNS:
+        warmup, definition = feature_definitions[feature]
+        dictionary.append(f"{latex_escape(feature)} & {warmup} & {latex_escape(definition)} \\\\")
+    dictionary.extend([r"\end{longtable}", r"\endgroup"])
+    write("feature_dictionary_table.tex", "\n".join(dictionary))
 
     assert set(experiment["model_families"]) == set(MODEL_FAMILIES)
     print(json.dumps({

@@ -1,0 +1,27 @@
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{L{3.45cm}L{5.65cm}L{6.35cm}}
+\caption{Observed verification evidence. These records describe checks actually run on the stated implementation; hosted deployment is addressed separately.}\label{tab:verification-evidence}\\
+\toprule
+\textbf{Area} & \textbf{Observed result} & \textbf{Evidence / command} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Area} & \textbf{Observed result} & \textbf{Evidence / command} \\
+\midrule
+\endhead
+\midrule\multicolumn{3}{r}{\footnotesize Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Backend unit/integration tests & 26 passed; 0 failed & cd backend; pytest -q with one numerical thread \\
+Docker build and health & Build succeeded; 4.23 MiB context; default/custom PORT healthy & Root Dockerfile; non-root single-worker runtime \\
+Bounded model loading & 0 at startup; 4 after five tickers & Lazy four-model LRU; all five additional predictions returned HTTP 200 \\
+Observed runtime memory & 150.6 MiB after one; 154.9 MiB after five & Measured Docker runtime, below the 512 MiB target \\
+Live provider behavior & Incomplete trailing row excluded; stale forecast and warning returned & RELIANCE.NS REST and WebSocket checks succeeded \\
+Frontend static checks & Lint: 0 errors/0 warnings; production TypeScript build passed & cd frontend \&\& pnpm build \\
+Production browser flow & 15 watchlist rows; 6 model rows; stock/interval/deep-link flows passed & Mobile overflow 0 px; page/console errors 0 \\
+Continuous integration & Push run 45299567655: success; PR run 45299574045: success & Workflow on frontend/research-dashboard; observed 2026-11-24 \\
+\end{longtable}
+\endgroup
