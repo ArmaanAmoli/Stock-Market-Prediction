@@ -129,7 +129,7 @@ export function StockChart({ ticker, company, quote, predictedPrice }: { ticker:
         </div>
       </div>
       <div className="relative h-[390px]">
-        <div ref={containerRef} className="size-full" role="img" aria-label={`${company} ${active.note} candlestick chart`} />
+        <div ref={containerRef} className="size-full" role="group" aria-roledescription="interactive chart" aria-label={`${company} ${active.note} candlestick chart`} />
         {loading && <div className="absolute inset-0 grid place-items-center bg-background/85"><div className="w-full max-w-sm p-6"><Skeleton className="h-4 w-36" /><Skeleton className="mt-4 h-64" /><p className="mt-3 text-center text-xs text-muted-foreground">Loading completed {active.label} bars…</p></div></div>}
         {error && !loading && <div className="absolute inset-0 grid place-items-center bg-background p-5"><ErrorState title="Chart unavailable" message={error} onRetry={() => setRetryKey((key) => key + 1)} /></div>}
       </div>

@@ -24,7 +24,7 @@ export function CommandMenu({ stocks, onSelect, onRefresh, onShowMethodology }: 
   const run = (action: () => void) => { action(); setOpen(false); };
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)} aria-label="Search research" className="size-9 justify-center px-0 text-muted-foreground sm:w-52 sm:justify-start sm:px-3"><Search /><span className="hidden sm:inline">Search research</span><CommandShortcut className="hidden sm:block">⌘K</CommandShortcut></Button>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)} aria-label="Search research ⌘K" className="size-9 justify-center px-0 text-muted-foreground sm:w-52 sm:justify-start sm:px-3"><Search /><span className="hidden sm:inline">Search research</span><CommandShortcut className="hidden sm:block" aria-hidden="true">⌘K</CommandShortcut></Button>
       <CommandDialog open={open} onOpenChange={setOpen} title="Search research" description="Select an NSE stock or run a dashboard command">
         <CommandInput placeholder="Search stocks and commands…" />
         <CommandList>
