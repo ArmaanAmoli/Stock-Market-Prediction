@@ -31,25 +31,25 @@
 
 :root {
   color-scheme: dark;
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 96%;
-  --card: 240 9% 5.2%;
-  --card-foreground: 0 0% 96%;
-  --popover: 240 9% 6%;
-  --popover-foreground: 0 0% 96%;
-  --primary: 158 74% 46%;
-  --primary-foreground: 160 80% 7%;
-  --secondary: 240 5% 12%;
-  --secondary-foreground: 0 0% 90%;
-  --muted: 240 5% 10%;
-  --muted-foreground: 240 5% 62%;
-  --accent: 240 5% 14%;
-  --accent-foreground: 0 0% 96%;
-  --destructive: 0 72% 55%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 240 5% 15%;
-  --input: 240 5% 18%;
-  --ring: 158 60% 42%;
+  --background: 240 6% 5.5%;
+  --foreground: 0 0% 88%;
+  --card: 240 5% 6.8%;
+  --card-foreground: 0 0% 88%;
+  --popover: 240 5% 7.5%;
+  --popover-foreground: 0 0% 88%;
+  --primary: 158 42% 50%;
+  --primary-foreground: 160 55% 7%;
+  --secondary: 240 4% 9%;
+  --secondary-foreground: 0 0% 82%;
+  --muted: 240 4% 8%;
+  --muted-foreground: 240 4% 58%;
+  --accent: 240 4% 11%;
+  --accent-foreground: 0 0% 88%;
+  --destructive: 0 48% 52%;
+  --destructive-foreground: 0 0% 90%;
+  --border: 240 4% 10.5%;
+  --input: 240 4% 12.5%;
+  --ring: 158 32% 42%;
   --radius: 0.5rem;
 }
 
