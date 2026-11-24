@@ -1,0 +1,79 @@
+% Title, abstract, scope, and research-use disclosure.
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{center}
+    \vspace*{8mm}
+    {\color{Blue}\rule{\textwidth}{2.2pt}}\\[10mm]
+    {\small\bfseries\color{Blue}\MakeUppercase{Reproducible Machine-Learning Research}}\\[12mm]
+    {\Huge\bfseries\color{Navy}Next-Session NSE\\[2mm]Stock-Price Prediction\par}
+    \vspace{8mm}
+    {\Large\color{Ink}Causal features, chronological model selection,\\empirical uncertainty, and lightweight inference\par}
+    \vspace{13mm}
+    {\large\color{Muted}Technical Report --- Methodology Draft\par}
+    \vfill
+    \begin{tcolorbox}[width=0.90\textwidth,colback=PaleBlue,colframe=Rule,arc=1.5mm,boxrule=0.5pt]
+      \small
+      \begin{tabular}{@{}p{4.0cm}p{9.0cm}@{}}
+        \textbf{Research universe} & \StockCount\ currently listed large-cap NSE stocks \\
+        \textbf{Forecast target} & Next observed NSE session's adjusted close, in INR \\
+        \textbf{Frozen data snapshot} & \texttt{\SnapshotID} \\
+        \textbf{Experiment identifier} & \texttt{\ExperimentID} \\
+        \textbf{Observed period} & \FirstSession--\LastSession \\
+        \textbf{Report revision} & Methodology and reproducibility chapters \\
+      \end{tabular}
+    \end{tcolorbox}
+    \vfill
+    {\small\color{Muted}Generated from the repository's versioned data, experiment ledger, and trained-model registry.\par}
+    \vspace{5mm}
+    {\color{Blue}\rule{\textwidth}{2.2pt}}
+  \end{center}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+This report documents a reproducible system for one-session-ahead stock-price research on \StockCount\ National Stock Exchange of India (NSE) tickers. The supervised-learning target is the next observed session's log return, which is converted back to an adjusted-close forecast in Indian rupees. Each stock is represented by 38 causal price, technical-indicator, candle, volume, and calendar features computed only from completed daily bars available at the forecast origin.
+
+The experiment compares ordinary Linear Regression, Ridge Regression, target-scaled radial-basis-function Support Vector Regression, Random Forest, Extra Trees, and Histogram Gradient Boosting. A frozen rolling ten-year snapshot provides \RawRowCount\ raw daily observations and \TrainingRowCount\ fully warmed supervised examples per stock. For each stock, the oldest 80\% of examples is used for five-fold expanding-window tuning and family selection; the most recent 20\% is held out until evaluation. The candidate ledger records \CandidateCount\ development-only searches and \CombinationCount\ final stock--family evaluations.
+
+The observed champion forecasts have a mean untouched-test MAPE of \MeanChampionTestMAPE, mean directional accuracy of \MeanChampionDirection, and mean empirical-interval coverage of \MeanIntervalCoverage. These summary statistics do \emph{not} establish a trading advantage: persistence has lower development out-of-fold RMSE for \PersistenceOOFWins\ of \StockCount\ stocks and lower untouched-test RMSE for \PersistenceTestWins\ of \StockCount. The report therefore treats the work as a rigorously evaluated forecasting system and a negative benchmark result, not as evidence of profitable prediction.
+
+\begin{warningbox}[Research-use disclosure]
+All forecasts and intervals are experimental. They are not investment advice, trading instructions, guarantees, or calibrated probabilities of profit. Adjusted historical prices can be revised by the data provider; live forecasts can be stale when fresh completed bars are unavailable.
+\end{warningbox}
+
+\chapter*{Executive Summary}
+\addcontentsline{toc}{chapter}{Executive Summary}
+\section*{Research question}
+Given an own-stock OHLCV history through completed NSE session $t$, can a classical regression model predict the adjusted close at the next observed session more accurately than simple development-only baselines?
+
+\section*{Implemented answer}
+The repository implements the complete path from immutable data acquisition to a research dashboard. Training uses shared feature code and chronological validation. Only the development-selected champion for each stock is promoted to the lightweight inference registry. At request time, the API rebuilds features from recent completed bars, applies the same estimator, reconstructs price from predicted log return, and returns provenance, evaluation metrics, an empirical interval, and explicit warnings.
+
+\begin{table}[htbp]
+\centering
+\caption{Study design at a glance.}\label{tab:executive-design}
+\small
+\begin{tabularx}{\textwidth}{p{4.1cm}X}
+\toprule
+\textbf{Dimension} & \textbf{Implemented choice} \\
+\midrule
+Universe & \StockCount\ fixed watchlist stocks; one independent model-selection problem per stock \\
+Inputs & Own-stock adjusted OHLC, unadjusted volume, and calendar terms; no cross-stock or future inputs \\
+Target & $\log(C_{\tau(t+1)}/C_t)$, reconstructed as $C_t\exp(\widehat y_t)$ \\
+Models & Six classical families; \CandidateCount\ tuned candidates in total \\
+Validation & 80\% chronological development; five expanding folds; final 20\% untouched for selection \\
+Selection objective & Lowest mean development-fold price RMSE; test data never chooses a candidate or champion \\
+Uncertainty & 5th and 95th percentiles of champion development OOF log residuals \\
+Serving & Fifteen compressed champions, lazy bounded loading, freshness state, and cached fallback \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{findingbox}[The central result is a benchmark warning]
+A low percentage error on a price level is compatible with little or no directional skill. Because the previous close is already a strong one-session forecast, every sophisticated model must be compared with persistence. That comparison is unfavorable in this experiment and remains visible in both the API and this report.
+\end{findingbox}
+
+\section*{Document status and reproducibility}
+This methodology draft contains the figure set, data and feature methods, model definitions, validation protocol, metric definitions, uncertainty construction, and reproducibility guide. Aggregate results, per-stock studies, and implementation/testing chapters are subsequent phases and are not represented as completed work. All values derive from snapshot \texttt{\SnapshotID} and experiment \texttt{\ExperimentID}; generated tables read those artifacts directly.

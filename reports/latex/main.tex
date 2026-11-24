@@ -1,0 +1,35 @@
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\input{preamble}
+
+\begin{document}
+\frontmatter
+\input{chapters/00_frontmatter}
+
+\cleardoublepage
+\tableofcontents
+\cleardoublepage
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\cleardoublepage
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+
+\mainmatter
+\input{chapters/01_introduction}
+\input{chapters/02_data}
+\input{chapters/03_features}
+\input{chapters/04_validation}
+\input{chapters/05_models}
+\input{chapters/06_metrics_uncertainty}
+\input{chapters/07_reproducibility}
+
+\backmatter
+\cleardoublepage
+\addcontentsline{toc}{chapter}{References}
+\begingroup
+\raggedright
+\bibliographystyle{plainnat}
+\bibliography{references}
+\endgroup
+
+\end{document}
