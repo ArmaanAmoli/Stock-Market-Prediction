@@ -1,47 +1,20 @@
-import { Dispatch , SetStateAction } from "react";
+import type { z } from "zod";
+import type {
+  healthSchema,
+  historyBarSchema,
+  modelMetricSchema,
+  predictionSchema,
+  quoteSchema,
+  stockModelsSchema,
+  stockSchema,
+} from "@/types/schemas";
 
-export interface WatchlistQuote{
-    ticker:string;
-    currentPrice:number;
-    change:number;
-    percentChange:number;
-}
-
-export interface SubscriptionMessage{
-    action : "subscribe" | "unsubscribe";
-    ticker : string;
-}
-
-export interface DynamicQuote{
-    quote:WatchlistQuote;
-    handlers:Dispatch<SetStateAction<WatchlistQuote>>[];
-}
-
-export interface TickerContainerProps{
-    ticker:string;
-}
-
-export interface WsConnection{
-    name:string;
-    url:string;
-    wsObj:WebSocket;
-    reconnectTimer: NodeJS.Timeout | null;
-    shouldReconnect:boolean;
-}
-
-export interface CandleStickChartQuote{
-    time?: number,
-    open: number,
-    high: number,
-    low: number,
-    close: number,
-    Date?: string | number | Date
-}
-
-export interface WebSocketQuote{
-    OPEN: number,
-    HIGH: number,
-    LOW: number,
-    CLOSE: number,
-    Date: string
-}
+export type Quote = z.infer<typeof quoteSchema>;
+export type Stock = z.infer<typeof stockSchema>;
+export type Health = z.infer<typeof healthSchema>;
+export type ModelMetric = z.infer<typeof modelMetricSchema>;
+export type StockModels = z.infer<typeof stockModelsSchema>;
+export type Prediction = z.infer<typeof predictionSchema>;
+export type HistoryBar = z.infer<typeof historyBarSchema>;
+export type QuoteConnection = "connecting" | "live" | "reconnecting" | "offline";
+export type ChartInterval = "1h" | "1d" | "1wk";
