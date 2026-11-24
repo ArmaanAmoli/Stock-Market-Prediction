@@ -1,0 +1,56 @@
+"use client";
+
+import { useState } from "react";
+import { Activity, BookOpen, ExternalLink, LineChart, Menu, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { API_URL } from "@/lib/api";
+import { CommandMenu } from "@/components/research/command-menu";
+import { Watchlist } from "@/components/watchlist";
+import type { Health, Quote, QuoteConnection, Stock } from "@/types/types";
+
+interface Props {
+  stocks: Stock[];
+  health: Health | null;
+  quotes: Record<string, Quote>;
+  connection: QuoteConnection;
+  selected: string | null;
+  onSelect: (ticker: string) => void;
+  onRefresh: () => void;
+  onShowOverview: () => void;
+  onShowMethodology: () => void;
+}
+
+export function AppHeader({ stocks, health, quotes, connection, selected, onSelect, onRefresh, onShowOverview, onShowMethodology }: Props) {
+  const [browserOpen, setBrowserOpen] = useState(false);
+  return (
+    <header className="sticky top-0 z-40 h-14 border-b border-border bg-background/95 backdrop-blur-sm">
+      <div className="flex h-full items-center gap-3 px-3 sm:px-5">
+        <Dialog open={browserOpen} onOpenChange={setBrowserOpen}>
+          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setBrowserOpen(true)} aria-label="Browse stocks"><Menu /></Button>
+          <DialogContent className="flex h-[85vh] max-w-sm flex-col overflow-hidden p-0">
+            <DialogTitle className="sr-only">Browse stocks</DialogTitle><DialogDescription className="sr-only">Search and select an NSE stock</DialogDescription>
+            <Watchlist stocks={stocks} quotes={quotes} selected={selected} connection={connection} onSelect={onSelect} onNavigate={() => setBrowserOpen(false)} />
+          </DialogContent>
+        </Dialog>
+        <button type="button" onClick={onShowOverview} className="flex shrink-0 items-center gap-2.5 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <span className="grid size-8 place-items-center rounded-md border border-border bg-card"><LineChart className="size-4 text-primary" /></span>
+          <span><span className="block text-sm font-semibold tracking-tight">MarketLens</span><span className="hidden text-[10px] uppercase tracking-wider text-muted-foreground sm:block">NSE research terminal</span></span>
+        </button>
+        <Separator orientation="vertical" className="mx-1 hidden h-5 md:block" />
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Workspace">
+          <Button variant="ghost" size="sm" onClick={onShowOverview}>Research</Button>
+          <Button variant="ghost" size="sm" onClick={onShowMethodology}><BookOpen />Methodology</Button>
+        </nav>
+        <div className="ml-auto flex items-center gap-2">
+          <Tooltip><TooltipTrigger asChild><div className="hidden items-center gap-1.5 text-[11px] text-muted-foreground xl:flex"><Activity className="size-3.5" /><span className={health ? "size-1.5 rounded-full bg-emerald-400" : "size-1.5 rounded-full bg-amber-400"} />{health ? "Registry online" : "Connecting"}</div></TooltipTrigger><TooltipContent>{health ? `${health.models_available} champions · ${health.models_loaded} loaded · ${health.experiment_id}` : "Loading registry health"}</TooltipContent></Tooltip>
+          <CommandMenu stocks={stocks} onSelect={onSelect} onRefresh={onRefresh} onShowMethodology={onShowMethodology} />
+          <Button variant="ghost" size="icon" onClick={onRefresh} aria-label="Refresh research"><RefreshCw /></Button>
+          <Button variant="ghost" size="icon" asChild><a href={`${API_URL}/docs`} target="_blank" rel="noreferrer" aria-label="Open API documentation"><ExternalLink /></a></Button>
+        </div>
+      </div>
+    </header>
+  );
+}
