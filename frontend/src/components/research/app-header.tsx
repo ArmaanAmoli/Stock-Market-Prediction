@@ -48,7 +48,7 @@ export function AppHeader({ stocks, health, quotes, connection, selected, onSele
           <Tooltip><TooltipTrigger asChild><div className="hidden items-center gap-1.5 text-[11px] text-muted-foreground xl:flex"><Activity className="size-3.5" /><span className={health ? "size-1.5 rounded-full bg-emerald-400" : "size-1.5 rounded-full bg-amber-400"} />{health ? "Registry online" : "Connecting"}</div></TooltipTrigger><TooltipContent>{health ? `${health.models_available} champions · ${health.models_loaded} loaded · ${health.experiment_id}` : "Loading registry health"}</TooltipContent></Tooltip>
           <CommandMenu stocks={stocks} onSelect={onSelect} onRefresh={onRefresh} onShowMethodology={onShowMethodology} />
           <Button variant="ghost" size="icon" onClick={onRefresh} aria-label="Refresh research"><RefreshCw /></Button>
-          <Button variant="ghost" size="icon" asChild><a href={`${API_URL}/docs`} target="_blank" rel="noreferrer" aria-label="Open API documentation"><ExternalLink /></a></Button>
+          <Button variant="ghost" size="icon" className="hidden sm:inline-flex" asChild><a href={`${API_URL}/docs`} target="_blank" rel="noreferrer" aria-label="Open API documentation"><ExternalLink /></a></Button>
         </div>
       </div>
     </header>
