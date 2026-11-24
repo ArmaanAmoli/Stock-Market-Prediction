@@ -61,7 +61,7 @@ export function Watchlist({ stocks, quotes, selected, connection, onSelect, onNa
                 data-stock-ticker={stock.ticker}
                 onClick={() => { onSelect(stock.ticker); onNavigate?.(); }}
                 aria-pressed={active}
-                className={cn("group mb-0.5 flex w-full items-center justify-between gap-2 rounded-md border border-transparent px-2.5 py-2 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring", active && "border-l-primary bg-accent")}
+                className={cn("group mb-0.5 flex w-full items-center justify-between gap-2 rounded-md border border-transparent px-2.5 py-2 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring", active && "border-l-muted-foreground/60 bg-accent/70")}
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5"><span className={cn("font-mono text-xs font-semibold", active ? "text-primary" : "text-foreground")}>{shortTicker(stock.ticker)}</span>{stock.baseline_outperformed_models && <Tooltip><TooltipTrigger asChild><TriangleAlert aria-label="Persistence baseline caution" className="size-3 text-amber-400" /></TooltipTrigger><TooltipContent>Persistence outperformed ML in development.</TooltipContent></Tooltip>}</div>
