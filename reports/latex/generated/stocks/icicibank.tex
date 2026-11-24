@@ -1,0 +1,28 @@
+\clearpage
+\section{ICICI Bank (\texttt{ICICIBANK.NS})}\label{sec:stock-icicibank}
+\noindent\textcolor{Muted}{Banking \& Financial Services \textbar\ Development-selected champion: RBF Support Vector Regression}
+\begin{center}
+\captionsetup{hypcap=false}
+\includegraphics[width=0.90\linewidth]{stock_icicibank_dashboard.png}
+\captionof{figure}{ICICIBANK.NS research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}\label{fig:stock-icicibank}
+\end{center}
+\vspace{2pt}
+\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}
+\toprule
+Champion & RBF Support Vector Regression & Parameters & \texttt{C=0.1; epsilon=0.2; gamma="scale"} \\
+OOF RMSE & 11.231 INR & OOF persistence & 11.239 INR \\
+Test RMSE & 16.672 INR & Test persistence & 16.526 INR \\
+Test MAE & 12.212 INR & Test MAPE & 0.901\% \\
+Test $R^2$ & 0.9554 & Directional accuracy & 45.93\% \\
+OOF residual $q_{0.05},q_{0.95}$ & $[-0.025310, 0.030022]$ & Test interval coverage & 96.48\% \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\vspace{4pt}
+\noindent\textbf{Interpretation.} The champion's OOF RMSE was 0.07\% below persistence, but its test RMSE was 0.88\% above persistence; the development advantage did not persist in the test regime. Directional accuracy was 45.93\%, at or below 50\% descriptively. The empirical interval met or exceeded its nominal 90\% level with 96.48\% observed test coverage; this is not a future coverage guarantee.
+
+\noindent\textbf{Development importance diagnostics.} The three largest permutation-importance means are \texttt{obv\_change\_5d\_normalized} ($4.49\times10^{-5}$), \texttt{weekday\_sin} ($2.85\times10^{-5}$), \texttt{sma\_200\_gap} ($2.58\times10^{-5}$). They describe development-validation model dependence, not test influence or causal market mechanisms.

@@ -1,0 +1,28 @@
+\clearpage
+\section{Hindustan Unilever (\texttt{HINDUNILVR.NS})}\label{sec:stock-hindunilvr}
+\noindent\textcolor{Muted}{Consumer Goods \textbar\ Development-selected champion: RBF Support Vector Regression}
+\begin{center}
+\captionsetup{hypcap=false}
+\includegraphics[width=0.90\linewidth]{stock_hindunilvr_dashboard.png}
+\captionof{figure}{HINDUNILVR.NS research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}\label{fig:stock-hindunilvr}
+\end{center}
+\vspace{2pt}
+\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}
+\toprule
+Champion & RBF Support Vector Regression & Parameters & \texttt{C=0.1; epsilon=0.05; gamma="scale"} \\
+OOF RMSE & 30.058 INR & OOF persistence & 29.971 INR \\
+Test RMSE & 29.396 INR & Test persistence & 29.177 INR \\
+Test MAE & 21.707 INR & Test MAPE & 0.983\% \\
+Test $R^2$ & 0.9736 & Directional accuracy & 48.13\% \\
+OOF residual $q_{0.05},q_{0.95}$ & $[-0.020680, 0.021265]$ & Test interval coverage & 90.77\% \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\vspace{4pt}
+\noindent\textbf{Interpretation.} Persistence had lower RMSE in both evaluations: the champion was 0.29\% higher in OOF and 0.75\% higher on test. Directional accuracy was 48.13\%, at or below 50\% descriptively. The empirical interval met or exceeded its nominal 90\% level with 90.77\% observed test coverage; this is not a future coverage guarantee.
+
+\noindent\textbf{Development importance diagnostics.} The three largest permutation-importance means are \texttt{month\_cos} ($8.30\times10^{-5}$), \texttt{bollinger\_position\_20} ($3.21\times10^{-5}$), \texttt{volume\_zscore\_20} ($2.81\times10^{-5}$). They describe development-validation model dependence, not test influence or causal market mechanisms.

@@ -1,0 +1,28 @@
+\clearpage
+\section{Wipro (\texttt{WIPRO.NS})}\label{sec:stock-wipro}
+\noindent\textcolor{Muted}{IT \& Technology \textbar\ Development-selected champion: RBF Support Vector Regression}
+\begin{center}
+\captionsetup{hypcap=false}
+\includegraphics[width=0.90\linewidth]{stock_wipro_dashboard.png}
+\captionof{figure}{WIPRO.NS research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}\label{fig:stock-wipro}
+\end{center}
+\vspace{2pt}
+\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}
+\toprule
+Champion & RBF Support Vector Regression & Parameters & \texttt{C=0.1; epsilon=0.2; gamma="scale"} \\
+OOF RMSE & 3.397 INR & OOF persistence & 3.390 INR \\
+Test RMSE & 3.742 INR & Test persistence & 3.728 INR \\
+Test MAE & 2.698 INR & Test MAPE & 1.224\% \\
+Test $R^2$ & 0.9881 & Directional accuracy & 49.89\% \\
+OOF residual $q_{0.05},q_{0.95}$ & $[-0.027580, 0.026418]$ & Test interval coverage & 91.65\% \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\vspace{4pt}
+\noindent\textbf{Interpretation.} Persistence had lower RMSE in both evaluations: the champion was 0.20\% higher in OOF and 0.37\% higher on test. Directional accuracy was 49.89\%, at or below 50\% descriptively. The empirical interval met or exceeded its nominal 90\% level with 91.65\% observed test coverage; this is not a future coverage guarantee.
+
+\noindent\textbf{Development importance diagnostics.} The three largest permutation-importance means are \texttt{month\_sin} ($3.49\times10^{-5}$), \texttt{return\_1d\_lag\_3} ($1.09\times10^{-5}$), \texttt{lower\_wick} ($8.21\times10^{-6}$). They describe development-validation model dependence, not test influence or causal market mechanisms.

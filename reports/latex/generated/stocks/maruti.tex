@@ -1,0 +1,28 @@
+\clearpage
+\section{Maruti Suzuki India (\texttt{MARUTI.NS})}\label{sec:stock-maruti}
+\noindent\textcolor{Muted}{Automobiles \textbar\ Development-selected champion: Extra Trees}
+\begin{center}
+\captionsetup{hypcap=false}
+\includegraphics[width=0.90\linewidth]{stock_maruti_dashboard.png}
+\captionof{figure}{MARUTI.NS research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}\label{fig:stock-maruti}
+\end{center}
+\vspace{2pt}
+\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}
+\toprule
+Champion & Extra Trees & Parameters & \texttt{max\_depth=4; max\_features=0.7; min\_samples\_leaf=5} \\
+OOF RMSE & 134.604 INR & OOF persistence & 134.118 INR \\
+Test RMSE & 199.643 INR & Test persistence & 198.674 INR \\
+Test MAE & 142.946 INR & Test MAPE & 1.068\% \\
+Test $R^2$ & 0.9840 & Directional accuracy & 46.37\% \\
+OOF residual $q_{0.05},q_{0.95}$ & $[-0.025182, 0.028441]$ & Test interval coverage & 94.07\% \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\vspace{4pt}
+\noindent\textbf{Interpretation.} Persistence had lower RMSE in both evaluations: the champion was 0.36\% higher in OOF and 0.49\% higher on test. Directional accuracy was 46.37\%, at or below 50\% descriptively. The empirical interval met or exceeded its nominal 90\% level with 94.07\% observed test coverage; this is not a future coverage guarantee.
+
+\noindent\textbf{Development importance diagnostics.} The three largest permutation-importance means are \texttt{upper\_wick} ($8.09\times10^{-6}$), \texttt{return\_20d} ($4.54\times10^{-6}$), \texttt{sma\_20\_gap} ($3.32\times10^{-6}$). They describe development-validation model dependence, not test influence or causal market mechanisms.

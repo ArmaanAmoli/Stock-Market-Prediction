@@ -1,0 +1,28 @@
+\clearpage
+\section{HCL Technologies (\texttt{HCLTECH.NS})}\label{sec:stock-hcltech}
+\noindent\textcolor{Muted}{IT \& Technology \textbar\ Development-selected champion: RBF Support Vector Regression}
+\begin{center}
+\captionsetup{hypcap=false}
+\includegraphics[width=0.90\linewidth]{stock_hcltech_dashboard.png}
+\captionof{figure}{HCLTECH.NS research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}\label{fig:stock-hcltech}
+\end{center}
+\vspace{2pt}
+\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}
+\toprule
+Champion & RBF Support Vector Regression & Parameters & \texttt{C=0.1; epsilon=0.05; gamma="scale"} \\
+OOF RMSE & 14.877 INR & OOF persistence & 14.781 INR \\
+Test RMSE & 24.187 INR & Test persistence & 24.030 INR \\
+Test MAE & 17.244 INR & Test MAPE & 1.254\% \\
+Test $R^2$ & 0.9753 & Directional accuracy & 49.01\% \\
+OOF residual $q_{0.05},q_{0.95}$ & $[-0.026315, 0.026771]$ & Test interval coverage & 90.11\% \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\vspace{4pt}
+\noindent\textbf{Interpretation.} Persistence had lower RMSE in both evaluations: the champion was 0.65\% higher in OOF and 0.66\% higher on test. Directional accuracy was 49.01\%, at or below 50\% descriptively. The empirical interval met or exceeded its nominal 90\% level with 90.11\% observed test coverage; this is not a future coverage guarantee.
+
+\noindent\textbf{Development importance diagnostics.} The three largest permutation-importance means are \texttt{month\_sin} ($2.92\times10^{-5}$), \texttt{return\_1d\_lag\_2} ($1.24\times10^{-5}$), \texttt{candle\_body} ($4.20\times10^{-6}$). They describe development-validation model dependence, not test influence or causal market mechanisms.

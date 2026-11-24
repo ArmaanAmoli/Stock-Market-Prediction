@@ -26,6 +26,7 @@ from sklearn.model_selection import TimeSeriesSplit  # noqa: E402
 
 OUT = ROOT / "reports" / "latex" / "generated"
 OUT.mkdir(parents=True, exist_ok=True)
+(OUT / "stocks").mkdir(exist_ok=True)
 
 
 def latex_escape(value: object) -> str:
@@ -126,6 +127,7 @@ def main() -> None:
         ticker for ticker, row in summaries.items() if not row["persistence_outperformed_on_test"]
     )
     ml_both_winners = sorted(set(ml_oof_winners) & set(ml_test_winners))
+    persistence_both_winner_count = len(STOCKS) - len(set(ml_oof_winners) | set(ml_test_winners))
 
     mape_min = champion_frame["test_mape_percent"].idxmin()
     mape_max = champion_frame["test_mape_percent"].idxmax()
@@ -196,6 +198,9 @@ def main() -> None:
 \\newcommand{{\\MLTestWinnerTickers}}{{{ticker_list(ml_test_winners)}}}
 \\newcommand{{\\MLOOFWinnerTickers}}{{{ticker_list(ml_oof_winners)}}}
 \\newcommand{{\\MLBothWinnerCount}}{{{len(ml_both_winners)}}}
+\\newcommand{{\\MLOOFOnlyCount}}{{{len(set(ml_oof_winners) - set(ml_test_winners))}}}
+\\newcommand{{\\MLTestOnlyCount}}{{{len(set(ml_test_winners) - set(ml_oof_winners))}}}
+\\newcommand{{\\PersistenceBothWinCount}}{{{persistence_both_winner_count}}}
 \\newcommand{{\\OOFPredictionCount}}{{{len(oof):,}}}
 \\newcommand{{\\OOFActualReturnStd}}{{{actual_oof_return.std() * 100:.3f}\\%}}
 \\newcommand{{\\OOFPredictedReturnStd}}{{{predicted_oof_return.std() * 100:.3f}\\%}}
@@ -401,6 +406,88 @@ def main() -> None:
     champion_results.extend([r"\end{longtable}", r"\endgroup"])
     write("champion_results_table.tex", "\n".join(champion_results))
 
+    def scientific(value: float) -> str:
+        if value == 0:
+            return "$0$"
+        mantissa, exponent = f"{value:.2e}".split("e")
+        return rf"${mantissa}\times10^{{{int(exponent)}}}$"
+
+    def comparison_text(ticker: str, row: pd.Series) -> str:
+        oof_delta = (oof_ratios[ticker] - 1) * 100
+        test_delta = (test_ratios[ticker] - 1) * 100
+        if oof_delta < 0 and test_delta >= 0:
+            return (
+                f"The champion's OOF RMSE was {abs(oof_delta):.2f}\\% below persistence, but its test RMSE was "
+                f"{test_delta:.2f}\\% above persistence; the development advantage did not persist in the test regime."
+            )
+        if oof_delta >= 0 and test_delta < 0:
+            return (
+                f"The champion's OOF RMSE was {oof_delta:.2f}\\% above persistence, while its test RMSE was "
+                f"{abs(test_delta):.2f}\\% below persistence; this isolated test improvement is not a stable development/test advantage."
+            )
+        if oof_delta < 0 and test_delta < 0:
+            return (
+                f"The champion improved on persistence by {abs(oof_delta):.2f}\\% in OOF RMSE and "
+                f"{abs(test_delta):.2f}\\% in test RMSE."
+            )
+        return (
+            f"Persistence had lower RMSE in both evaluations: the champion was {oof_delta:.2f}\\% higher in OOF "
+            f"and {test_delta:.2f}\\% higher on test."
+        )
+
+    stock_inputs = []
+    for stock in STOCKS:
+        ticker = stock.ticker
+        summary = summaries[ticker]
+        row = champion_frame.loc[ticker]
+        parameters = "; ".join(
+            f"{latex_escape(key)}={latex_escape(json.dumps(value))}"
+            for key, value in sorted(summary["champion_parameters"].items())
+        ) or "None"
+        direction = float(row["test_directional_accuracy_percent"])
+        coverage = float(row["interval_test_coverage"]) * 100
+        direction_text = "above" if direction > 50 else "at or below"
+        coverage_text = "met or exceeded" if coverage >= 90 else "fell below"
+        stock_importance = importance.loc[importance["ticker"] == ticker].nlargest(3, "importance_mean")
+        importance_text = ", ".join(
+            rf"\texttt{{{latex_escape(item.feature)}}} ({scientific(float(item.importance_mean))})"
+            for item in stock_importance.itertuples()
+        )
+        page = [
+            r"\clearpage",
+            rf"\section{{{latex_escape(stock.name)} (\texttt{{{ticker}}})}}\label{{sec:stock-{stock.slug}}}",
+            rf"\noindent\textcolor{{Muted}}{{{latex_escape(stock.sector)} \textbar\ Development-selected champion: {summary['champion_label']}}}",
+            r"\begin{center}",
+            r"\captionsetup{hypcap=false}",
+            rf"\includegraphics[width=0.90\linewidth]{{stock_{stock.slug}_dashboard.png}}",
+            rf"\captionof{{figure}}{{{ticker} research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}}\label{{fig:stock-{stock.slug}}}",
+            r"\end{center}",
+            r"\vspace{2pt}",
+            r"\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak",
+            r"\begingroup",
+            r"\footnotesize",
+            r"\setlength{\tabcolsep}{3.5pt}",
+            r"\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}",
+            r"\toprule",
+            rf"Champion & {summary['champion_label']} & Parameters & \texttt{{{parameters}}} \\",
+            rf"OOF RMSE & {row['cv_rmse']:.3f} INR & OOF persistence & {summary['persistence_cv']['rmse']:.3f} INR \\",
+            rf"Test RMSE & {row['test_rmse']:.3f} INR & Test persistence & {summary['persistence_test']['rmse']:.3f} INR \\",
+            rf"Test MAE & {row['test_mae']:.3f} INR & Test MAPE & {row['test_mape_percent']:.3f}\% \\",
+            rf"Test $R^2$ & {row['test_r2']:.4f} & Directional accuracy & {direction:.2f}\% \\",
+            rf"OOF residual $q_{{0.05}},q_{{0.95}}$ & $[{summary['interval_residual_log_lower']:.6f}, {summary['interval_residual_log_upper']:.6f}]$ & Test interval coverage & {coverage:.2f}\% \\",
+            r"\bottomrule",
+            r"\end{tabularx}",
+            r"\endgroup",
+            r"\vspace{4pt}",
+            rf"\noindent\textbf{{Interpretation.}} {comparison_text(ticker, row)} Directional accuracy was {direction:.2f}\%, {direction_text} 50\% descriptively. The empirical interval {coverage_text} its nominal 90\% level with {coverage:.2f}\% observed test coverage; this is not a future coverage guarantee.",
+            "",
+            rf"\noindent\textbf{{Development importance diagnostics.}} The three largest permutation-importance means are {importance_text}. They describe development-validation model dependence, not test influence or causal market mechanisms.",
+            "",
+        ]
+        write(f"stocks/{stock.slug}.tex", "\n".join(page))
+        stock_inputs.append(rf"\input{{generated/stocks/{stock.slug}.tex}}")
+    write("stock_sections.tex", "\n".join(stock_inputs))
+
     assert set(experiment["model_families"]) == set(MODEL_FAMILIES)
     print(json.dumps({
         "snapshot_id": experiment["snapshot_id"],
@@ -408,6 +495,7 @@ def main() -> None:
         "champions": len(champions),
         "candidate_rows": len(candidates),
         "generated_tables": 6,
+        "stock_pages": len(stock_inputs),
     }, indent=2))
 
 
