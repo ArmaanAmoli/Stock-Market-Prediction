@@ -1,0 +1,28 @@
+\clearpage
+\section{HDFC Bank (\texttt{HDFCBANK.NS})}\label{sec:stock-hdfcbank}
+\noindent\textcolor{Muted}{Banking \& Financial Services \textbar\ Development-selected champion: Ridge Regression}
+\begin{center}
+\captionsetup{hypcap=false}
+\includegraphics[width=0.90\linewidth]{stock_hdfcbank_dashboard.png}
+\captionof{figure}{HDFCBANK.NS research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}\label{fig:stock-hdfcbank}
+\end{center}
+\vspace{2pt}
+\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}
+\toprule
+Champion & Ridge Regression & Parameters & \texttt{alpha=1000.0} \\
+OOF RMSE & 10.120 INR & OOF persistence & 10.084 INR \\
+Test RMSE & 10.688 INR & Test persistence & 10.601 INR \\
+Test MAE & 8.009 INR & Test MAPE & 0.959\% \\
+Test $R^2$ & 0.9881 & Directional accuracy & 47.03\% \\
+OOF residual $q_{0.05},q_{0.95}$ & $[-0.024408, 0.023729]$ & Test interval coverage & 93.19\% \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\vspace{4pt}
+\noindent\textbf{Interpretation.} Persistence had lower RMSE in both evaluations: the champion was 0.36\% higher in OOF and 0.83\% higher on test. Directional accuracy was 47.03\%, at or below 50\% descriptively. The empirical interval met or exceeded its nominal 90\% level with 93.19\% observed test coverage; this is not a future coverage guarantee.
+
+\noindent\textbf{Development importance diagnostics.} The three largest permutation-importance means are \texttt{return\_5d} ($2.20\times10^{-5}$), \texttt{volatility\_5d} ($1.26\times10^{-5}$), \texttt{return\_1d\_lag\_3} ($1.15\times10^{-5}$). They describe development-validation model dependence, not test influence or causal market mechanisms.

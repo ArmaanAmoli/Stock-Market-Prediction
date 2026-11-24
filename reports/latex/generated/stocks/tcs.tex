@@ -1,0 +1,28 @@
+\clearpage
+\section{Tata Consultancy Services (\texttt{TCS.NS})}\label{sec:stock-tcs}
+\noindent\textcolor{Muted}{IT \& Technology \textbar\ Development-selected champion: RBF Support Vector Regression}
+\begin{center}
+\captionsetup{hypcap=false}
+\includegraphics[width=0.90\linewidth]{stock_tcs_dashboard.png}
+\captionof{figure}{TCS.NS research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}\label{fig:stock-tcs}
+\end{center}
+\vspace{2pt}
+\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}
+\toprule
+Champion & RBF Support Vector Regression & Parameters & \texttt{C=0.1; epsilon=0.2; gamma="scale"} \\
+OOF RMSE & 39.527 INR & OOF persistence & 39.429 INR \\
+Test RMSE & 44.100 INR & Test persistence & 43.600 INR \\
+Test MAE & 31.800 INR & Test MAPE & 1.172\% \\
+Test $R^2$ & 0.9914 & Directional accuracy & 47.03\% \\
+OOF residual $q_{0.05},q_{0.95}$ & $[-0.022915, 0.023085]$ & Test interval coverage & 87.69\% \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\vspace{4pt}
+\noindent\textbf{Interpretation.} Persistence had lower RMSE in both evaluations: the champion was 0.25\% higher in OOF and 1.15\% higher on test. Directional accuracy was 47.03\%, at or below 50\% descriptively. The empirical interval fell below its nominal 90\% level with 87.69\% observed test coverage; this is not a future coverage guarantee.
+
+\noindent\textbf{Development importance diagnostics.} The three largest permutation-importance means are \texttt{volume\_log\_change\_5d} ($1.74\times10^{-5}$), \texttt{return\_1d} ($8.69\times10^{-6}$), \texttt{bollinger\_width\_20} ($6.19\times10^{-6}$). They describe development-validation model dependence, not test influence or causal market mechanisms.
