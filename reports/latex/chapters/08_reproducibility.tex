@@ -40,7 +40,7 @@ backend/backendvenv/bin/python reports/generate_figures.py
 The script writes \filepath{reports/figures/manifest.json} with the snapshot ID, experiment ID, and figure count. This makes it possible to detect a figure directory produced from a different experiment. Full-sample exploratory figures and held-out prediction figures are labeled separately in the chapters.
 
 \section{Generate LaTeX tables from experiment outputs}
-Dynamic values are not copied manually into the table source. The generator reads the manifests and metrics, verifies expected row counts, and emits the universe, feature-group, fold, and search-space tables.
+Dynamic values are not copied manually into the table source. The generator reads the manifests and metrics, verifies expected row counts, and emits the universe, feature-group, fold, search-space, all-family summary, and complete champion-results tables.
 
 \begin{lstlisting}[language=bash,caption={Regenerate report facts and tables.}]
 backend/backendvenv/bin/python reports/generate_report.py
