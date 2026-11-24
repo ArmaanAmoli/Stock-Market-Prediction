@@ -1,0 +1,34 @@
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{>{\ttfamily}l L{2.05cm} r r r r r r r}
+\caption{Development-selected champions and untouched-test diagnostics. OOF/Test/Pers.\ are RMSE in INR; Pers.\ is persistence test RMSE. MAPE, directional accuracy (DA), and coverage (Cov.)\ are percentages. Positive $\Delta$ means the champion has higher (worse) test RMSE than persistence.}\label{tab:champion-results}\\
+\toprule
+\normalfont\textbf{Ticker} & \textbf{Champion} & \textbf{OOF} & \textbf{Test} & \textbf{MAPE} & \textbf{DA} & \textbf{Pers.} & \textbf{$\Delta$} & \textbf{Cov.} \\
+\midrule
+\endfirsthead
+\toprule
+\normalfont\textbf{Ticker} & \textbf{Champion} & \textbf{OOF} & \textbf{Test} & \textbf{MAPE} & \textbf{DA} & \textbf{Pers.} & \textbf{$\Delta$} & \textbf{Cov.} \\
+\midrule
+\endhead
+\midrule\multicolumn{9}{r}{\footnotesize Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+HDFCBANK.NS & Ridge & 10.120 & 10.688 & 0.959 & 47.03 & 10.601 & \textcolor{Red}{+0.83} & 93.19 \\
+ICICIBANK.NS & RBF SVR & 11.231 & 16.672 & 0.901 & 45.93 & 16.526 & \textcolor{Red}{+0.88} & 96.48 \\
+SBIN.NS & Random Forest & 8.613 & 13.360 & 1.000 & 53.41 & 13.259 & \textcolor{Red}{+0.76} & 96.70 \\
+KOTAKBANK.NS & Ridge & 5.744 & 5.667 & 1.011 & 49.89 & 5.657 & \textcolor{Red}{+0.17} & 92.97 \\
+AXISBANK.NS & RBF SVR & 14.633 & 18.521 & 1.068 & 53.19 & 18.600 & \textcolor{Green}{-0.43} & 94.51 \\
+TCS.NS & RBF SVR & 39.527 & 44.100 & 1.172 & 47.03 & 43.600 & \textcolor{Red}{+1.15} & \textcolor{Amber}{87.69} \\
+INFY.NS & Extra Trees & 18.869 & 23.650 & 1.332 & 47.69 & 23.598 & \textcolor{Red}{+0.22} & \textcolor{Amber}{86.15} \\
+WIPRO.NS & RBF SVR & 3.397 & 3.742 & 1.224 & 49.89 & 3.728 & \textcolor{Red}{+0.37} & 91.65 \\
+HCLTECH.NS & RBF SVR & 14.877 & 24.187 & 1.254 & 49.01 & 24.030 & \textcolor{Red}{+0.66} & 90.11 \\
+RELIANCE.NS & Extra Trees & 16.600 & 18.655 & 0.994 & 49.89 & 18.651 & \textcolor{Red}{+0.02} & 93.63 \\
+ITC.NS & RBF SVR & 3.493 & 4.193 & 0.879 & 47.25 & 4.160 & \textcolor{Red}{+0.79} & 93.41 \\
+HINDUNILVR.NS & RBF SVR & 30.058 & 29.396 & 0.983 & 48.13 & 29.177 & \textcolor{Red}{+0.75} & 90.77 \\
+LT.NS & Extra Trees & 34.566 & 56.880 & 1.068 & 47.03 & 56.311 & \textcolor{Red}{+1.01} & 90.55 \\
+MARUTI.NS & Extra Trees & 134.604 & 199.643 & 1.068 & 46.37 & 198.674 & \textcolor{Red}{+0.49} & 94.07 \\
+SUNPHARMA.NS & Extra Trees & 12.304 & 21.995 & 0.919 & 52.09 & 22.020 & \textcolor{Green}{-0.11} & 93.85 \\
+\end{longtable}
+\endgroup

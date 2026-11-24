@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{All-family diagnostic metrics. Every mean covers 15 stocks; champions are selected within each stock using development fold RMSE, never these test aggregates.}\label{tab:family-summary}
+\footnotesize
+\begin{tabularx}{\textwidth}{Y r r r r r}
+\toprule
+\textbf{Family} & \textbf{Champ.} & \textbf{OOF MAPE} & \textbf{Test MAPE} & \textbf{Median MAPE} & \textbf{Test DA} \\
+\midrule
+Linear Regression & 0 & 1.477\% & 1.092\% & 1.062\% & 49.86\% \\
+Ridge Regression & 2 & 1.221\% & 1.056\% & 1.011\% & 49.54\% \\
+RBF Support Vector Regression & 7 & 1.219\% & 1.054\% & 1.005\% & 49.79\% \\
+Random Forest & 1 & 1.229\% & 1.063\% & 1.009\% & 48.76\% \\
+Extra Trees & 5 & 1.220\% & 1.053\% & 1.011\% & 49.16\% \\
+Histogram Gradient Boosting & 0 & 1.276\% & 1.090\% & 1.037\% & 49.85\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
