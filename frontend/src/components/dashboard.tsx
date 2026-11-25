@@ -72,7 +72,7 @@ export function Dashboard() {
     <TooltipProvider delayDuration={250}>
       <div className="min-h-screen bg-background text-foreground">
         <AppHeader stocks={stocks} health={health} quotes={quotes} connection={connection} selected={selected} onSelect={selectStock} onRefresh={refresh} onShowOverview={() => setActiveTab("overview")} onShowMethodology={() => setActiveTab("methodology")} />
-        <div className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+        <div className="lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
           <div className="hidden lg:block"><div className="sticky top-14 h-[calc(100vh-3.5rem)] border-r border-border"><Watchlist stocks={stocks} quotes={quotes} selected={selected} connection={connection} onSelect={selectStock} /></div></div>
           <main className="min-w-0">
             <div className="mx-auto w-full max-w-[1500px] p-4 sm:p-6">
