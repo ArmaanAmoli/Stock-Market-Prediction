@@ -47,6 +47,15 @@ try {
   await checkAccessibility("desktopAccessibility");
   checks.watchlistRows = await page.locator("[data-stock-ticker]").count();
   if (checks.watchlistRows !== 15) throw new Error(`Expected 15 watchlist rows, got ${checks.watchlistRows}`);
+  checks.watchlistClipping = await page.getByTestId("watchlist").evaluate((aside) => {
+    const asideRight = aside.getBoundingClientRect().right;
+    return [...aside.querySelectorAll("[data-stock-ticker]")].flatMap((row) => {
+      const rowRight = row.getBoundingClientRect().right;
+      const childrenOutside = [...row.querySelectorAll("*")].some((child) => child.getBoundingClientRect().right > rowRight + 1);
+      return rowRight > asideRight + 1 || childrenOutside ? [row.getAttribute("data-stock-ticker")] : [];
+    });
+  });
+  if (checks.watchlistClipping.length) throw new Error(`Watchlist content is clipped: ${checks.watchlistClipping.join(", ")}`);
   await page.screenshot({ path: path.join(output, "frontend-desktop.png"), fullPage: true, animations: "disabled" });
 
   await page.getByRole("tab", { name: "Models", exact: true }).click();

@@ -23,6 +23,8 @@
     "backend": "healthy real Docker API on port 8000",
     "passed": true,
     "watchlist_rows": 15,
+    "watchlist_desktop_width_pixels": 272,
+    "watchlist_clipping": [],
     "model_rows": 6,
     "stock_switch_passed": true,
     "interval_switch_passed": true,
