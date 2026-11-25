@@ -3,15 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 import { CandlestickSeries, ColorType, createChart, CrosshairMode } from "lightweight-charts";
 import type { CandlestickData, IChartApi, IPriceLine, ISeriesApi, Time, UTCTimestamp } from "lightweight-charts";
+import { BarChart3 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { ErrorState } from "@/components/research/error-state";
 import { getHistory } from "@/lib/api";
 import { inr, shortTicker } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { ChartInterval, Quote } from "@/types/types";
-import { Badge, Card, ErrorState, Skeleton, cx } from "@/components/ui";
 
 const INTERVALS: Array<{ value: ChartInterval; label: string; note: string }> = [
-  { value: "1h", label: "1H", note: "Hourly · 2 years" },
-  { value: "1d", label: "1D", note: "Daily · 2 years" },
-  { value: "1wk", label: "1W", note: "Weekly · 5 years" },
+  { value: "1h", label: "1H", note: "Hourly · 2Y" },
+  { value: "1d", label: "1D", note: "Daily · 2Y" },
+  { value: "1wk", label: "1W", note: "Weekly · 5Y" },
 ];
 
 export function StockChart({ ticker, company, quote, predictedPrice }: { ticker: string; company: string; quote?: Quote; predictedPrice?: number }) {
@@ -29,35 +35,35 @@ export function StockChart({ ticker, company, quote, predictedPrice }: { ticker:
     if (!containerRef.current) return;
     const chart = createChart(containerRef.current, {
       autoSize: true,
-      height: 410,
+      height: 390,
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
-        textColor: "#7c8aa5",
-        fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-        fontSize: 11,
+        textColor: "#71717a",
+        fontFamily: "'JetBrains Mono Variable', monospace",
+        fontSize: 10,
       },
       grid: {
-        vertLines: { color: "rgba(148,163,184,0.055)" },
-        horzLines: { color: "rgba(148,163,184,0.055)" },
+        vertLines: { color: "rgba(255,255,255,0.035)" },
+        horzLines: { color: "rgba(255,255,255,0.035)" },
       },
       crosshair: { mode: CrosshairMode.Normal },
-      rightPriceScale: { borderColor: "rgba(148,163,184,0.12)" },
+      rightPriceScale: { borderColor: "rgba(255,255,255,0.08)" },
       timeScale: {
-        borderColor: "rgba(148,163,184,0.12)",
+        borderColor: "rgba(255,255,255,0.08)",
         timeVisible: interval === "1h",
         secondsVisible: false,
-        rightOffset: 5,
+        rightOffset: 4,
         barSpacing: interval === "1h" ? 5 : 7,
       },
       localization: { priceFormatter: (price: number) => inr(price) },
     });
     const series = chart.addSeries(CandlestickSeries, {
-      upColor: "#34d399",
-      downColor: "#fb7185",
+      upColor: "#10b981",
+      downColor: "#f87171",
       borderVisible: false,
-      wickUpColor: "#34d399",
-      wickDownColor: "#fb7185",
-      priceLineColor: "#38bdf8",
+      wickUpColor: "#10b981",
+      wickDownColor: "#f87171",
+      priceLineColor: "#60a5fa",
       priceLineStyle: 2,
     });
     chartRef.current = chart;
@@ -80,9 +86,7 @@ export function StockChart({ ticker, company, quote, predictedPrice }: { ticker:
         if (controller.signal.aborted) return;
         const byTime = new Map<Time, CandlestickData<Time>>();
         for (const row of [...rows].sort((a, b) => Date.parse(a.Date) - Date.parse(b.Date))) {
-          const time = interval === "1h"
-            ? Math.floor(Date.parse(row.Date) / 1000) as UTCTimestamp
-            : row.Date.slice(0, 10);
+          const time = interval === "1h" ? Math.floor(Date.parse(row.Date) / 1000) as UTCTimestamp : row.Date.slice(0, 10);
           byTime.set(time, { time, open: row.Open, high: row.High, low: row.Low, close: row.Close });
         }
         const candles = [...byTime.values()];
@@ -110,30 +114,26 @@ export function StockChart({ ticker, company, quote, predictedPrice }: { ticker:
       priceLineRef.current = null;
     }
     if (predictedPrice && predictedPrice > 0) {
-      priceLineRef.current = series.createPriceLine({
-        price: predictedPrice,
-        color: "#38bdf8",
-        lineWidth: 2,
-        lineStyle: 2,
-        axisLabelVisible: true,
-        title: "Research forecast",
-      });
+      priceLineRef.current = series.createPriceLine({ price: predictedPrice, color: "#60a5fa", lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: "Forecast" });
     }
   }, [predictedPrice, ticker, barCount, interval]);
 
   const active = INTERVALS.find((item) => item.value === interval)!;
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 p-5">
-        <div><div className="flex items-center gap-3"><h2 className="font-mono text-xl font-bold text-white">{shortTicker(ticker)}</h2><Badge>{active.note}</Badge></div><p className="mt-1 text-sm text-slate-500">{company} · Completed provider bars</p></div>
-        <div className="flex items-center gap-4"><div className="text-right">{quote ? <><p className="font-mono text-lg font-semibold text-white">{inr(quote.currentPrice)}</p><p className={cx("text-xs", quote.change >= 0 ? "text-emerald-400" : "text-rose-400")}>{quote.change >= 0 ? "+" : ""}{quote.percentChange.toFixed(2)}% quote</p></> : <p className="text-xs text-slate-600">Quote pending</p>}</div><div className="flex rounded-xl border border-white/10 bg-slate-950/50 p-1">{INTERVALS.map((item) => <button type="button" key={item.value} onClick={() => setIntervalValue(item.value)} className={cx("rounded-lg px-3 py-1.5 text-xs font-semibold transition", interval === item.value ? "bg-sky-500/20 text-sky-300" : "text-slate-500 hover:text-white")} aria-pressed={interval === item.value}>{item.label}</button>)}</div></div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+        <div className="flex items-center gap-3"><BarChart3 className="size-4 text-muted-foreground" /><div><div className="flex items-center gap-2"><h2 className="text-sm font-semibold">Price history</h2><Badge variant="outline">{active.note}</Badge></div><p className="mt-0.5 text-xs text-muted-foreground">{shortTicker(ticker)} · {company}</p></div></div>
+        <div className="flex items-center gap-3">
+          {quote && <div className="hidden text-right sm:block"><p className="font-mono text-xs">{inr(quote.currentPrice)}</p><p className={cn("font-mono text-[10px]", quote.change >= 0 ? "text-emerald-400" : "text-red-400")}>{quote.percentChange >= 0 ? "+" : ""}{quote.percentChange.toFixed(2)}%</p></div>}
+          <ToggleGroup type="single" value={interval} onValueChange={(value) => { if (value) setIntervalValue(value as ChartInterval); }} aria-label="Chart interval">{INTERVALS.map((item) => <ToggleGroupItem key={item.value} value={item.value} aria-label={item.label}>{item.label}</ToggleGroupItem>)}</ToggleGroup>
+        </div>
       </div>
-      <div className="relative min-h-[410px] p-2">
-        <div ref={containerRef} className="h-[410px] w-full" role="img" aria-label={`${company} ${active.note} candlestick chart`} />
-        {loading && <div className="absolute inset-0 grid place-items-center bg-slate-950/65 backdrop-blur-sm"><div className="w-full max-w-sm p-6"><Skeleton className="h-5 w-40" /><Skeleton className="mt-4 h-64" /><p className="mt-4 text-center text-xs text-slate-500">Loading completed {active.label} bars…</p></div></div>}
-        {error && !loading && <div className="absolute inset-0 grid place-items-center bg-slate-950/80 p-6"><ErrorState title="Chart unavailable" message={error} onRetry={() => setRetryKey((key) => key + 1)} /></div>}
+      <div className="relative h-[390px]">
+        <div ref={containerRef} className="size-full" role="group" aria-roledescription="interactive chart" aria-label={`${company} ${active.note} candlestick chart`} />
+        {loading && <div className="absolute inset-0 grid place-items-center bg-background/85"><div className="w-full max-w-sm p-6"><Skeleton className="h-4 w-36" /><Skeleton className="mt-4 h-64" /><p className="mt-3 text-center text-xs text-muted-foreground">Loading completed {active.label} bars…</p></div></div>}
+        {error && !loading && <div className="absolute inset-0 grid place-items-center bg-background p-5"><ErrorState title="Chart unavailable" message={error} onRetry={() => setRetryKey((key) => key + 1)} /></div>}
       </div>
-      <div className="flex flex-wrap justify-between gap-2 border-t border-white/10 px-5 py-3 text-[10px] text-slate-600"><span>{barCount.toLocaleString("en-IN")} bars · Null-OHLC rows omitted</span><span>Dashed sky line = forecast, not a traded price</span></div>
+      <div className="flex flex-wrap justify-between gap-2 border-t border-border px-4 py-2.5 text-[10px] text-muted-foreground"><span>{barCount.toLocaleString("en-IN")} completed bars</span><span>Dashed blue line: research forecast</span></div>
     </Card>
   );
 }

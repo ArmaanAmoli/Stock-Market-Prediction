@@ -1,11 +1,23 @@
 {
   "initialPrediction": true,
+  "themeColors": {
+    "border": "rgb(26, 26, 28)",
+    "foreground": "rgb(224, 224, 224)",
+    "background": "rgb(16, 16, 18)"
+  },
+  "desktopAccessibility": [],
   "watchlistRows": 15,
+  "watchlistClipping": [],
   "modelRows": 6,
+  "modelsAccessibility": [],
   "stockSwitch": true,
   "intervalSwitch": true,
+  "commandMenu": true,
+  "methodology": true,
   "legacyDeepLink": true,
+  "mobileAccessibility": [],
   "mobileOverflow": 0,
+  "mobileWatchlist": true,
   "mobileLayout": true,
   "pageErrors": [],
   "consoleErrors": [],
