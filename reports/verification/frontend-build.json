@@ -1,0 +1,34 @@
+{
+  "verification_date": "2026-11-24",
+  "package_manager": "pnpm@11.10.0",
+  "lint": {
+    "command": "cd frontend && pnpm lint",
+    "passed": true,
+    "errors": 0,
+    "warnings": 0
+  },
+  "production_build": {
+    "command": "cd frontend && pnpm build",
+    "passed": true,
+    "typescript_passed": true,
+    "routes": {
+      "/": "static prerender",
+      "/[slug]": "dynamic server render"
+    }
+  },
+  "production_browser": {
+    "command": "cd frontend && pnpm test:browser",
+    "server": "next start",
+    "backend": "Docker container on port 8000",
+    "passed": true,
+    "watchlist_rows": 15,
+    "model_rows": 6,
+    "stock_switch_passed": true,
+    "interval_switch_passed": true,
+    "legacy_deep_link_passed": true,
+    "mobile_overflow_pixels": 0,
+    "page_errors": [],
+    "console_errors": []
+  },
+  "vercel_deployment_performed": false
+}
