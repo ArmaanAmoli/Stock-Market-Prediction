@@ -1,0 +1,13 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      PORT: "8000"
+      FRONTEND_ORIGINS: "${FRONTEND_ORIGINS:-http://localhost:3000}"
+      MODEL_CACHE_SIZE: "${MODEL_CACHE_SIZE:-4}"
+      PREDICTION_CACHE_SECONDS: "${PREDICTION_CACHE_SECONDS:-900}"
+      QUOTE_CACHE_SECONDS: "${QUOTE_CACHE_SECONDS:-20}"
