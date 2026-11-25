@@ -1,0 +1,13 @@
+{
+  "initialPrediction": true,
+  "watchlistRows": 15,
+  "modelRows": 6,
+  "stockSwitch": true,
+  "intervalSwitch": true,
+  "legacyDeepLink": true,
+  "mobileOverflow": 0,
+  "mobileLayout": true,
+  "pageErrors": [],
+  "consoleErrors": [],
+  "passed": true
+}
