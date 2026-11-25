@@ -1,0 +1,28 @@
+\clearpage
+\section{Larsen \& Toubro (\texttt{LT.NS})}\label{sec:stock-lt}
+\noindent\textcolor{Muted}{Infrastructure \& Engineering \textbar\ Development-selected champion: Extra Trees}
+\begin{center}
+\captionsetup{hypcap=false}
+\includegraphics[width=0.90\linewidth]{stock_lt_dashboard.png}
+\captionof{figure}{LT.NS research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}\label{fig:stock-lt}
+\end{center}
+\vspace{2pt}
+\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}
+\toprule
+Champion & Extra Trees & Parameters & \texttt{max\_depth=4; max\_features=0.7; min\_samples\_leaf=5} \\
+OOF RMSE & 34.566 INR & OOF persistence & 34.394 INR \\
+Test RMSE & 56.880 INR & Test persistence & 56.311 INR \\
+Test MAE & 39.503 INR & Test MAPE & 1.068\% \\
+Test $R^2$ & 0.9641 & Directional accuracy & 47.03\% \\
+OOF residual $q_{0.05},q_{0.95}$ & $[-0.024529, 0.025568]$ & Test interval coverage & 90.55\% \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\vspace{4pt}
+\noindent\textbf{Interpretation.} Persistence had lower RMSE in both evaluations: the champion was 0.50\% higher in OOF and 1.01\% higher on test. Directional accuracy was 47.03\%, at or below 50\% descriptively. The empirical interval met or exceeded its nominal 90\% level with 90.55\% observed test coverage; this is not a future coverage guarantee.
+
+\noindent\textbf{Development importance diagnostics.} The three largest permutation-importance means are \texttt{candle\_range} ($3.01\times10^{-6}$), \texttt{month\_cos} ($2.51\times10^{-6}$), \texttt{lower\_wick} ($1.36\times10^{-6}$). They describe development-validation model dependence, not test influence or causal market mechanisms.

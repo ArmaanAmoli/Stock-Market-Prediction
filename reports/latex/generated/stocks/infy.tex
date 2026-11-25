@@ -1,0 +1,28 @@
+\clearpage
+\section{Infosys (\texttt{INFY.NS})}\label{sec:stock-infy}
+\noindent\textcolor{Muted}{IT \& Technology \textbar\ Development-selected champion: Extra Trees}
+\begin{center}
+\captionsetup{hypcap=false}
+\includegraphics[width=0.90\linewidth]{stock_infy_dashboard.png}
+\captionof{figure}{INFY.NS research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}\label{fig:stock-infy}
+\end{center}
+\vspace{2pt}
+\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}
+\toprule
+Champion & Extra Trees & Parameters & \texttt{max\_depth=4; max\_features=0.7; min\_samples\_leaf=10} \\
+OOF RMSE & 18.869 INR & OOF persistence & 18.816 INR \\
+Test RMSE & 23.650 INR & Test persistence & 23.598 INR \\
+Test MAE & 17.312 INR & Test MAPE & 1.332\% \\
+Test $R^2$ & 0.9867 & Directional accuracy & 47.69\% \\
+OOF residual $q_{0.05},q_{0.95}$ & $[-0.025764, 0.024950]$ & Test interval coverage & 86.15\% \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\vspace{4pt}
+\noindent\textbf{Interpretation.} Persistence had lower RMSE in both evaluations: the champion was 0.28\% higher in OOF and 0.22\% higher on test. Directional accuracy was 47.69\%, at or below 50\% descriptively. The empirical interval fell below its nominal 90\% level with 86.15\% observed test coverage; this is not a future coverage guarantee.
+
+\noindent\textbf{Development importance diagnostics.} The three largest permutation-importance means are \texttt{month\_sin} ($1.52\times10^{-5}$), \texttt{month\_cos} ($1.14\times10^{-5}$), \texttt{sma\_200\_gap} ($6.14\times10^{-6}$). They describe development-validation model dependence, not test influence or causal market mechanisms.

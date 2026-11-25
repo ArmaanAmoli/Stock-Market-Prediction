@@ -1,0 +1,57 @@
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\ttfamily}L{4.35cm}>{\normalfont\centering\arraybackslash}p{1.5cm}L{8.6cm}}
+\caption{Complete ordered feature dictionary. Warm-up counts describe the individual calculation; the combined training frame applies the binding 200-session requirement and next-target availability.}\label{tab:feature-dictionary}\\
+\toprule
+\normalfont\textbf{Feature} & \textbf{Warm-up} & \textbf{Implemented meaning} \\
+\midrule
+\endfirsthead
+\toprule
+\normalfont\textbf{Feature} & \textbf{Warm-up} & \textbf{Implemented meaning} \\
+\midrule
+\endhead
+\midrule\multicolumn{3}{r}{\footnotesize Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+return\_1d & 2 bars & One-session simple close-to-close return. \\
+return\_1d\_lag\_1 & 3 bars & One-session simple return lagged by one session. \\
+return\_1d\_lag\_2 & 4 bars & One-session simple return lagged by two sessions. \\
+return\_1d\_lag\_3 & 5 bars & One-session simple return lagged by three sessions. \\
+return\_2d & 3 bars & Two-session simple price return. \\
+return\_5d & 6 bars & Five-session simple price return. \\
+return\_10d & 11 bars & Ten-session simple price return. \\
+return\_20d & 21 bars & Twenty-session simple price return. \\
+return\_60d & 61 bars & Sixty-session simple price return. \\
+sma\_5\_gap & 5 bars & Close divided by five-session SMA, minus one. \\
+sma\_10\_gap & 10 bars & Close divided by ten-session SMA, minus one. \\
+sma\_20\_gap & 20 bars & Close divided by 20-session SMA, minus one. \\
+sma\_50\_gap & 50 bars & Close divided by 50-session SMA, minus one. \\
+sma\_200\_gap & 200 bars & Close divided by 200-session SMA, minus one; binding warm-up. \\
+ema\_12\_gap & 12 bars & Close divided by 12-span EMA, minus one. \\
+ema\_26\_gap & 26 bars & Close divided by 26-span EMA, minus one. \\
+ema\_50\_gap & 50 bars & Close divided by 50-span EMA, minus one. \\
+volatility\_5d & 6 bars & Five-session daily log-return standard deviation times square root of 252. \\
+volatility\_20d & 21 bars & Twenty-session daily log-return standard deviation times square root of 252. \\
+volatility\_60d & 61 bars & Sixty-session daily log-return standard deviation times square root of 252. \\
+rsi\_14 & 15 bars & Wilder-style 14-period RSI scaled from 0--100 to 0--1. \\
+macd\_gap & 26 bars & EMA(12) minus EMA(26), divided by current close. \\
+macd\_signal\_gap & 34 bars & MACD minus its nine-period signal EMA, divided by close. \\
+bollinger\_width\_20 & 20 bars & Upper minus lower 20-session, two-standard-deviation band, divided by middle band. \\
+bollinger\_position\_20 & 20 bars & Close location between lower and upper Bollinger Bands. \\
+atr\_14\_normalized & 14 bars & Wilder-smoothed 14-period true range divided by close. \\
+candle\_body & 1 bar & Close minus open, divided by open. \\
+candle\_range & 1 bar & High minus low, divided by close. \\
+upper\_wick & 1 bar & High minus maximum(open, close), divided by close. \\
+lower\_wick & 1 bar & Minimum(open, close) minus low, divided by close. \\
+volume\_log\_change\_1d & 2 bars & One-session difference in log(1 + volume). \\
+volume\_log\_change\_5d & 6 bars & Five-session difference in log(1 + volume). \\
+volume\_zscore\_20 & 20 bars & Current log volume relative to its 20-session rolling mean and standard deviation. \\
+obv\_change\_5d\_normalized & 20 bars & Five-session on-balance-volume change divided by 20-session volume sum. \\
+weekday\_sin & 1 bar & Sine encoding of weekday on a five-day cycle. \\
+weekday\_cos & 1 bar & Cosine encoding of weekday on a five-day cycle. \\
+month\_sin & 1 bar & Sine encoding of month on a 12-month cycle. \\
+month\_cos & 1 bar & Cosine encoding of month on a 12-month cycle. \\
+\end{longtable}
+\endgroup

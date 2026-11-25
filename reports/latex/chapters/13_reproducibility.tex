@@ -1,0 +1,75 @@
+\chapter{Reproducibility and Report Generation}\label{ch:reproducibility}
+
+\section{Artifact map}
+The repository separates immutable source data, experiment evidence, production packages, and generated report files. \Cref{tab:artifact-map} lists the relevant paths for the current revision.
+
+\begin{table}[htbp]
+\centering
+\caption{Principal reproducibility artifacts.}\label{tab:artifact-map}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{5.6cm}Y}
+\toprule
+\textbf{Path} & \textbf{Role} \\
+\midrule
+\filepath{data/latest_snapshot.json} & Pointer to the active frozen data manifest \\
+\filepath{data/snapshots/<snapshot>/} & Fifteen immutable CSVs plus metadata and SHA-256 checksums \\
+\filepath{reports/metrics/latest.json} & Pointer to the active experiment manifest \\
+\filepath{reports/metrics/<experiment>/candidate_metrics.csv} & 825 candidate configurations and fold-level development scores \\
+\filepath{reports/metrics/<experiment>/model_metrics.csv} & Development and test metrics for all 90 stock--family combinations \\
+\filepath{reports/metrics/<experiment>/test_predictions.csv} & Session-aligned test predictions for every selected family configuration \\
+\filepath{reports/metrics/<experiment>/champion_oof_predictions.csv} & Development OOF predictions for the 15 development-selected champions \\
+\filepath{reports/metrics/<experiment>/feature_importance.csv} & Eight-repeat development permutation-importance distributions \\
+\filepath{backend/models/<experiment>/} & Fifteen compressed champion packages and the production manifest \\
+\filepath{backend/models/latest.json} & Atomic pointer to the checked active registry \\
+\filepath{artifacts/training/<experiment>/} & Local, gitignored archive containing all 90 fitted pipelines \\
+\filepath{reports/figures/} & Thirty-three generated PNG figures and their snapshot/experiment manifest \\
+\filepath{reports/latex/} & Editable LaTeX chapters and artifact-generated tables \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The 15 production joblib files total \ProductionArtifactMiB~MiB. The broader training archive is intentionally excluded from deployment and version control; experiment metrics and champion packages remain available without requiring every candidate artifact to be loaded.
+
+\section{Recreate the published figures}
+The figure script resolves the active snapshot and experiment pointers, verifies data checksums, and derives plots from the CSV ledgers. It imports the same stock catalog and feature functions used by training.
+
+\begin{lstlisting}[language=bash,caption={Regenerate all report figures from the active artifacts.}]
+backend/backendvenv/bin/python reports/generate_figures.py
+\end{lstlisting}
+
+The script writes \filepath{reports/figures/manifest.json} with the snapshot ID, experiment ID, and figure count. This makes it possible to detect a figure directory produced from a different experiment. Full-sample exploratory figures and held-out prediction figures are labeled separately in the chapters.
+
+\section{Generate LaTeX tables from experiment outputs}
+Dynamic values are not copied manually into the table source. The generator reads the manifests and metrics, verifies expected row counts, and emits the universe, feature-group, fold, search-space, all-family summary, and complete champion-results tables. It also writes 15 self-contained stock-study pages and an ordered \filepath{stock_sections.tex} input list from the same per-stock artifacts.
+
+\begin{lstlisting}[language=bash,caption={Regenerate report facts and tables.}]
+backend/backendvenv/bin/python reports/generate_report.py
+\end{lstlisting}
+
+The generated \filepath{facts.tex} defines report-wide macros for identifiers, row counts, aggregate metrics, baseline win counts, and artifact size. Hand-written chapters use those macros so a future experiment cannot leave stale summary numbers scattered through prose without regeneration.
+
+\section{Compile the PDF}
+The report uses standard LaTeX and compiles with Tectonic 0.15.0 in the verified environment. Tectonic resolves the bibliography and cross-references and downloads required TeX packages on first use. The build helper runs figure generation, table generation, compilation, and PDF verification in sequence.
+
+\begin{lstlisting}[language=bash,caption={Build and verify the technical report with an available Tectonic binary.}]
+backend/backendvenv/bin/python reports/build_report.py \
+  --tectonic /path/to/tectonic
+\end{lstlisting}
+
+When figures are unchanged, \texttt{--skip-figures} avoids repeating their rendering. The helper compiles from \filepath{reports/latex/}, stores intermediate output under the ignored report cache, and copies the verified PDF to \filepath{reports/Stock_Market_Prediction_Technical_Report.pdf}.
+
+\section{Reproduce the research experiment}
+Creating a genuinely new snapshot or experiment is separate from rebuilding this report. The following commands fetch a new rolling window and run a new training experiment; they can change the active data and registry pointers and should therefore not be run merely to verify the historical report.
+
+\begin{lstlisting}[language=bash,caption={Create a new data snapshot and launch full training from the backend source directory.}]
+cd backend/src
+../backendvenv/bin/python -m ml.data
+../backendvenv/bin/python -m ml.training --jobs 4
+\end{lstlisting}
+
+Training requires the separate pinned research dependencies in \filepath{backend/requirement-training.txt}. A full run is not required to compile the report because its metrics and champion registry are already committed. The executed research notebook likewise defaults to \texttt{RUN\_FULL\_TRAINING=False}.
+
+\section{Numerical reproducibility boundaries}
+Fixed seeds, deterministic candidate sampling, pinned dependencies, frozen CSVs, and exact fold indices reduce avoidable variation. They do not guarantee bit-for-bit equality across every BLAS implementation, operating system, dependency build, or provider response. The committed experiment ledger is the authoritative record for this report; a retraining run is a new experiment rather than an overwrite of previous evidence.
+
+The strongest reproducibility property is therefore lineage: a reader can identify exactly which snapshot, feature implementation, candidate ledger, metrics table, and production registry produced a stated result. Any future revision should preserve that chain and obtain a new untouched evaluation rather than repeatedly optimizing against the same test block.
