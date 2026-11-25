@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "snapshot_id": "20261123T161855497495Z",
+  "created_at": "2026-11-23T16:18:55.497495+00:00",
+  "source": "yfinance",
+  "source_version": "1.5.1",
+  "pandas_version": "2.3.3",
+  "lookback_years": 10,
+  "interval": "1d",
+  "auto_adjust": true,
+  "actions": false,
+  "stocks": [
+    {
+      "ticker": "HDFCBANK.NS",
+      "slug": "hdfcbank",
+      "company": "HDFC Bank",
+      "file": "hdfcbank.csv",
+      "rows": 2472,
+      "first_session": "2016-11-23",
+      "last_session": "2026-11-23",
+      "sha256": "6c02c4efd8df5d34c45a6190b1d417de3e7e15d153a517b3f157ff53568e6c89"
+    },
+    {
+      "ticker": "ICICIBANK.NS",
+      "slug": "icicibank",
+      "company": "ICICI Bank",
+      "file": "icicibank.csv",
+      "rows": 2472,
+      "first_session": "2016-11-23",
+      "last_session": "2026-11-23",
+      "sha256": "0ad917db069de97e7bd352c22f62da1acd712641592b715862ec4e2e4de8514e"
+    },
+    {
+      "ticker": "SBIN.NS",
+      "slug": "sbin",
+      "company": "State Bank of India",
+      "file": "sbin.csv",
+      "rows": 2472,
+      "first_session": "2016-11-23",
+      "last_session": "2026-11-23",
+      "sha256": "1c3c6cb4857f1496a4768f47e76b2cbc41acebd537d5c8976bce9ebfaa0f8e9e"
+    },
+    {
+      "ticker": "KOTAKBANK.NS",
+      "slug": "kotakbank",
+      "company": "Kotak Mahindra Bank",
+      "file": "kotakbank.csv",
+      "rows": 2472,
+      "first_session": "2016-11-23",
+      "last_session": "2026-11-23",
+      "sha256": "1a9616ba4959a166e247a87713c977b30e41630c3684394fdac34a00c3a0f01d"
+    },
+    {
+      "ticker": "AXISBANK.NS",
+      "slug": "axisbank",
+      "company": "Axis Bank",
+      "file": "axisbank.csv",
+      "rows": 2472,
+      "first_session": "2016-11-23",
+      "last_session": "2026-11-23",
+      "sha256": "f57c0770a9fdfcecf6289294b5245cacfff3e099df6e9021889cb2ab3c64bfe2"
+    },
+    {
+      "ticker": "TCS.NS",
+      "slug": "tcs",
+      "company": "Tata Consultancy Services",
+      "file": "tcs.csv",
+      "rows": 2472,
+      "first_session": "2016-11-23",
+      "last_session": "2026-11-23",
+      "sha256": "5563996b48c135a1a48362f984d7f1f890f5cd11ffdbefd5b67e54d144ec58f0"
+    },
+    {
+      "ticker": "INFY.NS",
+      "slug": "infy",
+      "company": "Infosys",
+      "file": "infy.csv",
+      "rows": 2472,
+      "first_session": "2016-11-23",
+      "last_session": "2026-11-23",
+      "sha256": "77519a2f1c12496563e296ad4ebc5e2e3afe7b60e078cb5735b113dd57917787"
+    },
+    {
+      "ticker": "WIPRO.NS",
+      "slug": "wipro",
+      "company": "Wipro",
+      "file": "wipro.csv",
+      "rows": 2472,
+      "first_session": "2016-11-23",
+      "last_session": "2026-11-23",
+      "sha256": "24c28f3506d6720de48b2e0ee7f4dbe66b98e3aed841f5ef3de33789ee9b9fbc"
+    },
+    {
+      "ticker": "HCLTECH.NS",
+      "slug": "hcltech",
+      "company": "HCL Technologies",
+      "file": "hcltech.csv",
+      "rows": 2472,
+      "first_session": "2016-11-23",
+      "last_session": "2026-11-23",
+      "sha256": "419dd0dc695cd59a6ebe9259c4675ffc5a40dd589a9eb17353952b13d700ba14"
+    },
+    {
+      "ticker": "RELIANCE.NS",
+      "slug": "reliance",
+      "company": "Reliance Industries",
+      "file": "reliance.csv",
+      "rows": 2472,
+      "first_session": "2016-11-23",
+      "last_session": "2026-11-23",
+      "sha256": "6cff90f00b5a76036de94222825c615d5cd73be9f6f1de9eeabd4fa9ab1368ef"
+    },
+    {
+      "ticker": "ITC.NS",
+      "slug": "itc",
+      "company": "ITC",
+      "file": "itc.csv",
+      "rows": 2472,
+      "first_session": "2016-11-23",
+      "last_session": "2026-11-23",
+      "sha256": "043729c99e99dfdd2fd1e541ed3eda7ad17e872afc0b387fd63ea5dc8e3594b6"
+    },
+    {
+      "ticker": "HINDUNILVR.NS",
+      "slug": "hindunilvr",
+      "company": "Hindustan Unilever",
+      "file": "hindunilvr.csv",
+      "rows": 2472,
+      "first_session": "2016-11-23",
+      "last_session": "2026-11-23",
+      "sha256": "9c6b78a8b4e98f3511897830eb8afd8ecbbb1a01083737a7726704cdc12e3649"
+    },
+    {
+      "ticker": "LT.NS",
+      "slug": "lt",
+      "company": "Larsen & Toubro",
+      "file": "lt.csv",
+      "rows": 2472,
+      "first_session": "2016-11-23",
+      "last_session": "2026-11-23",
+      "sha256": "189374f54271795354722c24bcc408d96c7675063ae823ad89e51505d9f0ae56"
+    },
+    {
+      "ticker": "MARUTI.NS",
+      "slug": "maruti",
+      "company": "Maruti Suzuki India",
+      "file": "maruti.csv",
+      "rows": 2472,
+      "first_session": "2016-11-23",
+      "last_session": "2026-11-23",
+      "sha256": "21a52cb8c45afd295328fd1af5bc0967e1f386b41f2c5396c237b8d2a48ae8e0"
+    },
+    {
+      "ticker": "SUNPHARMA.NS",
+      "slug": "sunpharma",
+      "company": "Sun Pharmaceutical Industries",
+      "file": "sunpharma.csv",
+      "rows": 2472,
+      "first_session": "2016-11-23",
+      "last_session": "2026-11-23",
+      "sha256": "5c6f778c76c8d6fbe66cbf25f13a0d12a53e276e1219b1a4cd0f77d0334065e6"
+    }
+  ]
+}
