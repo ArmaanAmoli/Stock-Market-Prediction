@@ -1,0 +1,30 @@
+{
+  "verification_date": "2026-11-24",
+  "pytest": {
+    "command": "cd backend && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 backendvenv/bin/python -m pytest -q",
+    "passed": 26,
+    "failed": 0
+  },
+  "docker": {
+    "build_succeeded": true,
+    "build_context_mib": 4.23,
+    "image_size_bytes": 756927276,
+    "healthcheck_healthy": true,
+    "custom_port_healthcheck_passed": true,
+    "startup_models_loaded": 0,
+    "models_loaded_after_five_tickers": 4,
+    "memory_mib_after_one_prediction": 150.6,
+    "memory_mib_after_five_tickers": 154.9,
+    "five_additional_prediction_http_statuses": [200, 200, 200, 200, 200],
+    "websocket_quote_succeeded": true
+  },
+  "live_provider_observation": {
+    "ticker": "RELIANCE.NS",
+    "latest_incomplete_row": "2026-11-23",
+    "last_complete_row": "2026-11-20",
+    "prediction_marked_stale": true,
+    "warning_disclosed": true,
+    "quote_and_websocket_returned": true
+  },
+  "hosted_deployment_performed": false
+}
