@@ -1,30 +1,77 @@
 @import "tailwindcss";
+@plugin "tailwindcss-animate";
 
 @theme inline {
-  --font-sans: "Inter", "Segoe UI", Helvetica, Arial, sans-serif;
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --font-sans: "Inter Variable", Inter, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "SFMono-Regular", Consolas, monospace;
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
 }
 
 :root {
   color-scheme: dark;
-  background: #020617;
+  --background: 240 6% 5.5%;
+  --foreground: 0 0% 88%;
+  --card: 240 5% 6.8%;
+  --card-foreground: 0 0% 88%;
+  --popover: 240 5% 7.5%;
+  --popover-foreground: 0 0% 88%;
+  --primary: 158 42% 50%;
+  --primary-foreground: 160 55% 7%;
+  --secondary: 240 4% 9%;
+  --secondary-foreground: 0 0% 82%;
+  --muted: 240 4% 8%;
+  --muted-foreground: 240 4% 58%;
+  --accent: 240 4% 11%;
+  --accent-foreground: 0 0% 88%;
+  --destructive: 0 48% 52%;
+  --destructive-foreground: 0 0% 90%;
+  --border: 240 4% 10.5%;
+  --input: 240 4% 12.5%;
+  --ring: 158 32% 42%;
+  --radius: 0.5rem;
 }
 
 * {
   box-sizing: border-box;
+  /* Color tokens contain raw HSL channels, not complete CSS colors. */
+  border-color: hsl(var(--border));
 }
 
 html {
   min-width: 320px;
+  background: hsl(var(--background));
   scroll-behavior: smooth;
 }
 
 body {
   min-height: 100vh;
   margin: 0;
-  background: #020617;
-  color: #f1f5f9;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
   font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
@@ -39,14 +86,15 @@ summary {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-summary:focus-visible {
-  outline: 2px solid #38bdf8;
-  outline-offset: 3px;
+summary:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }
 
 ::selection {
-  background: rgba(56, 189, 248, 0.3);
-  color: white;
+  background: hsl(var(--primary) / 0.25);
+  color: hsl(var(--foreground));
 }
 
 ::-webkit-scrollbar {
@@ -61,14 +109,27 @@ summary:focus-visible {
 ::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
-  background: #334155;
+  background: hsl(var(--muted-foreground) / 0.35);
   background-clip: padding-box;
 }
 
+@keyframes accordion-down {
+  from { height: 0; }
+  to { height: var(--radix-accordion-content-height); }
+}
+
+@keyframes accordion-up {
+  from { height: var(--radix-accordion-content-height); }
+  to { height: 0; }
+}
+
+@theme inline {
+  --animate-accordion-down: accordion-down 0.18s ease-out;
+  --animate-accordion-up: accordion-up 0.18s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
