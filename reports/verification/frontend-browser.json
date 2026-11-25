@@ -1,5 +1,10 @@
 {
   "initialPrediction": true,
+  "themeColors": {
+    "border": "rgb(26, 26, 28)",
+    "foreground": "rgb(224, 224, 224)",
+    "background": "rgb(16, 16, 18)"
+  },
   "desktopAccessibility": [],
   "watchlistRows": 15,
   "modelRows": 6,

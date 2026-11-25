@@ -22,6 +22,16 @@ const waitForForecast = async () => {
   await page.getByText("Next-session research forecast", { exact: true }).waitFor({ timeout: 120_000 });
   await page.getByText("Loading completed 1D bars…", { exact: true }).waitFor({ state: "hidden", timeout: 120_000 }).catch(() => {});
 };
+const checkThemeColors = async () => {
+  const styles = await page.getByTestId("forecast-panel").evaluate((element) => ({
+    border: getComputedStyle(element).borderTopColor,
+    foreground: getComputedStyle(element).color,
+    background: getComputedStyle(element).backgroundColor,
+  }));
+  checks.themeColors = styles;
+  if (styles.border === styles.foreground) throw new Error("Theme regression: card border falls back to foreground color");
+  if (styles.background === "rgba(0, 0, 0, 0)" || styles.background === "transparent") throw new Error("Theme regression: card background is transparent");
+};
 const checkAccessibility = async (name) => {
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   const violations = result.violations.filter((violation) => violation.impact === "critical" || violation.impact === "serious");
@@ -33,6 +43,7 @@ try {
   await page.goto("http://localhost:3000", { waitUntil: "domcontentloaded", timeout: 60_000 });
   await waitForForecast();
   checks.initialPrediction = true;
+  await checkThemeColors();
   await checkAccessibility("desktopAccessibility");
   checks.watchlistRows = await page.locator("[data-stock-ticker]").count();
   if (checks.watchlistRows !== 15) throw new Error(`Expected 15 watchlist rows, got ${checks.watchlistRows}`);

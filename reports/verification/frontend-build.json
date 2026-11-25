@@ -31,6 +31,14 @@
     "legacy_deep_link_passed": true,
     "mobile_watchlist_passed": true,
     "mobile_overflow_pixels": 0,
+    "theme_color_check": {
+      "passed": true,
+      "border": "rgb(26, 26, 28)",
+      "card_background": "rgb(16, 16, 18)",
+      "foreground": "rgb(224, 224, 224)",
+      "border_differs_from_foreground": true,
+      "card_background_is_not_transparent": true
+    },
     "desktop_accessibility_violations": [],
     "models_accessibility_violations": [],
     "mobile_accessibility_violations": [],
