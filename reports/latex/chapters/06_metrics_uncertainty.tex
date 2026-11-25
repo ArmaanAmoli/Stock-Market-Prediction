@@ -1,0 +1,102 @@
+\chapter{Evaluation Metrics, Baselines, and Uncertainty}\label{ch:metrics}
+
+\section{Evaluation arrays}
+For observation $i$, define the base adjusted close $b_i=C_i$, actual next-session adjusted close $a_i=C_{\tau(i+1)}$, and predicted price $p_i=b_i\exp(\widehat y_i)$. All primary metrics are calculated from these three aligned arrays. The base close is known at the forecast origin and is not part of the learned response.
+
+Metrics are reported separately for development OOF predictions and untouched-test predictions. OOF rows arise from five different fold-specific fits; test rows arise from one estimator fitted on the full development segment. They must not be concatenated and described as one homogeneous backtest.
+
+\section{Root mean squared error}
+\begin{equation}
+  \RMSE=\sqrt{\frac1n\sum_{i=1}^{n}(a_i-p_i)^2}.
+  \label{eq:rmse}
+\end{equation}
+RMSE is expressed in INR and penalizes large errors quadratically. It is the model-selection objective because the delivered product is a price forecast. Its scale differs substantially across stocks, so rankings should use within-stock comparisons or complement RMSE with MAPE.
+
+Two RMSE fields serve different purposes in development. \texttt{cv\_mean\_fold\_rmse} is the mean of the five fold-level RMSE values used to tune and select. \texttt{cv\_rmse} is the pooled RMSE over all 1,510 OOF rows. They are related but not algebraically identical.
+
+\section{Mean absolute error}
+\begin{equation}
+  \MAE=\frac1n\sum_{i=1}^{n}|a_i-p_i|.
+  \label{eq:mae}
+\end{equation}
+MAE is also expressed in INR but weights all absolute deviations linearly. It is less sensitive than RMSE to a small number of extreme sessions. Comparing MAE and RMSE helps identify whether errors are broadly distributed or driven by large outliers.
+
+\section{Mean absolute percentage error}
+\begin{equation}
+  \MAPE=\frac{100}{n}\sum_{i=1}^{n}\left|\frac{a_i-p_i}{a_i}\right|.
+  \label{eq:mape}
+\end{equation}
+MAPE normalizes by actual price and is useful for comparing stocks with different nominal levels. Since all adjusted closes are positive, division by zero is excluded by validation. Nevertheless, MAPE is asymmetric under over- and underprediction and should not replace INR errors or baseline comparisons.
+
+A MAPE near 1\% means that the average absolute discrepancy is near 1\% of the actual price level over the evaluated sample. It does not mean that 99\% of forecasts are correct, that direction is known with 99\% probability, or that a trading strategy would earn 99\%.
+
+\section{Coefficient of determination}
+\begin{equation}
+  R^2=1-\frac{\sum_i(a_i-p_i)^2}{\sum_i(a_i-\overline a)^2},
+  \qquad \overline a=\frac1n\sum_i a_i.
+  \label{eq:r2}
+\end{equation}
+The denominator measures variation around the evaluated block's mean actual price. Over a trending price series, even a persistence forecast can yield a high $R^2$. Thus a high price-level $R^2$ is not independent evidence of return predictability and does not imply superiority to persistence.
+
+\section{Directional accuracy}
+\begin{equation}
+  \mathrm{DA}=\frac{100}{n}\sum_{i=1}^{n}
+  \mathbf 1\!\left[\operatorname{sign}(a_i-b_i)
+  =\operatorname{sign}(p_i-b_i)\right].
+  \label{eq:direction}
+\end{equation}
+DA checks whether the predicted and actual changes lie on the same side of the base close. It ignores magnitude and transaction costs. A model can have low price RMSE but DA below 50\%, and a directionally accurate model can still lose money after costs or because a few large moves dominate many small correct calls.
+
+For persistence, $p_i=b_i$, so the predicted sign is zero and DA is generally near zero except for unchanged actual closes. This is a mechanical artifact of a point forecast with no predicted direction, not evidence that persistence is a poor price estimator. RMSE, MAE, and MAPE are therefore the meaningful persistence comparisons.
+
+\section{Naive forecasting baselines}
+\subsection{Persistence}
+The persistence predictor sets the next log return to zero:
+\begin{equation}
+  \widehat y^{\,\mathrm{pers}}_i=0,
+  \qquad p^{\,\mathrm{pers}}_i=b_i.
+\end{equation}
+It requires no fitted parameters and is often exceptionally strong at a one-session horizon because prices are highly autocorrelated in level. A learned model has practical incremental value only if it can beat this baseline under an appropriate decision metric.
+
+\subsection{Historical-average return}
+The second baseline predicts a constant log return. For each development fold, it is the mean target over that fold's training prefix:
+\begin{equation}
+  \widehat y^{\,\mathrm{avg}}_{i\in\mathcal V_k}
+  =\frac1{|\mathcal T_k|}\sum_{j\in\mathcal T_k}y_j.
+\end{equation}
+For test evaluation, the constant is the mean log return over the full development block. Test observations never update this value. This baseline captures persistent drift without allowing a stock-specific future average to leak backward.
+
+\begin{findingbox}[Baseline outcomes are part of the model output]
+The registry records whether persistence beat the selected champion in development and on test. The API surfaces a warning whenever either comparison is unfavorable. Across this experiment, persistence wins development OOF RMSE for \PersistenceOOFWins/\StockCount\ stocks and test RMSE for \PersistenceTestWins/\StockCount.
+\end{findingbox}
+
+\section{Empirical residual intervals}
+The system constructs a nominal 90\% interval from the selected champion's development OOF residuals. For covered OOF observation $i$, the log-price residual is
+\begin{equation}
+  e_i=\log\!\left(\frac{a_i}{p_i}\right)
+     =\log a_i-\log b_i-\widehat y_i.
+\end{equation}
+Let $q_{0.05}$ and $q_{0.95}$ be the empirical 5th and 95th percentiles of these residuals. A new prediction with base close $b$ and predicted log return $\widehat y$ receives
+\begin{align}
+  L&=b\exp(\widehat y+q_{0.05}),\\
+  U&=b\exp(\widehat y+q_{0.95}).
+\end{align}
+Because the residual quantiles can be asymmetric, the interval need not be symmetric around the point forecast in either log or price units. Positive prices and ordered bounds follow from the exponential transformation.
+
+For the test block, observed coverage is
+\begin{equation}
+  \mathrm{Coverage}=\frac1n\sum_{i=1}^{n}\mathbf 1[L_i\leq a_i\leq U_i],
+\end{equation}
+with the quantiles kept fixed from development. The mean observed test coverage across champions is \MeanIntervalCoverage, but this is a descriptive average over one test period.
+
+\begin{warningbox}[These are not guaranteed or conformal intervals]
+The implementation uses marginal OOF residual quantiles. It does not claim distribution-free conformal coverage, conditional coverage for every volatility regime, or guaranteed 90\% future coverage. Dependence, regime shifts, champion selection on the same OOF predictions, and provider revisions can all change future coverage.
+\end{warningbox}
+
+\section{Residual and importance diagnostics}
+OOF residual plots examine whether errors vary with predicted price and whether predicted returns have meaningful spread relative to actual returns. Per-stock residual histograms reveal location and tails, but visual symmetry alone does not validate independence or constant variance.
+
+Permutation importance is measured as an increase in development-validation log-return RMSE after shuffling one column. It answers a model-dependence question, not a causal economic question. In the presence of correlated moving-average and return features, importance can be split across redundant inputs or become unstable across repeats.
+
+\section{Decision boundaries}
+The project does not convert these outputs into trades. A proper strategy evaluation would additionally require executable rather than adjusted prices, order timing, bid--ask spread, brokerage and taxes, slippage, liquidity, position sizing, corporate-action handling, and an independently selected decision rule. None of those components is inferred from the current regression metrics.

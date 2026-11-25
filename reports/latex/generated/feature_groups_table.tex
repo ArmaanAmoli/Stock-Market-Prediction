@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\caption{The 38 causal inputs, grouped by construction. Every value at $t$ uses only observations through $t$.}\label{tab:feature-groups}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{2.55cm} r L{5.15cm} Y}
+\toprule
+\textbf{Group} & \textbf{$n$} & \textbf{Implemented fields} & \textbf{Purpose} \\
+\midrule
+Lagged returns & 9 & \texttt{return\_1d; three lags; 2/5/10/20/60-session returns} & Short- and medium-horizon price momentum or reversal. \\
+Moving-average trend & 8 & \texttt{SMA gaps (5/10/20/50/200); EMA gaps (12/26/50)} & Price location relative to smoothed trend, normalized by price. \\
+Realized volatility & 3 & \texttt{volatility\_5d/20d/60d} & Annualized rolling standard deviation of daily log returns. \\
+Momentum oscillators & 3 & \texttt{rsi\_14; macd\_gap; macd\_signal\_gap} & Bounded RSI and price-normalized MACD/signal terms. \\
+Bollinger geometry & 2 & \texttt{bollinger\_width\_20; bollinger\_position\_20} & Relative band width and location within a 20-session band. \\
+True range & 1 & \texttt{atr\_14\_normalized} & Wilder-smoothed true range divided by current close. \\
+Candle geometry & 4 & \texttt{candle\_body/range; upper\_wick; lower\_wick} & Normalized open--high--low--close shape for the current completed bar. \\
+Volume and OBV & 4 & \texttt{volume log changes (1/5); volume\_zscore\_20; OBV change} & Relative activity and signed-volume accumulation. \\
+Calendar encoding & 4 & \texttt{weekday/month sine and cosine} & Smooth cyclic terms without imposing artificial integer distances. \\
+\midrule
+\textbf{Total} & \textbf{38} & \multicolumn{2}{l}{Ordered identically in research, training, and serving} \\
+\bottomrule
+\end{tabularx}
+\end{table}

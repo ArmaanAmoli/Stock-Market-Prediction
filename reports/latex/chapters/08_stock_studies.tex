@@ -1,0 +1,46 @@
+\chapter{Per-Stock Forecast Studies}\label{ch:stock-studies}
+
+\section{How to read the dashboards}
+The following 15 studies preserve the watchlist order and apply one consistent template to every ticker. Each page combines a four-panel dashboard with exact model parameters and metrics generated from the experiment artifacts. No stock receives a more favorable narrative because its chart looks smoother or its percentage error is smaller.
+
+\begin{table}[htbp]
+\centering
+\caption{Interpretation of each stock dashboard panel.}\label{tab:stock-panel-guide}
+\small
+\begin{tabularx}{\textwidth}{L{3.25cm}Y L{3.25cm}Y}
+\toprule
+\textbf{Panel} & \textbf{Displayed evidence} & \textbf{Evaluation boundary} & \textbf{Reason for inclusion} \\
+\midrule
+Ten-year price & Complete frozen adjusted-close history & Full-sample description, not an OOF forecast & Shows trend, splits/adjustments, and changing price scale \\
+Recent test paths & Actual and champion prices for the last 160 test targets & Visual subset only; metrics use all 455 test targets & Exposes tracking, lag, and recent forecast deviations \\
+All-six test MAPE & Best development configuration from every family for that stock & Diagnostic only; champion was fixed before test & Shows whether family choice materially changes percentage error \\
+Test residuals & Actual minus predicted adjusted close over all 455 test targets & INR residuals are stock-scale dependent & Shows central tendency, spread, skew, and extreme errors \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The table beneath each figure reports pooled development OOF RMSE, full test RMSE, MAE, MAPE, $R^2$, and directional accuracy, followed by the fixed OOF log-residual quantiles and observed test interval coverage. Persistence values come from exactly the same evaluation origins. The three importance values are the largest means from eight development-only permutation repeats; they are not computed from the test block.
+
+\section{Baseline outcome taxonomy}
+The per-stock interpretations distinguish development and test outcomes instead of combining them into a single winner label:
+\begin{table}[htbp]
+\centering
+\caption{Champion-versus-persistence RMSE outcomes across the 15 stocks.}\label{tab:stock-baseline-taxonomy}
+\small
+\begin{tabularx}{\textwidth}{L{6.2cm}rY}
+\toprule
+\textbf{Outcome} & \textbf{Stocks} & \textbf{Interpretation} \\
+\midrule
+Persistence lower in OOF and test & \PersistenceBothWinCount & No incremental champion RMSE advantage in either evaluation \\
+Champion lower in OOF only & \MLOOFOnlyCount & Development advantage did not persist in the test regime \\
+Champion lower in test only & \MLTestOnlyCount & Isolated test improvement without a matching development advantage \\
+Champion lower in both & \MLBothWinnerCount & Robust advantage across both evaluations; not observed in this experiment \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{warningbox}[Uniform interpretation rules]
+A directional value above 50\% is described only as above 50\%, not as statistically significant or tradable. Interval coverage above 90\% is described only as observed test coverage, not as a guarantee. High price-level $R^2$ is never used to override an unfavorable persistence comparison.
+\end{warningbox}
+
+\input{generated/stock_sections.tex}

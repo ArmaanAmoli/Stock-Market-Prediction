@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\caption{Candidate spaces applied independently to every stock. Counts are read from the 825-row candidate ledger.}\label{tab:search-space}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{3.15cm} Y L{3.65cm} r}
+\toprule
+\textbf{Family} & \textbf{Parameters searched} & \textbf{Search policy} & \textbf{$n$} \\
+\midrule
+Linear Regression & None; standardized ordinary least squares & 1 fixed configuration & 1 \\
+Ridge Regression & $\alpha\in\{0.01,0.1,1,10,100,1000\}$ & 6 exhaustive configurations & 6 \\
+RBF Support Vector Regression & $C\in\{0.1,1,10,100\}$; $\epsilon\in\{0.05,0.1,0.2\}$; $\gamma=\mathrm{scale}$ & 12 exhaustive configurations & 12 \\
+Random Forest & depth $\in\{4,8,\mathrm{None}\}$; leaf $\in\{2,5,10\}$; features $\in\{0.7,1.0\}$ & 12 deterministic draws from 18; baseline retained & 12 \\
+Extra Trees & Same structural grid as Random Forest; 200 trees & 12 deterministic draws from 18; baseline retained & 12 \\
+Histogram Gradient Boosting & learning rate $\in\{0.03,0.07,0.12\}$; leaves $\in\{7,15,31\}$; $L_2\in\{0,1\}$ & 12 deterministic draws from 18; baseline retained & 12 \\
+\midrule
+\multicolumn{3}{r}{\textbf{Candidates per stock / total}} & \textbf{55 / 825} \\
+\bottomrule
+\end{tabularx}
+\end{table}

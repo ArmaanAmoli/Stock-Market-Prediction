@@ -1,0 +1,16 @@
+{
+  "verification_date": "2026-11-24",
+  "workflow": "CI",
+  "branch": "frontend/research-dashboard",
+  "push_run": {
+    "id": 45299567655,
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "pull_request_run": {
+    "id": 45299574045,
+    "status": "completed",
+    "conclusion": "success",
+    "duration_seconds": 51
+  }
+}

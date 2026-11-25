@@ -1,0 +1,123 @@
+\chapter{Aggregate Empirical Results}\label{ch:aggregate-results}
+
+\section{Evaluation inventory and aggregation rules}
+This chapter analyzes experiment \texttt{\ExperimentID}. The evidence comprises \CandidateCount\ development candidate searches, \CombinationCount\ stock--family evaluation rows, 40,950 test predictions across all six selected family configurations, and \OOFPredictionCount\ champion development OOF predictions. Each stock has \TestRowCount\ test origins, so the 15 champions contribute $15\times455=6{,}825$ champion test predictions.
+
+Two aggregation perspectives are used deliberately:
+\begin{itemize}
+  \item \textbf{Macro stock summaries} take an unweighted mean of per-stock metrics. Mean MAPE and mean interval coverage therefore give each ticker equal influence regardless of nominal price.
+  \item \textbf{Pooled OOF return diagnostics} combine the \OOFPredictionCount\ dimensionless actual and predicted simple returns. These diagnose return behavior across the research universe; they are not pooled INR errors.
+\end{itemize}
+The champion for each stock was fixed by development fold RMSE before test evaluation. All-family test tables provide diagnostic context only. Selecting a different family because it looks better in these test plots would invalidate the final test block as an untouched estimate.
+
+\begin{findingbox}[Headline results]
+The mean champion test MAPE is \MeanChampionTestMAPE, mean directional accuracy is \MeanChampionDirection, and mean empirical-interval coverage is \MeanIntervalCoverage. Persistence nevertheless has lower test RMSE for \PersistenceTestWins\ of \StockCount\ stocks. These outcomes must be read together.
+\end{findingbox}
+
+\section{Development-selected champion distribution}
+RBF Support Vector Regression is selected for seven stocks, Extra Trees for five, Ridge Regression for two, and Random Forest for one. Linear Regression and Histogram Gradient Boosting have no champions in this run. This distribution describes 15 separate development competitions; it is not a global ranking of algorithms and does not justify using RBF SVR as a universal default for new stocks.
+
+\fullfigure[0.82]{champion_distribution.png}{Number of development-selected champions by model family. Counts sum to the 15 stock-specific production packages.}{fig:champion-distribution}
+
+\Cref{tab:champion-results} provides the complete champion ledger. The $\Delta$ column normalizes each test RMSE comparison within a stock:
+\begin{equation}
+  \Delta_s=100\left(\frac{\RMSE_{\mathrm{champion},s}}
+  {\RMSE_{\mathrm{persistence},s}}-1\right).
+\end{equation}
+A negative value favors the champion; a positive value favors persistence. INR RMSE values should be compared within a row, while MAPE and $\Delta$ are more suitable for cross-stock summaries.
+
+\input{generated/champion_results_table.tex}
+
+\section{All-family development and test behavior}
+Across all six families, mean test MAPE occupies a narrow range of approximately 1.053\%--1.092\%. Development OOF MAPE varies more widely, especially for unregularized Linear Regression. The lower average test MAPE relative to OOF MAPE does not prove that later models are intrinsically better: OOF folds use shorter training prefixes, and the test period has a different price and volatility regime.
+
+\fullfigure[0.96]{family_mape_comparison.png}{Mean development OOF and untouched-test MAPE for each model family across all 15 stocks. Test values are diagnostics and did not drive champion selection.}{fig:family-mape}
+
+\input{generated/family_summary_table.tex}
+
+The stock--family heatmap in \Cref{fig:model-stock-heatmap} exposes heterogeneity hidden by family means. Some families perform relatively better on particular tickers, but there is no uniformly dominant column pattern. Differences are generally small compared with the gap between actual and predicted return variability analyzed later in this chapter.
+
+\fullfigure[0.99]{model_stock_error_heatmap.png}{Untouched-test MAPE for all 90 stock--model combinations. Rows are model families and columns are stocks; lower values are better. This all-family view is not a post-hoc model-selection menu.}{fig:model-stock-heatmap}
+
+\section{Price error and directional accuracy}
+The champion macro-average test MAPE is \MeanChampionTestMAPE, with median \MedianChampionTestMAPE. \texttt{\MinChampionMAPETicker} has the lowest mean absolute percentage error at \MinChampionMAPE; \texttt{\MaxChampionMAPETicker} has the highest at \MaxChampionMAPE. These are descriptive rankings over one test period, not confidence-ranked stock recommendations.
+
+Directional accuracy tells a less favorable story. The macro average is \MeanChampionDirection, and only \DirectionAboveFiftyCount\ of \StockCount\ champions exceed 50\%. Values range from \MinDirectionValue\ for \texttt{\MinDirectionTicker} to \MaxDirectionValue\ for \texttt{\MaxDirectionTicker}. A small price error can coexist with weak direction because a forecast close to the current price can remain on the wrong side of it by a small amount.
+
+\fullfigure[0.98]{champion_error_and_direction.png}{Champion test MAPE and directional accuracy by stock. The dashed 50\% line is a reference for direction, not a statistical significance test or a guarantee of profitable classification.}{fig:champion-error-direction}
+
+No binomial significance claim is attached to the 50\% reference. Daily outcomes are dependent, model selection adds uncertainty, and direction alone omits magnitudes and costs. The purpose of this plot is to prevent low price-level MAPE from being misread as strong directional forecasting skill.
+
+\section{Persistence: the decisive benchmark}
+\Cref{fig:champion-persistence} compares champion and persistence RMSE on identical test targets. Persistence has lower OOF RMSE for \PersistenceOOFWins/\StockCount\ stocks and lower test RMSE for \PersistenceTestWins/\StockCount. Averaging the 15 within-stock RMSE ratios, champions are \MeanOOFRmseIncrease\ higher than persistence in development OOF RMSE and \MeanTestRmseIncrease\ higher in test RMSE.
+
+\fullfigure[0.99]{champion_vs_persistence_rmse.png}{Champion and persistence test RMSE by stock. INR scales differ across tickers, so the important comparison is between the two series within each stock.}{fig:champion-persistence}
+
+The only test-RMSE improvements over persistence occur for \texttt{\MLTestWinnerTickers}. Development OOF improvements occur for \texttt{\MLOOFWinnerTickers}. These sets are disjoint: the number of stocks whose champion beats persistence in both development OOF and test RMSE is \MLBothWinnerCount.
+
+\begin{warningbox}[No robust incremental advantage is demonstrated]
+A different naive-versus-ML winner across development and test indicates instability, not a validated stock-specific edge. The small AXISBANK.NS and SUNPHARMA.NS test improvements do not erase the broader negative benchmark result, and they should not be cherry-picked as evidence after the fact.
+\end{warningbox}
+
+This benchmark also explains why high price-level $R^2$ values are not emphasized as headline achievements. Predicting the previous close already tracks a persistent price series closely. A useful model must improve the increment, not merely reproduce the level.
+
+\section{Empirical interval coverage}
+The nominal 90\% residual intervals have mean test coverage of \MeanIntervalCoverage. Coverage ranges from \MinCoverageValue\ for \texttt{\MinCoverageTicker} to \MaxCoverageValue\ for \texttt{\MaxCoverageTicker}; \CoverageBelowNominalCount\ stocks fall below 90\% in this test block. The remaining stocks are at or above the nominal level, which can reflect wider-than-necessary bands as well as favorable residual alignment.
+
+\fullfigure[0.94]{interval_test_coverage.png}{Observed test coverage of development-calibrated empirical residual intervals. Amber bars are below the nominal 90\% level; green bars meet or exceed it descriptively.}{fig:interval-coverage}
+
+Coverage alone does not establish interval quality. A useful interval analysis must also consider width, conditional behavior across volatility regimes, and stability over repeated forecast origins. The current implementation reports coverage honestly but does not optimize a width--coverage trade-off or claim conformal calibration.
+
+\section{Residuals and prediction shrinkage}
+\Cref{fig:residual-diagnostics} diagnoses champion development OOF predictions. The first panel compares actual and predicted next-session simple returns, the second displays the central residual distribution, and the third plots INR residuals against fitted price. For legibility, the return scatter excludes extreme tails and the residual histogram clips values at the 1st and 99th percentiles; reported metrics continue to use every OOF observation.
+
+\fullfigure[0.99]{residual_diagnostics.png}{Champion development OOF diagnostics: actual versus predicted returns, central INR residual distribution, and residuals versus fitted price. Display clipping in the first two panels is only for visualization.}{fig:residual-diagnostics}
+
+The pooled return statistics quantify the visual concentration near zero:
+\begin{table}[htbp]
+\centering
+\caption{Pooled champion OOF simple-return behavior across \OOFPredictionCount\ predictions.}\label{tab:oof-return-shrinkage}
+\small
+\begin{tabular}{l r r}
+\toprule
+\textbf{Statistic} & \textbf{Actual return} & \textbf{Predicted return} \\
+\midrule
+Sample standard deviation & \OOFActualReturnStd & \OOFPredictedReturnStd \\
+Mean absolute value & \OOFActualAbsReturn & \OOFPredictedAbsReturn \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Pearson correlation between pooled actual and predicted OOF returns is only \OOFReturnCorrelation. Predicted returns have roughly one-tenth the standard deviation of actual returns and much smaller average absolute magnitude. In other words, champions mostly make small adjustments around persistence. This shrinkage explains both sides of the result: large price-level errors are avoided, but little of the actual next-session return variation is captured.
+
+The residual-versus-price panel also warns against pooling INR residuals across stocks. A fixed INR error has different relative meaning at different price levels, so residual spread must be interpreted alongside each stock's base price and volatility.
+
+\section{Permutation-importance diagnostics}
+\Cref{fig:feature-importance} shows the ten largest development-validation permutation importances for four representative champions. HDFCBANK.NS emphasizes short-horizon returns and volatility, RELIANCE.NS assigns importance to current return and trend/RSI terms, TCS.NS assigns its largest value to five-session volume change, and MARUTI.NS assigns its largest value to upper-wick geometry. Error bars show variation over eight repeats.
+
+\fullfigure[0.96]{feature_importance_comparison.png}{Development-only permutation importance for four representative stocks. Values measure increased log-return RMSE after permutation, not economic causality or test-set influence.}{fig:feature-importance}
+
+Across all \ImportanceValueCount\ stock--feature importance means, \NegativeImportanceCount\ are negative. A negative value means that the measured permutations happened to improve validation predictions on average; it can indicate noise, overfitting, or redundant information rather than a feature that is inherently harmful. Calendar sine/cosine terms occupy the top position for \CalendarTopImportanceCount\ of 15 stocks, but that ranking should be treated skeptically given the weak baseline and return-correlation results.
+
+The importance table is therefore a diagnostic for further ablation studies, not an explanation of durable market mechanisms. Correlated moving-average and return features can share importance, and a high rank in one development segment does not guarantee stability in another.
+
+\section{Supported conclusions}
+\begin{table}[htbp]
+\centering
+\caption{Claims supported by the current experiment and claims that remain unsupported.}\label{tab:supported-claims}
+\small
+\begin{tabularx}{\textwidth}{L{4.25cm}Y}
+\toprule
+\textbf{Statement} & \textbf{Evidence-based interpretation} \\
+\midrule
+Adjusted-close point forecasts & Implemented and evaluated for 15 stocks over 455 chronological test origins per stock \\
+Percentage price error & Mean champion test MAPE is \MeanChampionTestMAPE; it must be read as average absolute price discrepancy \\
+Directional predictability & Not demonstrated robustly; mean DA is \MeanChampionDirection\ and only \DirectionAboveFiftyCount/15 stocks exceed 50\% \\
+Improvement over persistence & Not demonstrated robustly; persistence wins test RMSE for \PersistenceTestWins/15 stocks and no champion wins both development and test comparisons \\
+Nominal 90\% uncertainty & Empirical residual bands have \MeanIntervalCoverage\ mean test coverage, without future or conditional coverage guarantees \\
+Trading profitability & Not evaluated; no executable-price strategy, transaction-cost model, or portfolio backtest exists \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The experiment answers its research question conservatively. The repository delivers reproducible forecasts and a functional research system, but the present own-stock classical models do not establish a dependable improvement over simply carrying the latest adjusted close forward. Subsequent per-stock chapters examine where errors, direction, intervals, and baselines differ without concealing that aggregate conclusion.

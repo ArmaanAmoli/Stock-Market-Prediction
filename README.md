@@ -1,75 +1,81 @@
-# STOCK PRICE PREDICTION APP
-This monorepo is divided into four main folders
+# Stock Market Prediction — NSE Research System
+
+A reproducible next-session adjusted-close forecasting project for 15 NSE stocks. It combines immutable market-data snapshots, causal feature engineering, chronological classical-ML evaluation, a lightweight FastAPI inference service, and a responsive Next.js research dashboard.
+
+> **Research use only.** The current models do not demonstrate a reliable trading advantage. Persistence has lower untouched-test RMSE for 13 of 15 stocks. Forecasts and empirical intervals are not financial advice or guaranteed prices.
+
+## Implemented system
+
+- **Data:** frozen ten-year auto-adjusted daily yfinance OHLCV snapshots with validation and SHA-256 manifests.
+- **Features:** 38 own-stock lagged price, technical, candle, volume, and calendar inputs using completed bars only.
+- **Research:** six model families, 825 development candidates, 90 stock-model evaluations, five chronological development folds, and an untouched final 20% test block.
+- **Baselines:** persistence and historical-average returns reported alongside ML metrics; negative findings are retained.
+- **Serving:** 15 compressed champion packages (3.87 MiB), integrity checks, lazy four-model LRU, 15-minute prediction cache, and fresh/cached/stale semantics.
+- **Frontend:** strict TypeScript, Zod-validated API responses, responsive charts, forecast intervals, model comparison, provenance, and explicit warnings.
+- **Report:** editable LaTeX, generated charts/tables, per-stock studies, and a compiled technical PDF.
+
+## Repository guide
+
+| Area | Contents |
+|---|---|
+| `backend/src/ml/` | Shared snapshot, feature, model, and training pipeline |
+| `backend/src/api/` | Typed API, checked registry, predictions, calendar, and realtime quotes |
+| `backend/models/` | Versioned production champion registry |
+| `data/snapshots/` | Immutable checksummed training data |
+| `frontend/` | Next.js research dashboard (pnpm) |
+| `notebooks/` | Executed reproducible research walkthrough |
+| `reports/metrics/` | Candidate, evaluation, prediction, and importance ledgers |
+| `reports/latex/` | Editable technical-report source |
+| `doc/` | Architecture, API, frontend, deployment, and workflow documentation |
+
+## Quick start
+
+### Backend
+
+```bash
+cd backend
+python3 -m venv backendvenv
+backendvenv/bin/pip install -r requirement-dev.txt
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 backendvenv/bin/python -m pytest -q
+cd src
+../backendvenv/bin/python server.py
 ```
-    frontend/
-    backend/
-    notebooks/
-    reports/
+
+API documentation is available at `http://localhost:8000/docs`.
+
+### Frontend
+
+```bash
+cd frontend
+pnpm install --frozen-lockfile
+cp .env.example .env.local
+pnpm dev
 ```
-+ **frontend** directory will contain a NextJs project built using typescript.
-+ **backend** directory will contain a Fast-api server and the core Machine Learning models and strategies for prediction.
-+ **notebooks** This will be the directory for testing and creating new models and stretegies, this is where the core data wrangling will occur.  
-The models and strategies which work well will be transfered to backend folder and will be integreted in the Fastapi server.
 
-+ **reports** Here we will keep the material important for project report example plots, model information , model performance information , strategies explaination etc.
+Open `http://localhost:3000` with the backend running on port 8000. Required verification commands are `pnpm lint` and `pnpm build`; see `doc/frontend.md` for browser tests.
 
-## Project Contribution Guide
+### Technical report
 
-Since this project is at its initial stage we would focus solely on researching about new **trading strategies** and **implimenting and testing** it in the **notebooks** folder.  
-Here is the guide to setup the repository in you personal system.
+With Tectonic 0.15.0 installed:
 
-#### Create you own branch
+```bash
+backend/backendvenv/bin/python reports/build_report.py \
+  --tectonic /path/to/tectonic
+```
 
-Here is a video on how to create a branch of github webinterface.  
-<https://www.youtube.com/watch?v=Wbz8zM_5iCc>  
+The generated report is [`reports/Stock_Market_Prediction_Technical_Report.pdf`](reports/Stock_Market_Prediction_Technical_Report.pdf). Rebuilding it does not fetch data or retrain models.
 
-**Branch naming convention**
+## Observed experiment
 
-- Avoide useing " " (space) in the branch name.  
-- If you are working on creating a **new model** create a new branch like  
-   `model/model-name/<purpose-of-branch>`
-    *for example if you have created a Linear Regression model for trend analysis then you name the branch like*
+- Snapshot: `20261123T161855497495Z`
+- Experiment: `20261123T174735290039Z`
+- Mean champion test MAPE: **1.055%**
+- Mean directional accuracy: **48.92%**
+- Mean empirical interval coverage: **92.38%** (descriptive, not guaranteed)
+- Persistence wins development OOF RMSE for **12/15** stocks and test RMSE for **13/15** stocks
 
-    ```
-    model/linear-regression/trend-analysis
-    ```
-- If you are working on creating a **data cleaner function** or **data analysis function** then create a new branch like  
-    `data/cleaning/<purpose>`
-    `data/analysis/<purpose>`
-    ```
-    for example
-        data/cleaning/utilities-for-data-cleaning
-        data/analysis/testing-moving-average-cross-over-strategy
-    ```
+See [`research/classical-next-day-regression.md`](research/classical-next-day-regression.md) for per-stock results and interpretation boundaries.
 
-#### Setting up project on you personal computer
+## Documentation and deployment
 
-**Cloning the repository**
-*first setup your git with ssh follow this video: https://www.youtube.com/watch?v=fIsVO5mHVHw*
-***It's nessesary to add a SSH key to your github***
-`git clone git@github.com:ArmaanAmoli/Stock-Market-Prediction.git`
-
-- If working on notebooks navigate to the **notebooks folder `./Stock-Market-Prediction/notebooks`** 
-
-    **Create a virtual environment and install dependencies**
-    ```
-    python -m venv notebookvenv
-    .\notebookvenv\Scripts\activate.ps1
-    pip install -r requirement.txt
-    ```
-    
-
-- If you are working on the **backend** folder navigate to **`./Stock-Market-Prediction/backend`**
-    ```
-    python -m venv backendvenv
-    .\backendvenv\Scripts\activate.ps1
-    pip install -r requirement.txt
-    ```
-
-**When you are done for the day and want to exit the environment type `deactivate` and enter**
-
-#### Pull Requests
-If you are done with the given task you have to make a pr(pull request) to me on github. After that I'll' review your code and if everything is fine I'll merge it with the main branch  
-else provide you with the changes you have to make.  
-Here is a video on how to make a pull request  **https://www.youtube.com/watch?v=nCKdihvneS0**
-**Please add a detailed description of the features and functions you have added in the Pull Request description.**
+Start with [`doc/README.md`](doc/README.md). Docker/Render/Vercel instructions are in [`doc/deployment.md`](doc/deployment.md). Local production runtime and browser checks are recorded under `reports/verification/`; **no hosted public deployment is claimed**.

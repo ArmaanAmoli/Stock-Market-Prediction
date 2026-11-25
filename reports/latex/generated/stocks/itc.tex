@@ -1,0 +1,28 @@
+\clearpage
+\section{ITC (\texttt{ITC.NS})}\label{sec:stock-itc}
+\noindent\textcolor{Muted}{Consumer Goods \textbar\ Development-selected champion: RBF Support Vector Regression}
+\begin{center}
+\captionsetup{hypcap=false}
+\includegraphics[width=0.90\linewidth]{stock_itc_dashboard.png}
+\captionof{figure}{ITC.NS research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}\label{fig:stock-itc}
+\end{center}
+\vspace{2pt}
+\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}
+\toprule
+Champion & RBF Support Vector Regression & Parameters & \texttt{C=0.1; epsilon=0.2; gamma="scale"} \\
+OOF RMSE & 3.493 INR & OOF persistence & 3.501 INR \\
+Test RMSE & 4.193 INR & Test persistence & 4.160 INR \\
+Test MAE & 2.923 INR & Test MAPE & 0.879\% \\
+Test $R^2$ & 0.9939 & Directional accuracy & 47.25\% \\
+OOF residual $q_{0.05},q_{0.95}$ & $[-0.020692, 0.023408]$ & Test interval coverage & 93.41\% \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\vspace{4pt}
+\noindent\textbf{Interpretation.} The champion's OOF RMSE was 0.25\% below persistence, but its test RMSE was 0.79\% above persistence; the development advantage did not persist in the test regime. Directional accuracy was 47.25\%, at or below 50\% descriptively. The empirical interval met or exceeded its nominal 90\% level with 93.41\% observed test coverage; this is not a future coverage guarantee.
+
+\noindent\textbf{Development importance diagnostics.} The three largest permutation-importance means are \texttt{candle\_body} ($2.43\times10^{-5}$), \texttt{volume\_log\_change\_1d} ($2.27\times10^{-5}$), \texttt{upper\_wick} ($2.09\times10^{-5}$). They describe development-validation model dependence, not test influence or causal market mechanisms.
