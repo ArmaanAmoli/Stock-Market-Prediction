@@ -5,17 +5,20 @@ services:
     plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
-    autoDeploy: false
+    autoDeploy: true
     envVars:
       - key: MODEL_CACHE_SIZE
         value: "4"
       - key: PREDICTION_CACHE_SECONDS
         value: "900"
+      # A longer quote cache means fewer outbound Yahoo calls, which keeps the
+      # free service well inside Render's bandwidth allowance.
       - key: QUOTE_CACHE_SECONDS
-        value: "20"
+        value: "60"
       - key: OPENBLAS_NUM_THREADS
         value: "1"
       - key: OMP_NUM_THREADS
         value: "1"
+      # The GitHub Pages origin. Add further origins as comma-separated values.
       - key: FRONTEND_ORIGINS
-        sync: false
+        value: "https://armaanamoli.github.io"
