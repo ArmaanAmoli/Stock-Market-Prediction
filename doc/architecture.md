@@ -65,4 +65,4 @@ The dashboard exposes the forecast interval, persistence comparisons, stale-data
 
 ## Deployment boundary
 
-The Docker image installs only production inference dependencies and runs as a non-root user. Render and Vercel configuration is documented, but an actual hosted deployment is not claimed. See [deployment](deployment.md) and [known issues](known-issues.md).
+The Docker image installs only production inference dependencies and runs as a non-root user. The dashboard is a static export published to GitHub Pages and the API runs as a Docker container on Render's free tier. That configuration is documented, but an actual hosted deployment is not claimed. See [deployment](deployment.md) and [known issues](known-issues.md).
