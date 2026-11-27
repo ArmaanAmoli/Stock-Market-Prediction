@@ -19,6 +19,16 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * A free-tier host that is asleep answers with its spin-up page instead of JSON,
+ * so a missing status code is treated the same way as a gateway error.
+ */
+export function isBackendUnavailable(error: unknown): boolean {
+  if (!(error instanceof ApiError)) return false;
+  if (error.status === undefined) return true;
+  return error.status === 502 || error.status === 503 || error.status === 504;
+}
+
 async function apiFetch<T>(path: string, schema: z.ZodType<T>, signal?: AbortSignal): Promise<T> {
   let response: Response;
   try {
