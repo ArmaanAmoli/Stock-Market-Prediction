@@ -1,4 +1,17 @@
 {
+  "coldStartPanel": true,
+  "coldStartWarming": true,
+  "coldStartMessage": "Waking up the research backend\n\nThe API runs on Render's free tier, which sleeps after 15 minutes without traffic. The first request restarts the container, and this usually takes under a minute. Please wait.\n\nRetrying automatically — attempt 2. You can leave this tab open.\n\n00:00 elapsed",
+  "coldStartAnimations": [
+    "backend-pulse",
+    "backend-pulse",
+    "backend-pulse",
+    "none",
+    "backend-spin",
+    "none",
+    "none"
+  ],
+  "coldStartRecovery": true,
   "initialPrediction": true,
   "themeColors": {
     "border": "rgb(26, 26, 28)",
