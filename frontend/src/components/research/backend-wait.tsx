@@ -21,7 +21,7 @@ export function BackendWait({ phase, elapsedSeconds, attempt }: BackendWaitProps
   const warming = phase === "warming";
   return (
     <Card className="flex min-h-[22rem] flex-col items-center justify-center gap-7 p-8 text-center" data-testid="backend-wait">
-      <div className="relative grid size-24 place-items-center" aria-hidden="true">
+      <div className="relative grid size-24 place-items-center" aria-hidden="true" data-testid="backend-wait-animation">
         <span className="absolute inset-0 animate-backend-pulse rounded-full border border-primary/40" />
         <span className="absolute inset-0 animate-backend-pulse rounded-full border border-primary/30 [animation-delay:800ms]" />
         <span className="absolute inset-3 animate-backend-pulse rounded-full border border-primary/50 [animation-delay:1.6s]" />
