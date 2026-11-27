@@ -49,3 +49,32 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: pnpm build
+
+  # The GitHub Pages deployment builds a static export instead of a server
+  # bundle, so that path needs its own check.
+  frontend-export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.10.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+      - name: Build the static export
+        working-directory: frontend
+        env:
+          NEXT_OUTPUT: export
+          NEXT_PUBLIC_BASE_PATH: /Stock-Market-Prediction
+        run: pnpm build
+      - name: Check the exported site
+        run: |
+          test -f frontend/out/index.html
+          test -f frontend/out/RELIANCE/index.html
+          grep -q "/Stock-Market-Prediction/_next/" frontend/out/index.html
