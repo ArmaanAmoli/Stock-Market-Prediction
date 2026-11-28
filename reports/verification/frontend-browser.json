@@ -12,6 +12,9 @@
     "none"
   ],
   "coldStartRecovery": true,
+  "blockedPanel": true,
+  "blockedMessage": true,
+  "blockedCopy": "A browser extension is blocking the API\n\nRequests to localhost:8000 never reached the server. Ad blockers and privacy extensions commonly block Render's free-tier domains, so the dashboard cannot load any data.\n\nTurn off your ad blocker or privacy extension for this site — or add localhost:8000 to its allowlist — then reload the page.\n\n00:00 elapsed",
   "initialPrediction": true,
   "themeColors": {
     "border": "rgb(26, 26, 28)",
