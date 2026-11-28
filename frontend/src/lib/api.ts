@@ -29,6 +29,19 @@ export function isBackendUnavailable(error: unknown): boolean {
   return error.status === 502 || error.status === 503 || error.status === 504;
 }
 
+/**
+ * A request that never produced a response at all.
+ *
+ * The dashboard itself is served by GitHub Pages, so if it loaded the machine is
+ * online. A cross-origin request that then fails without a status is usually
+ * blocked locally: ad blockers and privacy extensions commonly list Render's
+ * free-tier `*.onrender.com` hosts. Render's own spin-up page answers with a
+ * 503, so the two cases stay distinguishable without probing anything.
+ */
+export function isBlockedRequest(error: unknown): boolean {
+  return error instanceof ApiError && error.status === undefined;
+}
+
 async function apiFetch<T>(path: string, schema: z.ZodType<T>, signal?: AbortSignal): Promise<T> {
   let response: Response;
   try {
