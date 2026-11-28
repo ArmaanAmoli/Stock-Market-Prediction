@@ -81,6 +81,29 @@ try {
   if (coldPageErrors.length) throw new Error(`Cold-start browser JavaScript errors: ${coldPageErrors.join(" | ")}`);
   await coldContext.close();
 
+  // Blocked: an extension stops the request before it reaches the network, so
+  // there is no HTTP status to classify. The panel must name the real cause.
+  const blockedContext = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+  const blockedPage = await blockedContext.newPage();
+  const blockedPageErrors = [];
+  blockedPage.on("pageerror", (error) => blockedPageErrors.push(error.message));
+  await blockedPage.route("**/health", (route) => route.abort());
+  await blockedPage.route("**/api/v1/stocks", (route) => route.abort());
+  await blockedPage.goto("http://localhost:3000", { waitUntil: "domcontentloaded", timeout: 60_000 });
+  const blockedPanel = blockedPage.getByTestId("backend-wait");
+  await blockedPanel.waitFor({ timeout: 30_000 });
+  checks.blockedPanel = true;
+  await blockedPage.getByText("A browser extension is blocking the API", { exact: true }).waitFor({ timeout: 30_000 });
+  checks.blockedMessage = true;
+  const blockedText = await blockedPanel.innerText();
+  checks.blockedCopy = blockedText;
+  if (!/ad blocker/i.test(blockedText)) throw new Error("Blocked panel does not mention the ad blocker");
+  if (!/allowlist/i.test(blockedText)) throw new Error("Blocked panel does not explain the fix");
+  if (!/localhost:8000/.test(blockedText)) throw new Error("Blocked panel does not name the API host");
+  await blockedPage.screenshot({ path: path.join(output, "frontend-blocked.png"), fullPage: true, animations: "disabled" });
+  if (blockedPageErrors.length) throw new Error(`Blocked browser JavaScript errors: ${blockedPageErrors.join(" | ")}`);
+  await blockedContext.close();
+
   await page.goto("http://localhost:3000", { waitUntil: "domcontentloaded", timeout: 60_000 });
   await waitForForecast();
   checks.initialPrediction = true;
