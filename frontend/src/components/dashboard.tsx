@@ -23,7 +23,7 @@ import { inr, shortTicker, signed } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export function Dashboard() {
-  const { status: backendStatus, stocks, health, error: backendError, elapsedSeconds, attempt, retry } = useBackendConnection();
+  const { status: backendStatus, stocks, health, error: backendError, elapsedSeconds, attempt, blocked, retry } = useBackendConnection();
   const [selected, setSelected] = useState<string | null>(null);
   const [selectionResolved, setSelectionResolved] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
@@ -57,13 +57,13 @@ export function Dashboard() {
   return (
     <TooltipProvider delayDuration={250}>
       <div className="min-h-screen bg-background text-foreground">
-        <AppHeader stocks={stocks} health={health} quotes={quotes} connection={connection} selected={selected} backendStatus={backendStatus} onSelect={selectStock} onRefresh={refresh} onShowOverview={() => setActiveTab("overview")} onShowMethodology={() => setActiveTab("methodology")} />
+        <AppHeader stocks={stocks} health={health} quotes={quotes} connection={connection} selected={selected} backendStatus={backendStatus} backendBlocked={blocked} onSelect={selectStock} onRefresh={refresh} onShowOverview={() => setActiveTab("overview")} onShowMethodology={() => setActiveTab("methodology")} />
         <div className="lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
           <div className="hidden lg:block"><div className="sticky top-14 h-[calc(100vh-3.5rem)] border-r border-border"><Watchlist stocks={stocks} quotes={quotes} selected={selected} connection={connection} onSelect={selectStock} /></div></div>
           <main className="min-w-0">
             <div className="mx-auto w-full max-w-[1500px] p-4 sm:p-6">
               {backendStatus === "offline" && <ErrorState title="Backend unavailable" message={backendError ?? "The research API could not be reached."} onRetry={retry} />}
-              {(backendStatus === "connecting" || backendStatus === "warming") && <BackendWait phase={backendStatus} elapsedSeconds={elapsedSeconds} attempt={attempt} />}
+              {(backendStatus === "connecting" || backendStatus === "warming") && <BackendWait phase={backendStatus} elapsedSeconds={elapsedSeconds} attempt={attempt} blocked={blocked} />}
               {backendStatus === "online" && !selectedStock && <div className="space-y-5"><div><Skeleton className="h-3 w-28" /><Skeleton className="mt-3 h-8 w-64" /><Skeleton className="mt-2 h-3 w-52" /></div><ForecastKpis prediction={null} loading /><div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]"><Skeleton className="h-[470px]" /><Skeleton className="h-[470px]" /></div></div>}
 
               {backendStatus === "online" && selectedStock && <>
