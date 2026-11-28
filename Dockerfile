@@ -2,7 +2,8 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_ROOT_USER_ACTION=ignore \
     OPENBLAS_NUM_THREADS=1 \
     OMP_NUM_THREADS=1 \
     MKL_NUM_THREADS=1 \
@@ -11,7 +12,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 COPY backend/requirement.txt backend/requirement.txt
-RUN pip install --no-cache-dir -r backend/requirement.txt \
+# The pip cache lives in a BuildKit cache mount, so the downloaded wheels never
+# land in an image layer and a rebuild reuses them instead of refetching.
+# `pip`, `setuptools`, and `wheel` are removed afterwards: nothing in the
+# running service installs packages, and they are dead weight in the image.
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install -r backend/requirement.txt \
+    && pip uninstall -y pip setuptools wheel \
     && useradd --create-home --uid 10001 appuser
 
 COPY --chown=appuser:appuser backend/src backend/src
