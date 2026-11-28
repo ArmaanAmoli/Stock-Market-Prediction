@@ -40,6 +40,47 @@ const checkAccessibility = async (name) => {
 };
 
 try {
+  // Cold start: the free-tier host answers with its spin-up page before it is ready.
+  const coldContext = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+  const coldPage = await coldContext.newPage();
+  const coldPageErrors = [];
+  coldPage.on("pageerror", (error) => coldPageErrors.push(error.message));
+  const coldAttempts = new Map();
+  const failFirstAttempt = async (route) => {
+    const key = route.request().url();
+    const seen = coldAttempts.get(key) ?? 0;
+    coldAttempts.set(key, seen + 1);
+    if (seen === 0) {
+      await route.fulfill({ status: 503, contentType: "text/html", body: "<html><body>Service spinning up</body></html>" });
+      return;
+    }
+    await route.continue();
+  };
+  await coldPage.route("**/health", failFirstAttempt);
+  await coldPage.route("**/api/v1/stocks", failFirstAttempt);
+  await coldPage.goto("http://localhost:3000", { waitUntil: "domcontentloaded", timeout: 60_000 });
+  const waitPanel = coldPage.getByTestId("backend-wait");
+  await waitPanel.waitFor({ timeout: 30_000 });
+  checks.coldStartPanel = true;
+  await coldPage.getByText("Waking up the research backend", { exact: true }).waitFor({ timeout: 30_000 });
+  checks.coldStartWarming = true;
+  const waitText = await waitPanel.innerText();
+  checks.coldStartMessage = waitText;
+  if (!/please wait/i.test(waitText)) throw new Error("Cold-start panel is missing the please-wait message");
+  if (!/free tier/i.test(waitText)) throw new Error("Cold-start panel does not explain the free-tier sleep");
+  if (!/\d{2}:\d{2}/.test(waitText)) throw new Error("Cold-start panel is missing the elapsed timer");
+  const animations = await coldPage.getByTestId("backend-wait-animation").evaluate((element) => [
+    ...element.querySelectorAll("*"),
+  ].map((child) => getComputedStyle(child).animationName));
+  checks.coldStartAnimations = animations;
+  if (!animations.some((name) => name.includes("backend-pulse"))) throw new Error("Cold-start pulse animation is not applied");
+  if (!animations.some((name) => name.includes("backend-spin"))) throw new Error("Cold-start spinner animation is not applied");
+  await coldPage.screenshot({ path: path.join(output, "frontend-cold-start.png"), fullPage: true, animations: "disabled" });
+  await waitPanel.waitFor({ state: "hidden", timeout: 60_000 });
+  checks.coldStartRecovery = true;
+  if (coldPageErrors.length) throw new Error(`Cold-start browser JavaScript errors: ${coldPageErrors.join(" | ")}`);
+  await coldContext.close();
+
   await page.goto("http://localhost:3000", { waitUntil: "domcontentloaded", timeout: 60_000 });
   await waitForForecast();
   checks.initialPrediction = true;
