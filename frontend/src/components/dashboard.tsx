@@ -18,6 +18,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useBackendConnection } from "@/hooks/useBackendConnection";
 import { useQuoteStream } from "@/hooks/useQuoteStream";
 import { useStockResearch } from "@/hooks/useStockResearch";
+import { BASE_PATH } from "@/lib/base-path";
 import { inr, shortTicker, signed } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +50,7 @@ export function Dashboard() {
   const selectStock = (ticker: string) => {
     setSelected(ticker);
     setActiveTab("overview");
-    window.history.replaceState(null, "", `/?ticker=${encodeURIComponent(ticker)}`);
+    window.history.replaceState(null, "", `${BASE_PATH}/?ticker=${encodeURIComponent(ticker)}`);
   };
   const refresh = () => setRefreshKey((key) => key + 1);
 
