@@ -123,9 +123,21 @@ summary:focus-visible,
   to { height: 0; }
 }
 
+@keyframes backend-pulse {
+  0% { transform: scale(0.62); opacity: 0.55; }
+  75% { opacity: 0; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+
+@keyframes backend-spin {
+  to { transform: rotate(360deg); }
+}
+
 @theme inline {
   --animate-accordion-down: accordion-down 0.18s ease-out;
   --animate-accordion-up: accordion-up 0.18s ease-out;
+  --animate-backend-pulse: backend-pulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-backend-spin: backend-spin 1.15s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
