@@ -22,7 +22,7 @@ This file describes current limitations. Earlier issues involving tracked secret
 - Prediction caches and quote tasks are in-memory and local to one worker. Restarts clear them; multiple workers would require a different state design.
 - Joblib artifacts must be trusted. SHA-256 verifies integrity against the manifest but does not sanitize an untrusted pickle.
 - The API has no authentication, rate limiting, persistent drift monitoring, or production incident system. Add them if the deployment context requires them.
-- Render/Vercel instructions and local production checks exist, but no actual hosted public deployment has been performed or claimed.
+- Render and GitHub Pages instructions and local production checks exist, but no actual hosted public deployment has been performed or claimed.
 
 ## Frontend quality
 

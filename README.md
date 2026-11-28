@@ -76,6 +76,24 @@ The generated report is [`reports/Stock_Market_Prediction_Technical_Report.pdf`]
 
 See [`research/classical-next-day-regression.md`](research/classical-next-day-regression.md) for per-stock results and interpretation boundaries.
 
-## Documentation and deployment
+## Deployment
 
-Start with [`doc/README.md`](doc/README.md). Docker/Render/Vercel instructions are in [`doc/deployment.md`](doc/deployment.md). Local production runtime and browser checks are recorded under `reports/verification/`; **no hosted public deployment is claimed**.
+The dashboard is a static site on GitHub Pages and the API is a Docker container on Render's free tier. Both are $0 at this project's scale.
+
+```text
+Browser ──HTTPS──> GitHub Pages   https://armaanamoli.github.io/Stock-Market-Prediction/
+   (static Next.js export, 2.7 MB)        │
+                                          │ fetch + wss
+                                          ▼
+                         Render free web service (Docker)
+                         https://nse-classical-ml-api.onrender.com
+                         0.1 CPU / 512 MB RAM / 1 worker / LRU-4
+```
+
+The free instance sleeps after 15 minutes without traffic and takes about a minute to restart. The dashboard treats that as a normal state: it shows an animated waiting panel, asks the visitor to please wait, and retries automatically.
+
+Two steps need dashboard access: creating the Render blueprint from `render.yaml`, and switching **Settings → Pages → Source** to GitHub Actions. The full walkthrough, including the repository variables the Pages workflow reads, is in [`doc/deployment.md`](doc/deployment.md).
+
+## Documentation
+
+Start with [`doc/README.md`](doc/README.md). Local production runtime and browser checks are recorded under `reports/verification/`; **no hosted public deployment is claimed**.

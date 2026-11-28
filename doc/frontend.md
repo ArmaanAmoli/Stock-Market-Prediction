@@ -13,7 +13,7 @@ pnpm build               # production TypeScript/build check
 pnpm test:browser:managed # bounded production browser verification
 ```
 
-Set `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WS_URL` using `.env.local`; safe examples are in `.env.example`. Defaults target local FastAPI on port 8000. `frontend/vercel.json` uses the frozen pnpm lockfile.
+Set `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WS_URL` using `.env.local`; safe examples are in `.env.example`. Defaults target local FastAPI on port 8000. `NEXT_PUBLIC_BASE_PATH` sets the path prefix when the dashboard is served from a sub-path, such as a GitHub Pages project site.
 
 ## Dashboard behavior
 
@@ -30,7 +30,7 @@ Set `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WS_URL` using `.env.local`; safe exam
 - `hooks/useStockResearch.ts` aborts superseded prediction/model requests and keeps independent error states.
 - `lib/api.ts` validates API responses using schemas in `types/schemas.ts`; inferred shared types are in `types/types.ts`.
 
-Legacy routes such as `/RELIANCE` redirect to `/?ticker=RELIANCE.NS`. Stock-selection buttons update that URL without a server navigation. The three workspaces are Overview, Models, and Methodology.
+Legacy routes such as `/RELIANCE` redirect to `/?ticker=RELIANCE.NS`. The redirect runs on the client, so it works in a static export and keeps the base path. Stock-selection buttons update that URL without a server navigation. The three workspaces are Overview, Models, and Methodology.
 
 ## Browser verification
 
@@ -47,4 +47,6 @@ The script checks 15 watchlist rows, six model rows, prediction rendering, stock
 
 ## Deployment
 
-Set the Vercel root directory to `frontend/`. Configure the production Render URL in both environment variables and use `wss://` for the WebSocket. Set the backend `FRONTEND_ORIGINS` to the exact Vercel origin. No frontend secrets are required; `NEXT_PUBLIC_*` values are public endpoint URLs. No hosted deployment is claimed by this branch.
+The dashboard is published to GitHub Pages as a static export. `.github/workflows/pages.yml` builds it on every push to `main` and deploys it; `NEXT_OUTPUT=export` switches the build to `output: "export"` and `NEXT_PUBLIC_BASE_PATH` sets the path prefix.
+
+Configure the production Render URL in both `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WS_URL` (using `wss://` for the WebSocket), and set the backend `FRONTEND_ORIGINS` to the exact Pages origin. No frontend secrets are required; `NEXT_PUBLIC_*` values are public endpoint URLs. No hosted deployment is claimed by this branch.
