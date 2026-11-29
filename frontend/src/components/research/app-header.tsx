@@ -20,6 +20,7 @@ interface Props {
   connection: QuoteConnection;
   selected: string | null;
   backendStatus: BackendConnectionStatus;
+  backendBlocked: boolean;
   onSelect: (ticker: string) => void;
   onRefresh: () => void;
   onShowOverview: () => void;
@@ -33,15 +34,17 @@ const BACKEND_STATUS: Record<BackendConnectionStatus, { label: string; dot: stri
   offline: { label: "Offline", dot: "bg-red-400", pulse: false },
 };
 
-export function AppHeader({ stocks, health, quotes, connection, selected, backendStatus, onSelect, onRefresh, onShowOverview, onShowMethodology }: Props) {
+export function AppHeader({ stocks, health, quotes, connection, selected, backendStatus, backendBlocked, onSelect, onRefresh, onShowOverview, onShowMethodology }: Props) {
   const [browserOpen, setBrowserOpen] = useState(false);
-  const backend = BACKEND_STATUS[backendStatus];
+  const backend = backendBlocked ? { label: "Blocked", dot: "bg-red-400", pulse: false } : BACKEND_STATUS[backendStatus];
   const backendHint =
-    backendStatus === "online" && health
-      ? `${health.models_available} champions · ${health.models_loaded} loaded · ${health.experiment_id}`
-      : backendStatus === "offline"
-        ? "The research API is unreachable"
-        : "Waiting for the research API to respond";
+    backendBlocked
+      ? "A browser extension is blocking the research API"
+      : backendStatus === "online" && health
+        ? `${health.models_available} champions · ${health.models_loaded} loaded · ${health.experiment_id}`
+        : backendStatus === "offline"
+          ? "The research API is unreachable"
+          : "Waiting for the research API to respond";
   return (
     <header className="sticky top-0 z-40 h-14 border-b border-border bg-background/95 backdrop-blur-sm">
       <div className="flex h-full items-center gap-3 px-3 sm:px-5">
