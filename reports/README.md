@@ -4,7 +4,7 @@
 
 - **PDF:** `Stock_Market_Prediction_Technical_Report.pdf`
 - **LaTeX entry point:** `latex/main.tex`
-- **Scope:** complete technical report covering methodology, aggregate and per-stock results, production inference, frontend behavior, verification/deployment evidence, limitations, and reproducibility appendices.
+- **Scope:** complete technical report covering methodology, aggregate and per-stock results, production inference, frontend behavior, verification/deployment evidence, limitations, and the feature-dictionary and reproducibility appendices.
 - **Verification:** `verification/report.json` records the compiler, page count, PDF hash, and reference/blank-page checks.
 
 The PDF is generated entirely from the editable LaTeX chapters and versioned experiment/verification artifacts. It includes all 33 generated research figures plus actual desktop and mobile browser screenshots.
@@ -49,4 +49,4 @@ Tectonic downloads its TeX bundle on the first compilation. Compiler intermediat
 - `latex/generated/`: generated values, tables, and stock pages; do not edit these manually.
 - `latex/references.bib`: bibliography source.
 
-Rebuilding the report does **not** retrain a model or fetch a new market snapshot. The separate commands in the reproducibility chapter create a new experiment and should not be used for a document-only build.
+Rebuilding the report does **not** retrain a model or fetch a new market snapshot. The commands that create a new snapshot and launch training are documented in `doc/ml-pipeline.md`; they start a new experiment and must not be used for a document-only build.

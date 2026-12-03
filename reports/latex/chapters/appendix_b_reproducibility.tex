@@ -4,8 +4,9 @@
 \begin{table}[htbp]
 \centering
 \caption{Exact identifiers and evidence locations for this report revision.}\label{tab:report-identity}
-\small
-\begin{tabularx}{\textwidth}{L{4.1cm}Y}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{L{3.6cm}Y}
 \toprule
 \textbf{Item} & \textbf{Value / location} \\
 \midrule
@@ -26,7 +27,8 @@ Browser evidence and screenshots & \filepath{reports/verification/frontend-brows
 \begin{table}[htbp]
 \centering
 \caption{Recorded language, library, and build-tool versions.}\label{tab:implementation-versions}
-\small
+\scriptsize
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{l l l}
 \toprule
 \textbf{Area} & \textbf{Component} & \textbf{Version / setting} \\
@@ -57,6 +59,6 @@ Serving & Worker / model LRU & 1 / 4 packages \\
 \end{enumerate}
 
 \section{New-experiment checklist}
-A new experiment must begin with a new immutable snapshot and a new experiment ID. Preserve chronological selection, dependency pins, candidate limits, and baseline calculations. Do not overwrite the earlier test evidence. Once a final test block has informed a new modeling decision, subsequent claims require another forward holdout rather than continued optimization against the same block.
+A new experiment must begin with a new immutable snapshot and experiment ID. Preserve chronological selection, dependency pins, candidate limits, and baseline calculations, and do not overwrite earlier test evidence. Once a final test block has informed a modeling decision, later claims require another forward holdout.
 
-Promote artifacts only after finite latest-row predictions, exact feature-order checks, SHA-256 verification, registry coverage checks, and separate runtime tests pass. Update the report's generated facts and verification files rather than manually copying metrics into prose.
+Promote artifacts only after finite latest-row predictions, feature-order checks, SHA-256 verification, registry coverage, and runtime tests pass; update generated facts rather than copying metrics into prose.

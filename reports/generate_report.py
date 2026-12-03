@@ -422,22 +422,21 @@ def main() -> None:
         test_delta = (test_ratios[ticker] - 1) * 100
         if oof_delta < 0 and test_delta >= 0:
             return (
-                f"The champion's OOF RMSE was {abs(oof_delta):.2f}\\% below persistence, but its test RMSE was "
-                f"{test_delta:.2f}\\% above persistence; the development advantage did not persist in the test regime."
+                f"OOF RMSE {abs(oof_delta):.2f}\\% below persistence but test RMSE {test_delta:.2f}\\% above; "
+                f"the development advantage did not persist in the test regime."
             )
         if oof_delta >= 0 and test_delta < 0:
             return (
-                f"The champion's OOF RMSE was {oof_delta:.2f}\\% above persistence, while its test RMSE was "
-                f"{abs(test_delta):.2f}\\% below persistence; this isolated test improvement is not a stable development/test advantage."
+                f"OOF RMSE {oof_delta:.2f}\\% above persistence but test RMSE {abs(test_delta):.2f}\\% below; "
+                f"an isolated test improvement, not a stable development/test advantage."
             )
         if oof_delta < 0 and test_delta < 0:
             return (
-                f"The champion improved on persistence by {abs(oof_delta):.2f}\\% in OOF RMSE and "
-                f"{abs(test_delta):.2f}\\% in test RMSE."
+                f"Beat persistence by {abs(oof_delta):.2f}\\% in OOF RMSE and {abs(test_delta):.2f}\\% in test RMSE."
             )
         return (
-            f"Persistence had lower RMSE in both evaluations: the champion was {oof_delta:.2f}\\% higher in OOF "
-            f"and {test_delta:.2f}\\% higher on test."
+            f"Persistence had lower RMSE in both evaluations (champion {oof_delta:+.2f}\\% OOF, "
+            f"{test_delta:+.2f}\\% test)."
         )
 
     stock_inputs = []
@@ -459,34 +458,37 @@ def main() -> None:
             for item in stock_importance.itertuples()
         )
         page = [
-            r"\clearpage",
+            r"\par\needspace{86mm}",
+            r"\vspace{4pt}",
             rf"\section{{{latex_escape(stock.name)} (\texttt{{{ticker}}})}}\label{{sec:stock-{stock.slug}}}",
-            rf"\noindent\textcolor{{Muted}}{{{latex_escape(stock.sector)} \textbar\ Development-selected champion: {summary['champion_label']}}}",
-            r"\begin{center}",
-            r"\captionsetup{hypcap=false}",
-            rf"\includegraphics[width=0.90\linewidth]{{stock_{stock.slug}_dashboard.png}}",
-            rf"\captionof{{figure}}{{{ticker} research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}}\label{{fig:stock-{stock.slug}}}",
-            r"\end{center}",
-            r"\vspace{2pt}",
-            r"\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak",
-            r"\begingroup",
-            r"\footnotesize",
-            r"\setlength{\tabcolsep}{3.5pt}",
-            r"\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}",
+            rf"\noindent\textcolor{{Muted}}{{{latex_escape(stock.sector)} \textbar\ Development-selected champion: {summary['champion_label']}}}\par",
+            r"\noindent%",
+            r"\begin{minipage}[t][\stockrowheight][t]{0.34\linewidth}\centering",
+            rf"\includegraphics[height=0.97\stockrowheight]{{stock_{stock.slug}_dashboard.png}}",
+            r"\end{minipage}%\hfill%",
+            r"\begin{minipage}[b][\stockrowheight][t]{0.62\linewidth}",
+            r"\scriptsize",
+            r"\setlength{\tabcolsep}{3pt}",
+            r"\begin{tabularx}{\linewidth}{@{}L{3.05cm}Y@{}}",
             r"\toprule",
-            rf"Champion & {summary['champion_label']} & Parameters & \texttt{{{parameters}}} \\",
-            rf"OOF RMSE & {row['cv_rmse']:.3f} INR & OOF persistence & {summary['persistence_cv']['rmse']:.3f} INR \\",
-            rf"Test RMSE & {row['test_rmse']:.3f} INR & Test persistence & {summary['persistence_test']['rmse']:.3f} INR \\",
-            rf"Test MAE & {row['test_mae']:.3f} INR & Test MAPE & {row['test_mape_percent']:.3f}\% \\",
-            rf"Test $R^2$ & {row['test_r2']:.4f} & Directional accuracy & {direction:.2f}\% \\",
-            rf"OOF residual $q_{{0.05}},q_{{0.95}}$ & $[{summary['interval_residual_log_lower']:.6f}, {summary['interval_residual_log_upper']:.6f}]$ & Test interval coverage & {coverage:.2f}\% \\",
+            rf"\textbf{{Champion}} & {summary['champion_label']} \\",
+            rf"\textbf{{Parameters}} & \texttt{{{parameters}}} \\",
+            rf"\textbf{{OOF RMSE}} & {row['cv_rmse']:.3f} INR (persistence {summary['persistence_cv']['rmse']:.3f}) \\",
+            rf"\textbf{{Test RMSE}} & {row['test_rmse']:.3f} INR (persistence {summary['persistence_test']['rmse']:.3f}) \\",
+            rf"\textbf{{Test MAE}} & {row['test_mae']:.3f} INR \\",
+            rf"\textbf{{Test MAPE}} & {row['test_mape_percent']:.3f}\% \\",
+            rf"\textbf{{Test $R^2$}} & {row['test_r2']:.4f} \\",
+            rf"\textbf{{Directional accuracy}} & {direction:.2f}\% \\",
+            rf"\textbf{{Residual quantiles}} & $[{summary['interval_residual_log_lower']:.6f}, {summary['interval_residual_log_upper']:.6f}]$ \\",
+            rf"\textbf{{Test coverage}} & {coverage:.2f}\% \\",
             r"\bottomrule",
             r"\end{tabularx}",
-            r"\endgroup",
-            r"\vspace{4pt}",
-            rf"\noindent\textbf{{Interpretation.}} {comparison_text(ticker, row)} Directional accuracy was {direction:.2f}\%, {direction_text} 50\% descriptively. The empirical interval {coverage_text} its nominal 90\% level with {coverage:.2f}\% observed test coverage; this is not a future coverage guarantee.",
-            "",
-            rf"\noindent\textbf{{Development importance diagnostics.}} The three largest permutation-importance means are {importance_text}. They describe development-validation model dependence, not test influence or causal market mechanisms.",
+            r"\end{minipage}\par",
+            r"\vspace{1pt}",
+            r"{\captionsetup{hypcap=false,skip=2pt}%",
+            rf"\captionof{{figure}}{{{ticker} dashboard: ten-year adjusted close, actual versus champion prices for the last 160 displayed test sessions, all-six test MAPE, and residuals over all 455 test sessions.}}\label{{fig:stock-{stock.slug}}}\par}}",
+            r"\vspace{1pt}",
+            rf"\noindent\textbf{{Interpretation.}} {comparison_text(ticker, row)} Directional accuracy {direction:.2f}\%, {direction_text} 50\%. The empirical interval {coverage_text} nominal 90\% ({coverage:.2f}\% observed test coverage). Top development permutation importance: {importance_text}.",
             "",
         ]
         write(f"stocks/{stock.slug}.tex", "\n".join(page))

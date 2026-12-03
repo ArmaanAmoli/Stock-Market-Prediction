@@ -6,8 +6,8 @@ The following 15 studies preserve the watchlist order and apply one consistent t
 \begin{table}[htbp]
 \centering
 \caption{Interpretation of each stock dashboard panel.}\label{tab:stock-panel-guide}
-\small
-\begin{tabularx}{\textwidth}{L{3.25cm}Y L{3.25cm}Y}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{2.6cm}Y L{2.6cm}Y}
 \toprule
 \textbf{Panel} & \textbf{Displayed evidence} & \textbf{Evaluation boundary} & \textbf{Reason for inclusion} \\
 \midrule
@@ -23,11 +23,12 @@ The table beneath each figure reports pooled development OOF RMSE, full test RMS
 
 \section{Baseline outcome taxonomy}
 The per-stock interpretations distinguish development and test outcomes instead of combining them into a single winner label:
+
 \begin{table}[htbp]
 \centering
 \caption{Champion-versus-persistence RMSE outcomes across the 15 stocks.}\label{tab:stock-baseline-taxonomy}
-\small
-\begin{tabularx}{\textwidth}{L{6.2cm}rY}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{5.4cm}rY}
 \toprule
 \textbf{Outcome} & \textbf{Stocks} & \textbf{Interpretation} \\
 \midrule
@@ -43,4 +44,6 @@ Champion lower in both & \MLBothWinnerCount & Robust advantage across both evalu
 A directional value above 50\% is described only as above 50\%, not as statistically significant or tradable. Interval coverage above 90\% is described only as observed test coverage, not as a guarantee. High price-level $R^2$ is never used to override an unfavorable persistence comparison.
 \end{warningbox}
 
+\addtocontents{toc}{\protect\setcounter{tocdepth}{-1}}
 \input{generated/stock_sections.tex}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{2}}

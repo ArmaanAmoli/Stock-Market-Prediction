@@ -1,28 +1,31 @@
-\clearpage
+\par\needspace{86mm}
+\vspace{4pt}
 \section{Kotak Mahindra Bank (\texttt{KOTAKBANK.NS})}\label{sec:stock-kotakbank}
-\noindent\textcolor{Muted}{Banking \& Financial Services \textbar\ Development-selected champion: Ridge Regression}
-\begin{center}
-\captionsetup{hypcap=false}
-\includegraphics[width=0.90\linewidth]{stock_kotakbank_dashboard.png}
-\captionof{figure}{KOTAKBANK.NS research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}\label{fig:stock-kotakbank}
-\end{center}
-\vspace{2pt}
-\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak
-\begingroup
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}
+\noindent\textcolor{Muted}{Banking \& Financial Services \textbar\ Development-selected champion: Ridge Regression}\par
+\noindent%
+\begin{minipage}[t][\stockrowheight][t]{0.34\linewidth}\centering
+\includegraphics[height=0.97\stockrowheight]{stock_kotakbank_dashboard.png}
+\end{minipage}%\hfill%
+\begin{minipage}[b][\stockrowheight][t]{0.62\linewidth}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{3.05cm}Y@{}}
 \toprule
-Champion & Ridge Regression & Parameters & \texttt{alpha=1000.0} \\
-OOF RMSE & 5.744 INR & OOF persistence & 5.726 INR \\
-Test RMSE & 5.667 INR & Test persistence & 5.657 INR \\
-Test MAE & 4.142 INR & Test MAPE & 1.011\% \\
-Test $R^2$ & 0.9528 & Directional accuracy & 49.89\% \\
-OOF residual $q_{0.05},q_{0.95}$ & $[-0.027958, 0.024454]$ & Test interval coverage & 92.97\% \\
+\textbf{Champion} & Ridge Regression \\
+\textbf{Parameters} & \texttt{alpha=1000.0} \\
+\textbf{OOF RMSE} & 5.744 INR (persistence 5.726) \\
+\textbf{Test RMSE} & 5.667 INR (persistence 5.657) \\
+\textbf{Test MAE} & 4.142 INR \\
+\textbf{Test MAPE} & 1.011\% \\
+\textbf{Test $R^2$} & 0.9528 \\
+\textbf{Directional accuracy} & 49.89\% \\
+\textbf{Residual quantiles} & $[-0.027958, 0.024454]$ \\
+\textbf{Test coverage} & 92.97\% \\
 \bottomrule
 \end{tabularx}
-\endgroup
-\vspace{4pt}
-\noindent\textbf{Interpretation.} Persistence had lower RMSE in both evaluations: the champion was 0.33\% higher in OOF and 0.17\% higher on test. Directional accuracy was 49.89\%, at or below 50\% descriptively. The empirical interval met or exceeded its nominal 90\% level with 92.97\% observed test coverage; this is not a future coverage guarantee.
-
-\noindent\textbf{Development importance diagnostics.} The three largest permutation-importance means are \texttt{sma\_200\_gap} ($2.83\times10^{-5}$), \texttt{sma\_10\_gap} ($1.63\times10^{-5}$), \texttt{sma\_20\_gap} ($1.48\times10^{-5}$). They describe development-validation model dependence, not test influence or causal market mechanisms.
+\end{minipage}\par
+\vspace{1pt}
+{\captionsetup{hypcap=false,skip=2pt}%
+\captionof{figure}{KOTAKBANK.NS dashboard: ten-year adjusted close, actual versus champion prices for the last 160 displayed test sessions, all-six test MAPE, and residuals over all 455 test sessions.}\label{fig:stock-kotakbank}\par}
+\vspace{1pt}
+\noindent\textbf{Interpretation.} Persistence had lower RMSE in both evaluations (champion +0.33\% OOF, +0.17\% test). Directional accuracy 49.89\%, at or below 50\%. The empirical interval met or exceeded nominal 90\% (92.97\% observed test coverage). Top development permutation importance: \texttt{sma\_200\_gap} ($2.83\times10^{-5}$), \texttt{sma\_10\_gap} ($1.63\times10^{-5}$), \texttt{sma\_20\_gap} ($1.48\times10^{-5}$).

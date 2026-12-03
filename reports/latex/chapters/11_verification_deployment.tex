@@ -1,30 +1,26 @@
-\chapter{Verification, Runtime, and Deployment}\label{ch:verification-deployment}
+\chapter{Verification, Deployment, Limitations, and Conclusion}\label{ch:verification-deployment}
 
 \section{Observed verification evidence}
 Verification covers the research artifacts, API behavior, browser workflow, container runtime, and continuous integration. \Cref{tab:verification-evidence} distinguishes observed results from planned deployment steps. The checks were recorded on 24 November 2026 for the stacked implementation under test.
 
 \input{generated/verification_table.tex}
 
-In addition to runtime checks, all 15 compressed production artifacts were loaded during the research verification and produced finite latest-row predictions. Artifact SHA-256 checks passed. The executed research notebook contains 16 cells, including ten executed code cells, with zero error outputs; its default configuration does not launch a new training experiment.
+In addition to runtime checks, all 15 compressed production artifacts were loaded during the research verification and produced finite latest-row predictions, and artifact SHA-256 checks passed. The executed research notebook contains 16 cells, including ten executed code cells, with zero error outputs; its default configuration does not launch a new training experiment.
 
 \section{Runtime footprint}
-The production registry contains 15 compressed packages totaling \ProductionArtifactMiB~MiB. Startup loads zero estimators. After forecasts for five tickers, exactly four remain loaded because of the LRU cap. Measured container memory was 150.6 MiB after one forecast and 154.9 MiB after five tickers, below the 512 MiB target used for deployment planning.
+The production registry contains 15 compressed packages totaling \ProductionArtifactMiB~MiB. Startup loads zero estimators, and after forecasts for five tickers exactly four remain loaded because of the LRU cap. Measured container memory was 150.6 MiB after one forecast and 154.9 MiB after five tickers, below the 512 MiB target used for deployment planning.
 
-\fullfigure[0.93]{runtime_footprint.png}{Observed Docker memory and model counts. The free-tier target is a planning threshold, not a hosting-service guarantee.}{fig:runtime-footprint}
+\fullfigure[0.78]{runtime_footprint.png}{Observed Docker memory and model counts. The free-tier target is a planning threshold, not a hosting-service guarantee.}{fig:runtime-footprint}
 
-These measurements are specific to the tested Python 3.12-slim image, one Uvicorn worker, one numerical-library thread per library, and the recorded request sequence. They are not worst-case guarantees under arbitrary concurrency, provider payloads, or future dependency versions.
+These measurements are specific to the tested Python 3.12-slim image, one Uvicorn worker, one numerical-library thread per library, and the recorded request sequence; they are not worst-case guarantees under arbitrary concurrency, provider payloads, or future dependency versions.
 
 \section{Container design}
-The root Dockerfile installs only \filepath{backend/requirement.txt}, excluding research, notebook, frontend, and report dependencies. It copies backend source and the champion registry, creates a non-root user with UID 10001, and runs Uvicorn on \texttt{0.0.0.0} with one worker. The container command respects the platform-provided \texttt{PORT}.
-
-A health check calls \filepath{/health} using the active port. Environment defaults cap the model cache at four and OpenBLAS, OMP, MKL, and NumExpr threads at one. The observed Docker build context was 4.23 MiB because local environments, snapshots, experiment archives, notebooks, reports, and frontend outputs are excluded.
+The root Dockerfile installs only \filepath{backend/requirement.txt}, excluding research, notebook, frontend, and report dependencies. It copies backend source and the champion registry, creates a non-root user with UID 10001, and runs Uvicorn on \texttt{0.0.0.0} with one worker. The container command respects the platform-provided \texttt{PORT}, and a health check calls \filepath{/health} using the active port. Environment defaults cap the model cache at four and OpenBLAS, OMP, MKL, and NumExpr threads at one. The observed Docker build context was 4.23 MiB because local environments, snapshots, experiment archives, notebooks, reports, and frontend outputs are excluded.
 
 Both default-port and custom-port health checks passed. Five additional prediction requests returned HTTP 200, and a containerized WebSocket quote check succeeded. A live provider observation with a trailing incomplete OHLC row produced an explicitly stale, warning-labelled forecast instead of a false fresh response.
 
 \section{Render blueprint}
-\filepath{render.yaml} defines a free-plan Docker web service with the root Dockerfile and \filepath{/health} health check. It sets model and prediction cache sizes, numerical thread limits, and requires an exact \texttt{FRONTEND\_ORIGINS} value. Automatic deployment is disabled so deployment remains a deliberate reviewed action.
-
-The documented deployment sequence is to land the stacked pull requests, create a Render Blueprint instance, configure the exact frontend origin, and then verify health, catalog, and one real prediction. No database, persistent disk, build-time training, or backend secret is required by the current design.
+\filepath{render.yaml} defines a free-plan Docker web service with the root Dockerfile and \filepath{/health} health check. It sets model and prediction cache sizes, numerical thread limits, and requires an exact \texttt{FRONTEND\_ORIGINS} value. Automatic deployment is disabled so deployment remains a deliberate reviewed action. The documented deployment sequence is to land the stacked pull requests, create a Render Blueprint instance, configure the exact frontend origin, and then verify health, catalog, and one real prediction. No database, persistent disk, build-time training, or backend secret is required by the current design.
 
 \section{Vercel frontend configuration}
 The frontend project uses the frozen pnpm lockfile and expects two public endpoint values:
@@ -32,11 +28,53 @@ The frontend project uses the frozen pnpm lockfile and expects two public endpoi
 NEXT_PUBLIC_API_URL=https://<render-service>.onrender.com
 NEXT_PUBLIC_WS_URL=wss://<render-service>.onrender.com/ws/quote
 \end{lstlisting}
-The backend CORS allowlist must contain the exact Vercel production origin. Preview origins should only be added deliberately. The frontend has no private API credential.
+The backend CORS allowlist must contain the exact Vercel production origin, preview origins should only be added deliberately, and the frontend has no private API credential.
 
 \section{What verification does not prove}
 \begin{warningbox}[No hosted deployment is claimed]
 The Render and Vercel configuration is documented and the local production paths were tested, but an actual externally accessible hosted deployment was not performed. The report does not claim a live public URL, production uptime, or hosted-service reliability.
 \end{warningbox}
 
-Passing tests also does not establish statistical predictive value. Backend tests can verify interval arithmetic and provider failures while the underlying model still loses to persistence. Browser tests can verify that warnings are visible without proving that users will interpret them correctly. Statistical findings and software correctness must therefore be evaluated independently.
+Passing tests also does not establish statistical predictive value. Backend tests can verify interval arithmetic and provider failures while the underlying model still loses to persistence, and browser tests can verify that warnings are visible without proving that users will interpret them correctly. Statistical findings and software correctness must therefore be evaluated independently.
+
+\section{Statistical limitations}
+\paragraph{One historical window and one final test block.} One rolling ten-year window for 15 currently listed large-cap stocks, one untouched final 20\% test block, and no repeated walk-forward evaluation; repeatedly inspecting that block would turn it into a development set, so continuation needs a new forward window or nested protocol.
+
+\paragraph{Weak and unstable incremental advantage.} Persistence wins development OOF RMSE for 12 stocks and test RMSE for 13, no champion wins both, and predicted OOF returns are shrunk toward zero with approximately 0.010 pooled correlation with actual returns: no evidence of a reliable return-forecasting edge.
+
+\paragraph{Limited information set.} Predictors use own-stock daily OHLCV and calendar terms only, omitting market and sector returns, volatility regimes, macroeconomic releases, fundamentals, corporate announcements, news, order-book state, intraday liquidity, and cross-stock lead--lag structure; technical indicators are transformations of that same history, not independent channels.
+
+\paragraph{Selection and interval uncertainty.} Many candidates share the same development folds, so OOF scores are not an unbiased final performance estimate; residual quantiles are marginal, stock-specific, derived after champion selection, not conformal, and can fail during volatility shifts, and a single reported test-coverage value per stock does not resolve that uncertainty.
+
+\paragraph{Adjusted data and universe biases.} Yahoo Finance is an unofficial provider that can revise adjusted history, and auto-adjusted OHLC suits this target but is not necessarily an executable quote. The fixed current watchlist introduces survivorship and selection limitations rather than a historical NSE index universe, and provider revisions can affect reproducibility even with frozen CSVs.
+
+\paragraph{No trading evaluation.} The work does not test orders, bid--ask spread, brokerage, taxes, slippage, liquidity, position sizing, portfolio constraints, or risk-adjusted returns; directional accuracy and low MAPE cannot be converted into a profitability claim, and no BUY or SELL recommendation is generated.
+
+\section{Engineering limitations}
+Provider availability and static exchange calendars can make data stale or target dates incorrect under exceptional sessions; prediction and quote caches are in-memory and local to one worker, so restarts clear them and multiple workers would not share them, and there is no authentication, rate limiter, persistent monitoring, drift pipeline, or hosted deployment evidence. Frontend checks verify specific desktop/mobile flows and overflow, not comprehensive accessibility, all browsers, or every device; the implementation is an educational research product rather than a hardened financial platform.
+
+\section{Prioritized future work}
+\begin{table}[htbp]
+\centering
+\caption{Future work ordered by the evidence needed to address current limitations.}\label{tab:future-work}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{L{2.9cm}Y Y}
+\toprule
+\textbf{Priority} & \textbf{Proposed change} & \textbf{Evidence required before adoption} \\
+\midrule
+Baseline-first registry & Allow persistence or another naive forecaster to become the deployable champion when development selects it & Development-only selection rule and forward evaluation showing robust incremental value \\
+Repeated walk-forward study & Refit on scheduled historical origins and evaluate many forward windows without retuning on the final holdout & Distribution of errors and baseline ratios over regimes, not one favorable period \\
+Return diagnostics & Compare predicted-return correlation, sign calibration, and error by volatility decile & Out-of-sample stability and economically meaningful improvements after costs \\
+Cross-stock context & Add market/sector returns and carefully lagged cross-sectional features & Leakage tests and improvement over the expanded naive benchmarks \\
+Uncertainty calibration & Explore rolling or conformal-style residual methods with regime-aware evaluation & Interval width and conditional/marginal coverage over repeated forward windows \\
+Execution research & Define an independently selected strategy and simulate executable orders with full costs & Net performance, turnover, drawdown, and sensitivity analysis on untouched periods \\
+Production hardening & Add authentication/rate limits as needed, persistent monitoring, drift alerts, and hosted health checks & Externally verified deployment, load tests, operational runbooks, and incident behavior \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The baseline-first registry matters most: the system deploys the best ML family even when persistence is better in development, so treating persistence as a champion would align the artifact with the evidence.
+
+\section{Conclusion}
+This project implements a complete, reproducible next-session forecasting pipeline for 15 NSE stocks: frozen validated data, 38 causal features, chronological model selection, an untouched test block, checked champion artifacts, and bounded live inference. Its central empirical conclusion is negative but useful: approximately 1\% average absolute percentage price error without robust improvement over persistence or dependable directional prediction. The response is to preserve the evaluation discipline, use the baselines as deployment candidates, require stronger forward evidence, and treat the models as a research foundation, not investment advice.

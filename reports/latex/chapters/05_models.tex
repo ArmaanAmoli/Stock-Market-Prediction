@@ -1,12 +1,23 @@
+\titleformat{\chapter}[display]{\normalfont\bfseries\color{Navy}}{\filleft\large\MakeUppercase{\chaptertitlename} \thechapter}{6pt}{\titlerule[1.2pt]\vspace{5pt}\LARGE\raggedright}
+\titlespacing*{\chapter}{0pt}{-12pt}{10pt}
 \chapter{Regression Models and Hyperparameter Search}\label{ch:models}
 
+\begingroup
+\footnotesize
+\setlength{\parskip}{0pt}
+\titleformat{\section}[runin]{\normalsize\bfseries\color{Navy}}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{4pt}{1pt}
+\captionsetup{font=footnotesize,skip=3pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.0}
+
 \section{Common estimator interface}
-All six families implement the same scikit-learn regression interface: \texttt{fit(X, y)} on 38 ordered features and next-session log returns, followed by \texttt{predict(X)}. This common interface allows the chronological evaluator to replace a family without changing target alignment, price reconstruction, metrics, or persistence logic \cite{scikit-learn}.
+All six families share the scikit-learn interface \texttt{fit(X, y)} on 38 ordered features and next-session log returns, then \texttt{predict(X)}, so the chronological evaluator can swap a family without changing target alignment, price reconstruction, or metrics \cite{scikit-learn}.
 
 \begin{table}[htbp]
 \centering
 \caption{Model-specific preprocessing and fixed training controls.}\label{tab:model-preprocessing}
-\small
+\footnotesize
 \begin{tabularx}{\textwidth}{L{3.65cm}L{4.0cm}Y}
 \toprule
 \textbf{Family} & \textbf{Preprocessing} & \textbf{Fixed controls} \\
@@ -21,79 +32,37 @@ Histogram Gradient Boosting & None beyond finite-row filtering & 180 iterations,
 \end{tabularx}
 \end{table}
 
-Input standardization is fitted independently within each training fold. Tree methods receive the original finite features because splits are invariant to strictly monotonic scaling. No family receives the base close as a predictor: the base close is used only to reconstruct and score the next-session price.
+Standardization is fitted independently within each training fold; trees keep the original finite features, and no family receives the base close as a predictor, which is used only to reconstruct and score the next-session price.
 
 \section{Ordinary Linear Regression}
-The linear model assumes
-\begin{equation}
-  y_t=\beta_0+\sum_{j=1}^{38}\beta_j z_{t,j}+\varepsilon_t,
-\end{equation}
-where $z_{t,j}$ is a standardized feature. It estimates coefficients by minimizing the in-sample residual sum of squares,
-\begin{equation}
-  \widehat{\bm\beta}=\arg\min_{\bm\beta}\sum_{i\in\mathcal T}
-  \left(y_i-\beta_0-\vec z_i^\top\bm\beta\right)^2.
-\end{equation}
-Linear Regression is a valuable low-complexity reference: it can capture additive momentum, reversal, volatility, and calendar associations but cannot represent interactions unless they are explicitly constructed. Standardization improves numerical conditioning and puts coefficients on a common input scale; it does not turn the model into a regularized estimator.
+The linear model fits an intercept plus a weighted sum of the 38 standardized features by minimizing the in-sample residual sum of squares.
 
 \section{Ridge Regression}
-Ridge adds an $L_2$ penalty to the linear objective \cite{hoerl1970ridge}:
-\begin{equation}
-  \widehat{\bm\beta}=\arg\min_{\bm\beta}
-  \sum_{i\in\mathcal T}(y_i-\beta_0-\vec z_i^\top\bm\beta)^2
-  +\alpha\lVert\bm\beta\rVert_2^2.
-\end{equation}
-The penalty shrinks coefficient magnitude and stabilizes estimation under correlated technical features. The search considers six orders of magnitude, $\alpha\in\{0.01,0.1,1,10,100,1000\}$. Large selected values should be interpreted as strong shrinkage of noisy standardized signals, not as a universal best setting across stocks or future samples.
+Ridge adds an L2 penalty to the linear objective \cite{hoerl1970ridge}: training residual sum of squares plus alpha times the squared L2 norm of the coefficient vector. The search considers six orders of magnitude, $\alpha\in\{0.01,0.1,1,10,100,1000\}$.
 
 \section{Radial-basis-function Support Vector Regression}
-Support Vector Regression uses an $\epsilon$-insensitive loss: deviations inside a tube of half-width $\epsilon$ are unpenalized, while larger deviations enter linearly through slack variables \cite{cortes1995svn}. In a linear representation, the primal objective is
-\begin{align}
-  \min_{\vec w,b,\bm\xi,\bm\xi^*}\quad
-  &\frac12\lVert\vec w\rVert^2+C\sum_i(\xi_i+\xi_i^*)\\
-  \text{subject to}\quad
-  &y_i-\vec w^\top\phi(\vec z_i)-b\leq\epsilon+\xi_i,\\
-  &\vec w^\top\phi(\vec z_i)+b-y_i\leq\epsilon+\xi_i^*,\\
-  &\xi_i,\xi_i^*\geq0.
-\end{align}
-The radial basis kernel supplies the nonlinear feature map implicitly:
-\begin{equation}
-  K(\vec z_i,\vec z_j)=\exp(-\gamma\lVert\vec z_i-\vec z_j\rVert^2).
-\end{equation}
-Here $C$ controls the penalty on deviations, $\epsilon$ controls tube width, and $\gamma$ controls kernel locality. The implemented search uses $\gamma=\mathrm{scale}$ and varies $C$ and $\epsilon$.
-
-Log returns are small and their scale differs by stock. The SVR is therefore wrapped in \texttt{TransformedTargetRegressor}: a StandardScaler normalizes $y$ using training-fold statistics, the SVR fits that scaled response, and predictions are inverse-transformed before price reconstruction. Both feature and target transformers remain inside the fold-specific pipeline.
+Support Vector Regression uses an epsilon-insensitive loss \cite{cortes1995svn}: deviations inside a tube of half-width epsilon are unpenalized, larger deviations are penalized linearly at scale C, with gamma set to scale and C and epsilon varied. The SVR is wrapped in \texttt{TransformedTargetRegressor}: a StandardScaler normalizes the response with training-fold statistics, predictions are inverse-transformed before price reconstruction, and both transformers stay in the fold-specific pipeline.
 
 \section{Random Forest}
-A Random Forest regressor averages $B=200$ tree predictors \cite{breiman2001rf}:
-\begin{equation}
-  \widehat y(\vec x)=\frac1B\sum_{b=1}^{B}T_b(\vec x).
-\end{equation}
-Each tree is trained with bootstrap resampling and randomized feature consideration at splits. Averaging reduces variance relative to a single deep tree and captures threshold effects and feature interactions without a hand-written functional form.
-
-The search varies maximum depth, minimum samples per leaf, and maximum feature fraction. Depth and leaf size are especially important in this noisy setting: an unconstrained tree can memorize historical return patterns that do not persist. Forest-level parallelism is fixed to one worker so the outer candidate evaluator can control parallel resource use.
+Random Forest averages 200 tree predictors \cite{breiman2001rf}, each trained with bootstrap resampling and randomized feature consideration at splits; the search varies maximum depth, minimum samples per leaf, and maximum feature fraction.
 
 \section{Extra Trees}
-Extra Trees also averages 200 trees but increases split randomization: candidate split thresholds are drawn randomly rather than optimized exhaustively at every node \cite{geurts2006extremely}. Greater randomness can further reduce variance and computation while retaining nonlinear interactions. The same structural grid as Random Forest is searched, allowing the experiment to compare the two ensembling strategies under matched candidate limits.
-
-Extra Trees and Random Forest are not interpreted as fundamentally different financial theories. Both learn flexible conditional averages of historical next-session returns. Their forecasts can still collapse toward a small mean return when the validation regime lacks repeatable structure.
+Extra Trees also averages 200 trees but draws candidate split thresholds randomly rather than optimizing them exhaustively at every node \cite{geurts2006extremely}; the same structural grid as Random Forest is searched.
 
 \section{Histogram Gradient Boosting}
-Gradient boosting builds an additive ensemble sequentially. At iteration $b$, a new tree $h_b$ is fitted to negative gradients of the loss and added with learning rate $\eta$:
-\begin{equation}
-  F_b(\vec x)=F_{b-1}(\vec x)+\eta h_b(\vec x),
-  \qquad
-  \widehat y(\vec x)=F_B(\vec x).
-\end{equation}
-The histogram implementation bins continuous inputs to accelerate split search \cite{friedman2001gbm,scikit-learn}. The search varies learning rate, maximum leaf count, and $L_2$ regularization. Training uses at most 180 iterations with early stopping disabled so that the number of iterations is not chosen by an implicit internal random validation split.
-
-Unlike bagged forests, boosting trees are sequential and each attempts to correct the current ensemble's errors. This can fit subtle structure but also amplify noise if leaves, learning rate, and iteration count are not constrained.
+Gradient boosting fits a new tree to the negative gradients of the loss each iteration, added with the learning rate as a scaling factor \cite{friedman2001gbm,scikit-learn}; the histogram implementation bins continuous inputs for split search, the search varies learning rate, maximum leaf count, and L2 regularization, and training uses at most 180 iterations with early stopping disabled.
 
 \section{Search spaces and deterministic candidate caps}
 \input{generated/search_space_table.tex}
 
-Linear Regression contributes one candidate and Ridge six. The 12 SVR combinations are exhaustive. Each of the three larger 18-point grids is reduced to 12 configurations using a fixed NumPy generator seeded by 42 plus a family-specific offset. The first baseline configuration is forcibly retained if sampling omits it. Because the selected indices do not depend on the stock or observed scores, every stock sees the same candidate definitions.
-
-The resulting $55$ candidates per stock produce $55\times15=825$ candidate searches. Each search involves five model fits, before development refits and final production refits. Candidate metrics, parameters, fold scores, ticker, and candidate index are recorded in \filepath{candidate_metrics.csv}.
+Linear Regression contributes one candidate and Ridge six, and the 12 SVR combinations are exhaustive; each of the three larger 18-point grids is reduced to 12 configurations with a fixed NumPy generator seeded by 42 plus a family-specific offset, the first baseline configuration being retained if sampling omits it, so every stock sees the same candidate definitions. The resulting 55 candidates per stock produce 55 times 15, or 825, candidate searches, each with five model fits before development refits and final production refits; candidate metrics, parameters, fold scores, ticker, and candidate index are recorded in \filepath{candidate_metrics.csv}.
 
 \begin{keybox}[Model complexity is subordinate to selection discipline]
-The experiment includes flexible nonlinear estimators, but complexity cannot compensate for an invalid split or a weak benchmark. Every family undergoes the same ordered protocol, and the champion is chosen before its test score is known.
+Every family undergoes the same ordered protocol, and the champion is chosen before its test score is known.
 \end{keybox}
+\endgroup
+
+\titleformat{\section}{\Large\bfseries\color{Navy}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\titleformat{\chapter}[display]{\normalfont\bfseries\color{Navy}}{\filleft\large\MakeUppercase{\chaptertitlename} \thechapter}{8pt}{\titlerule[1.2pt]\vspace{7pt}\Huge\raggedright}
+\titlespacing*{\chapter}{0pt}{-12pt}{24pt}

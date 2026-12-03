@@ -1,4 +1,4 @@
-\documentclass[11pt,a4paper,oneside,openany]{book}
+\documentclass[10pt,a4paper,oneside,openany]{book}
 \input{preamble}
 
 \begin{document}
@@ -6,13 +6,20 @@
 \input{chapters/00_frontmatter}
 
 \cleardoublepage
-\tableofcontents
-\cleardoublepage
-\listoffigures
-\addcontentsline{toc}{chapter}{List of Figures}
-\cleardoublepage
-\listoftables
-\addcontentsline{toc}{chapter}{List of Tables}
+\makeatletter
+\@restonecolfalse
+\chapter*{\contentsname}
+\phantomsection
+\addcontentsline{toc}{chapter}{Contents}
+\begingroup
+\small
+\setlength{\columnsep}{10mm}
+\setlength{\parskip}{0pt}
+\begin{multicols}{2}
+\@starttoc{toc}
+\end{multicols}
+\endgroup
+\makeatother
 
 \mainmatter
 \input{chapters/01_introduction}
@@ -26,8 +33,6 @@
 \input{chapters/09_production_inference}
 \input{chapters/10_frontend_dashboard}
 \input{chapters/11_verification_deployment}
-\input{chapters/12_limitations_conclusion}
-\input{chapters/13_reproducibility}
 
 \appendix
 \input{chapters/appendix_a_features}

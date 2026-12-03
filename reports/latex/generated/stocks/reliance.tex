@@ -1,28 +1,31 @@
-\clearpage
+\par\needspace{86mm}
+\vspace{4pt}
 \section{Reliance Industries (\texttt{RELIANCE.NS})}\label{sec:stock-reliance}
-\noindent\textcolor{Muted}{Energy \& Conglomerate \textbar\ Development-selected champion: Extra Trees}
-\begin{center}
-\captionsetup{hypcap=false}
-\includegraphics[width=0.90\linewidth]{stock_reliance_dashboard.png}
-\captionof{figure}{RELIANCE.NS research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}\label{fig:stock-reliance}
-\end{center}
-\vspace{2pt}
-\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak
-\begingroup
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}
+\noindent\textcolor{Muted}{Energy \& Conglomerate \textbar\ Development-selected champion: Extra Trees}\par
+\noindent%
+\begin{minipage}[t][\stockrowheight][t]{0.34\linewidth}\centering
+\includegraphics[height=0.97\stockrowheight]{stock_reliance_dashboard.png}
+\end{minipage}%\hfill%
+\begin{minipage}[b][\stockrowheight][t]{0.62\linewidth}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{3.05cm}Y@{}}
 \toprule
-Champion & Extra Trees & Parameters & \texttt{max\_depth=4; max\_features=0.7; min\_samples\_leaf=10} \\
-OOF RMSE & 16.600 INR & OOF persistence & 16.559 INR \\
-Test RMSE & 18.655 INR & Test persistence & 18.651 INR \\
-Test MAE & 13.390 INR & Test MAPE & 0.994\% \\
-Test $R^2$ & 0.9648 & Directional accuracy & 49.89\% \\
-OOF residual $q_{0.05},q_{0.95}$ & $[-0.025265, 0.026885]$ & Test interval coverage & 93.63\% \\
+\textbf{Champion} & Extra Trees \\
+\textbf{Parameters} & \texttt{max\_depth=4; max\_features=0.7; min\_samples\_leaf=10} \\
+\textbf{OOF RMSE} & 16.600 INR (persistence 16.559) \\
+\textbf{Test RMSE} & 18.655 INR (persistence 18.651) \\
+\textbf{Test MAE} & 13.390 INR \\
+\textbf{Test MAPE} & 0.994\% \\
+\textbf{Test $R^2$} & 0.9648 \\
+\textbf{Directional accuracy} & 49.89\% \\
+\textbf{Residual quantiles} & $[-0.025265, 0.026885]$ \\
+\textbf{Test coverage} & 93.63\% \\
 \bottomrule
 \end{tabularx}
-\endgroup
-\vspace{4pt}
-\noindent\textbf{Interpretation.} Persistence had lower RMSE in both evaluations: the champion was 0.25\% higher in OOF and 0.02\% higher on test. Directional accuracy was 49.89\%, at or below 50\% descriptively. The empirical interval met or exceeded its nominal 90\% level with 93.63\% observed test coverage; this is not a future coverage guarantee.
-
-\noindent\textbf{Development importance diagnostics.} The three largest permutation-importance means are \texttt{return\_1d} ($5.96\times10^{-6}$), \texttt{rsi\_14} ($3.30\times10^{-6}$), \texttt{sma\_20\_gap} ($3.05\times10^{-6}$). They describe development-validation model dependence, not test influence or causal market mechanisms.
+\end{minipage}\par
+\vspace{1pt}
+{\captionsetup{hypcap=false,skip=2pt}%
+\captionof{figure}{RELIANCE.NS dashboard: ten-year adjusted close, actual versus champion prices for the last 160 displayed test sessions, all-six test MAPE, and residuals over all 455 test sessions.}\label{fig:stock-reliance}\par}
+\vspace{1pt}
+\noindent\textbf{Interpretation.} Persistence had lower RMSE in both evaluations (champion +0.25\% OOF, +0.02\% test). Directional accuracy 49.89\%, at or below 50\%. The empirical interval met or exceeded nominal 90\% (93.63\% observed test coverage). Top development permutation importance: \texttt{return\_1d} ($5.96\times10^{-6}$), \texttt{rsi\_14} ($3.30\times10^{-6}$), \texttt{sma\_20\_gap} ($3.05\times10^{-6}$).

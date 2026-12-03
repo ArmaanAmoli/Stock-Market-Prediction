@@ -1,122 +1,36 @@
 \chapter{Causal Feature Engineering}\label{ch:features}
 
 \section{Information-set contract}
-Every model input is computed by \filepath{backend/src/ml/features.py}. For each row indexed by session $t$, the function receives history through the complete dataset but uses only backward-looking pandas operations at that row: differences, shifts, rolling windows, and recursively defined exponential means. No backward fill, centered window, negative shift, or future-based imputation is used.
-
-This can be expressed as an information-set constraint. If $\mathcal F_t$ denotes information available after session $t$ is complete, then
-\begin{equation}
-  x_{t,j} = g_j(\mathcal F_t), \qquad j=1,\ldots,38,
-\end{equation}
-and the prediction $\widehat y_t=f_\theta(\vec x_t)$ targets a value outside $\mathcal F_t$. Training target alignment uses a negative shift only on the response columns, never to construct an input.
+Every model input is computed by \filepath{backend/src/ml/features.py} from backward-looking pandas operations only---differences, shifts, rolling windows, exponential means---with no backward fill, centered window, negative shift, or future-based imputation. The 38 input columns are fixed functions of information available once the session is complete; the prediction targets a value outside that set, and target alignment uses a negative shift only on response columns.
 
 \input{generated/feature_groups_table.tex}
 
-\section{Lagged returns}
-The base one-session simple return is
-\begin{equation}
-  r^{(1)}_t = \frac{C_t}{C_{t-1}}-1,
-\end{equation}
-with additional explicit lags $r^{(1)}_{t-1}$, $r^{(1)}_{t-2}$, and $r^{(1)}_{t-3}$. Multi-session returns use
-\begin{equation}
-  r^{(k)}_t = \frac{C_t}{C_{t-k}}-1,
-  \qquad k\in\{2,5,10,20,60\}.
-\end{equation}
-The explicit one-day lags let nonlinear families distinguish the most recent move from older moves; the longer windows expose slower momentum and reversal patterns. All are dimensionless, which reduces sensitivity to nominal price scale.
+\section{Feature families}
+Notation: close $C_t$, open $O_t$, high $H_t$, low $L_t$, share volume $V_t$, previous close $C_{t-1}$.
 
-\section{Moving-average and EMA gaps}
-For window $w$, the simple moving average and normalized gap are
-\begin{equation}
-  \operatorname{SMA}_{t,w}=\frac1w\sum_{i=0}^{w-1}C_{t-i},
-  \qquad
-  g^{\operatorname{SMA}}_{t,w}=\frac{C_t}{\operatorname{SMA}_{t,w}}-1,
-\end{equation}
-where $w\in\{5,10,20,50,200\}$. A positive gap means that the current adjusted close is above its trailing average. Normalization makes the feature more comparable across time and tickers than the raw difference $C_t-\operatorname{SMA}_{t,w}$.
-
-Exponential moving averages are computed recursively with $\alpha=2/(s+1)$:
-\begin{equation}
-  \operatorname{EMA}_{t,s}=(1-\alpha)\operatorname{EMA}_{t-1,s}+\alpha C_t,
-\end{equation}
-for spans $s\in\{12,26,50\}$. The implementation uses \texttt{adjust=False} and requires $s$ observations before emitting a value. EMA gaps again divide the raw deviation by the corresponding EMA.
-
-\section{Rolling volatility}
-Let $\ell_t=\log C_t-\log C_{t-1}$. The annualized volatility features are
-\begin{equation}
-  \sigma_{t,w}=\sqrt{252}\,
-  \operatorname{Std}(\ell_{t-w+1},\ldots,\ell_t),
-  \qquad w\in\{5,20,60\}.
-\end{equation}
-These are backward-looking realized estimates, not implied volatility and not forecasts by themselves. Short and long windows allow the regressor to condition on changes in the recent error regime, although the final residual intervals remain marginal rather than volatility-conditional.
-
-\section{Relative Strength Index}
-The implementation follows Wilder-style smoothing \cite{wilder1978}. With $\Delta_t=C_t-C_{t-1}$, gains and losses are $G_t=\max(\Delta_t,0)$ and $L_t=\max(-\Delta_t,0)$. Both are smoothed using an exponential mean with $\alpha=1/14$. Then
-\begin{equation}
-  RS_t=\frac{\overline G_t}{\overline L_t},
-  \qquad
-  RSI_t=\frac1{100}\left(100-\frac{100}{1+RS_t}\right).
-\end{equation}
-The stored feature is scaled to $[0,1]$. Explicit edge cases assign 1.0 when there are gains but no losses and 0.5 when both average gain and average loss are zero, avoiding an undefined or misleading ratio.
-
-\section{MACD and Bollinger geometry}
-The moving-average convergence/divergence series is
-\begin{equation}
-  M_t=\operatorname{EMA}_{t,12}-\operatorname{EMA}_{t,26},
-  \qquad S_t=\operatorname{EMA}_{9}(M_t).
-\end{equation}
-Two normalized fields are supplied: $M_t/C_t$ and $(M_t-S_t)/C_t$. They describe trend separation and deviation from the MACD signal line without carrying the nominal INR scale directly.
-
-For the 20-session rolling mean $\mu_{t,20}$ and sample standard deviation $s_{t,20}$ of close, Bollinger Bands are $U_t=\mu_{t,20}+2s_{t,20}$ and $D_t=\mu_{t,20}-2s_{t,20}$. The model receives
-\begin{equation}
-  B^{\mathrm{width}}_t=\frac{U_t-D_t}{\mu_{t,20}},
-  \qquad
-  B^{\mathrm{position}}_t=\frac{C_t-D_t}{U_t-D_t}.
-\end{equation}
-A zero denominator is replaced by a missing value and subsequently filtered rather than converted to infinity.
-
-\section{True range and candle geometry}
-True range incorporates gaps through the previous close:
-\begin{equation}
-  TR_t=\max\left\{H_t-L_t,\ |H_t-C_{t-1}|,\ |L_t-C_{t-1}|\right\}.
-\end{equation}
-The ATR input is Wilder-smoothed $TR_t$ divided by $C_t$. Four additional fields describe the completed candle:
-\begin{align}
-  \text{body}_t &= (C_t-O_t)/O_t, &
-  \text{range}_t &= (H_t-L_t)/C_t,\\
-  \text{upper wick}_t &= \frac{H_t-\max(O_t,C_t)}{C_t}, &
-  \text{lower wick}_t &= \frac{\min(O_t,C_t)-L_t}{C_t}.
-\end{align}
-These use the current completed bar, which is valid at an end-of-session forecast origin. They would not be valid if calculated from a still-forming intraday bar; the serving layer therefore removes partial rows before calling the feature function.
-
-\section{Volume and on-balance volume}
-With $v_t=\log(1+V_t)$, the model receives $v_t-v_{t-1}$, $v_t-v_{t-5}$, and the 20-session rolling $z$-score $(v_t-\mu^v_{t,20})/s^v_{t,20}$. Logarithms reduce the influence of extreme share-count spikes. A rolling zero standard deviation produces a missing value rather than division by zero.
-
-On-balance volume is initialized conceptually as a cumulative signed activity series,
-\begin{equation}
-  OBV_t=\sum_{i\leq t}\operatorname{sign}(C_i-C_{i-1})V_i,
-\end{equation}
-with the first undefined price difference assigned zero sign. The actual feature is $(OBV_t-OBV_{t-5})/\sum_{i=0}^{19}V_{t-i}$. Dividing by trailing volume bounds the influence of the arbitrary cumulative starting level.
-
-\section{Cyclical calendar variables}
-Integer weekday and month numbers imply a false discontinuity between the end and start of a cycle. The implementation instead uses
-\begin{align}
-  d^{\sin}_t&=\sin(2\pi d_t/5), & d^{\cos}_t&=\cos(2\pi d_t/5),\\
-  m^{\sin}_t&=\sin(2\pi(m_t-1)/12), & m^{\cos}_t&=\cos(2\pi(m_t-1)/12),
-\end{align}
-where $d_t\in\{0,\ldots,4\}$ is the weekday and $m_t\in\{1,\ldots,12\}$ is the month. These variables capture only smooth calendar seasonality; they do not encode future holiday returns or any special event label.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt,parsep=0pt]
+\item \textbf{Lagged returns.} Simple return: current close over previous close, minus one, plus three explicit lags of one, two, and three sessions. Multi-session returns: current close over the close $k$ sessions earlier, minus one, $k\in\{2,5,10,20,60\}$.
+\item \textbf{Moving-average and EMA gaps.} SMA gap: current close over the trailing mean of closes, minus one, for windows of 5, 10, 20, 50, and 200 sessions. EMA: recursive, $\alpha=2/(s+1)$, spans 12, 26, and 50, \texttt{adjust=False}, full span required before emission; EMA gap is the raw deviation over the corresponding EMA.
+\item \textbf{Rolling volatility.} Daily log return $\log C_t-\log C_{t-1}$; annualized volatility is the rolling standard deviation of these log returns times the square root of 252, windows 5, 20, 60 sessions.
+\item \textbf{Relative Strength Index.} Wilder-style smoothing \cite{wilder1978}: change $C_t-C_{t-1}$, gain $\max(C_t-C_{t-1},0)$, loss $\max(C_{t-1}-C_t,0)$, both exponentially smoothed with factor $1/14$; relative strength $RS=\bar G/\bar L$ over the smoothed gain and loss, index $=100-100/(1+RS)$, stored divided by 100; edge cases 1.0 with gains but no losses, 0.5 when both average gain and loss are zero.
+\item \textbf{MACD and Bollinger geometry.} MACD: 12-session minus 26-session EMA of close; signal: 9-session EMA of MACD; fields are MACD and MACD minus signal, each over current close. Bollinger: 20-session rolling mean $\mu$ and sample standard deviation $\sigma$, bands $\mu\pm2\sigma$; fields are band width (upper minus lower over $\mu$) and band position (current close above lower over upper minus lower); a zero denominator becomes missing, not infinity.
+\item \textbf{True range and candle geometry.} True range: largest of $H_t-L_t$, $|H_t-C_{t-1}|$, $|L_t-C_{t-1}|$; ATR input: Wilder-smoothed true range over current close. Candle fields: body $(C_t-O_t)/O_t$, range $(H_t-L_t)/C_t$, upper wick $(H_t-\max(O_t,C_t))/C_t$, lower wick $(\min(O_t,C_t)-L_t)/C_t$; completed bar only, so serving removes partial rows before the feature call.
+\item \textbf{Volume and on-balance volume.} Log-volume $\log(1+V_t)$; inputs: one-session change, five-session change, and the 20-session rolling z-score; rolling zero standard deviation gives a missing value. On-balance volume: cumulative signed activity, each session contributing the sign of its price change times its share volume, the first session's undefined difference assigned zero sign; the feature is the five-session change over the trailing 20-session volume sum.
+\item \textbf{Cyclical calendar variables.} Weekday (0--4): sine and cosine of twice pi times the weekday over 5. Month (1--12): sine and cosine of twice pi times the month minus one over 12; no future holiday or event labels are encoded.
+\end{itemize}
 
 \section{Visual inspection}
-\Cref{fig:feature-examples} shows four representative transformations for RELIANCE.NS. The price panel uses simple moving averages for visual interpretation; the lower panels use the exact stored RSI, volatility, and Bollinger-width features. The earliest incomplete windows are absent, as required by the warm-up policy.
+\Cref{fig:feature-examples} shows four transformations for RELIANCE.NS: simple moving averages in the price panel, stored RSI, volatility, and Bollinger-width features below, and the earliest incomplete windows absent per the warm-up policy.
 
-\fullfigure[0.94]{feature_engineering_examples.png}{Representative RELIANCE.NS features. Moving averages, RSI-14, annualized 20-session volatility, and Bollinger width are computed only from trailing data.}{fig:feature-examples}
+\fullfigure[0.78]{feature_engineering_examples.png}{Representative RELIANCE.NS features. Moving averages, RSI-14, annualized 20-session volatility, and Bollinger width are computed only from trailing data.}{fig:feature-examples}
 
-Technical indicators are deterministic transformations, not independent new observations. \Cref{fig:feature-correlation} illustrates substantial dependence among selected features. This motivates regularization and tree-based nonlinear models, but permutation importance must also be interpreted cautiously because shuffling one member of a correlated group can redistribute rather than eliminate the group's information.
+\Cref{fig:feature-correlation} shows substantial dependence among selected features; permutation importance must be read cautiously, because shuffling a correlated member redistributes rather than eliminates information.
 
-\fullfigure[0.86]{feature_correlation_heatmap.png}{Correlation among selected RELIANCE.NS feature columns over the valid feature history. High absolute correlation indicates redundancy, not necessarily uselessness.}{fig:feature-correlation}
+\fullfigure[0.70]{feature_correlation_heatmap.png}{Correlation among selected RELIANCE.NS feature columns over the valid feature history. High absolute correlation indicates redundancy, not necessarily uselessness.}{fig:feature-correlation}
 
 \section{Warm-up, finite values, and serving parity}
-After all 38 columns are constructed, infinite values are converted to missing values. Supervised rows are retained only when every feature, base close, target close, target log return, and target date is present. A final NumPy check rejects any non-finite surviving input. This produces \TrainingRowCount\ rows per stock from \RawRowCount\ raw rows.
-
-At inference, \texttt{latest\_completed\_features} applies the same validation and feature function, drops rows with incomplete features, and selects the final row. The model package records the ordered feature names, and the registry checks incoming columns against that order. Sharing the implementation removes a common source of training--serving skew in which notebook indicators and production indicators silently diverge.
+All 38 columns are constructed and infinite values become missing; rows are retained only when every feature, base close, target close, target log return, and target date is present, and a final NumPy check rejects non-finite inputs. This produces \TrainingRowCount\ rows per stock from \RawRowCount\ raw rows. At inference, \texttt{latest\_completed\_features} applies the same validation and feature function, drops incomplete-feature rows, and selects the final row; the package records the ordered feature names and the registry checks columns against that order.
 
 \begin{keybox}[Causality is enforced by construction and by row filtering]
-Backward-only feature operations prevent direct future access; complete-window filtering prevents unstable warm-up values from entering training; incomplete provider bars are excluded before serving. These are separate safeguards and all three are necessary.
+Backward-only feature operations, complete-window filtering, and exclusion of incomplete provider bars are three safeguards that enforce causality.
 \end{keybox}

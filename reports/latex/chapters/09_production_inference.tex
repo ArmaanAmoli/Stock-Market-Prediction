@@ -1,40 +1,57 @@
 \chapter{Production Inference and API Design}\label{ch:production-inference}
 
 \section{Offline research versus online serving}
-The production service never trains, tunes, or selects a model. Its responsibilities are deliberately narrower: read a checked registry, obtain recent completed bars, rebuild the shared features, invoke the selected champion, and return an inspectable research response. This separation prevents a web request from triggering an expensive experiment or changing the active model.
-
-The active pointer \filepath{backend/models/latest.json} resolves a versioned manifest. Startup reads that small manifest and verifies exact coverage of the 15-stock catalog, but it does not deserialize every estimator. The health response exposes experiment ID, snapshot ID, available artifact count, loaded model count, and total artifact bytes.
+The production service never trains, tunes, or selects a model; it reads a checked registry, obtains completed bars, rebuilds shared features, invokes the champion, and returns an inspectable research response. The active pointer \filepath{backend/models/latest.json} resolves a versioned manifest; startup verifies exact coverage of the 15-stock catalog without deserializing every estimator, and the health response exposes experiment ID, snapshot ID, artifact count, loaded model count, and total artifact bytes.
 
 \section{Integrity-checked bounded registry}
-The registry is an explicitly bounded least-recently-used cache with a default capacity of four packages. A ticker miss performs the following operations under a thread lock:
-\begin{enumerate}
+The registry is a bounded least-recently-used cache with a default capacity of four packages; a ticker miss performs these operations under a thread lock:
+\begin{enumerate}[itemsep=1pt,topsep=2pt,parsep=0pt]
   \item Resolve the champion filename from the manifest record.
   \item Recompute the artifact's SHA-256 digest and reject any mismatch.
   \item Deserialize the joblib package and verify its ticker and exact ordered 38-feature list.
   \item Insert the package at the most-recently-used position and evict the oldest entry if capacity is exceeded.
 \end{enumerate}
-A cache hit only moves the ticker to the most-recent position. Prediction rejects a non-finite log-return output. The point price and interval are then reconstructed using the latest completed close and the manifest's fixed development residual quantiles.
+A cache hit moves the ticker to the most-recent position. Prediction rejects a non-finite log-return output; point price and interval are reconstructed from the latest completed close and the manifest's fixed development residual quantiles.
 
 \begin{warningbox}[Joblib trust boundary]
 Checksums detect accidental or unauthorized artifact changes relative to the manifest; they do not make an untrusted joblib file safe to deserialize. The registry and its artifacts must therefore originate from the reviewed training pipeline and be deployed together as trusted application code.
 \end{warningbox}
 
 \section{Prediction request lifecycle}
-\Cref{fig:deployment-flow} shows the complete request path and its failure boundaries. The provider call runs in a worker thread so blocking yfinance I/O does not block the asynchronous event loop. Three years of daily data provide enough observations for the 200-session warm-up without shipping the frozen training snapshot to the client.
+\Cref{fig:deployment-flow} shows the request path and failure boundaries. The provider call runs in a worker thread so blocking yfinance I/O does not block the event loop, and three years of daily data cover the 200-session warm-up without shipping the frozen snapshot to the client.
 
-\fullfigure[0.99]{deployment_data_flow.png}{Production request lifecycle. Validation, completed-bar handling, shared features, bounded model loading, typed responses, and explicit freshness states form one checked path.}{fig:deployment-flow}
+\fullfigure[0.82]{deployment_data_flow.png}{Production request lifecycle. Validation, completed-bar handling, shared features, bounded model loading, typed responses, and explicit freshness states form one checked path.}{fig:deployment-flow}
 
-The current NSE session is excluded until the exchange close plus a 30-minute provider-settling grace period. Future-dated rows are also removed. After that calendar filter, the service requires all OHLCV fields, rejects any interior incomplete row, and drops unusable trailing rows while recording a warning. It never forward-fills an absent price. The latest complete feature row supplies both the model input and the base adjusted close.
+The current NSE session is excluded until the exchange close plus a 30-minute provider-settling grace period, and future-dated rows are removed. The service then requires all OHLCV fields, rejects any interior incomplete row, drops unusable trailing rows with a warning, and never forward-fills an absent price; the latest complete feature row supplies both the model input and the base adjusted close. The expected target date is the next session in \texttt{pandas\_market\_calendars}, an expectation rather than a guarantee against exceptional closures.
 
-The expected target date is the next session in \texttt{pandas\_market\_calendars}. That calendar is an expectation, not a guarantee against exceptional closures or unscheduled sessions.
+\section{Typed API surface}
+\begin{table}[htbp]
+\centering
+\caption{Implemented HTTP and WebSocket endpoints.}\label{tab:api-surface}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{L{4.4cm}L{1.9cm}Y}
+\toprule
+\textbf{Endpoint} & \textbf{Purpose} & \textbf{Important behavior} \\
+\midrule
+\filepath{/health} & Registry health & IDs, artifact bytes, available and loaded model counts; no eager estimator loading \\
+\filepath{/api/v1/stocks} & Supported catalog & Exact 15 tickers, champion labels, development baseline-caution flags \\
+\filepath{/api/v1/stocks/{ticker}/models} & Model comparison & Six development/test records; selection policy is explicit; comparison is not an inference selector \\
+\filepath{/api/v1/stocks/{ticker}/prediction} & Champion forecast & Price, empirical interval, target session, provenance, metrics, freshness, cache age, warnings, and disclaimer \\
+\filepath{/data} & Compatibility history & Validated period/interval combinations and completed provider OHLCV records \\
+\filepath{/quote} & Best-effort quote & Shared 20-second cache and supported-ticker validation \\
+\filepath{/ws/quote} & Quote subscription & JSON subscribe/unsubscribe messages and best-effort broadcasts \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\section{Cache and freshness semantics}
 Prediction responses have three explicit states:
 \begin{table}[htbp]
 \centering
 \caption{Prediction freshness and outage behavior.}\label{tab:freshness-semantics}
-\small
-\begin{tabularx}{\textwidth}{L{2.4cm}Y Y}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{L{2.1cm}Y Y}
 \toprule
 \textbf{State} & \textbf{Meaning} & \textbf{Client interpretation} \\
 \midrule
@@ -45,36 +62,12 @@ Prediction responses have three explicit states:
 \end{tabularx}
 \end{table}
 
-Per-ticker asynchronous locks prevent concurrent requests for the same symbol from duplicating a refresh. If refresh fails and no cached entry exists, the API returns HTTP 503. It does not fabricate a response with null prices or silently substitute training data. Cached entries live in process memory and disappear on restart.
-
-\section{Typed API surface}
-\begin{table}[htbp]
-\centering
-\caption{Implemented HTTP and WebSocket endpoints.}\label{tab:api-surface}
-\footnotesize
-\begin{tabularx}{\textwidth}{L{4.65cm}L{2.0cm}Y}
-\toprule
-\textbf{Endpoint} & \textbf{Purpose} & \textbf{Important behavior} \\
-\midrule
-\filepath{/health} & Registry health & IDs, artifact bytes, available and loaded model counts; no eager estimator loading \\
-\filepath{/api/v1/stocks} & Supported catalog & Exact 15 tickers, champion labels, and development baseline-caution flags \\
-\filepath{/api/v1/stocks/{ticker}/models} & Model comparison & Six development/test records; selection policy is explicit; comparison is not an inference selector \\
-\filepath{/api/v1/stocks/{ticker}/prediction} & Champion forecast & Price, empirical interval, target session, provenance, metrics, freshness, cache age, warnings, and disclaimer \\
-\filepath{/data} & Compatibility history & Validated period/interval combinations and completed provider OHLCV records \\
-\filepath{/quote} & Best-effort quote & Shared 20-second cache and supported-ticker validation \\
-\filepath{/ws/quote} & Quote subscription & JSON subscribe/unsubscribe messages and best-effort broadcasts \\
-\bottomrule
-\end{tabularx}
-\end{table}
+Per-ticker asynchronous locks prevent concurrent requests for the same symbol from duplicating a refresh. If refresh fails and no cached entry exists, the API returns HTTP 503 rather than a fabricated response or one built from training data; cached entries live in process memory and disappear on restart.
 
 Pydantic response models constrain field names, primitive types, dates, currency, horizon, freshness values, and bounded coverage fractions. Unsupported tickers return 404; malformed period/interval values return 422; provider history failures use 502; unavailable predictions without cache use 503. The service exposes FastAPI's OpenAPI documentation at \filepath{/docs}.
 
 \section{Quote streaming}
-A single shared task per ticker broadcasts quotes every 30 seconds to all subscribers. The task stops when no subscribers remain and is cancelled during application shutdown. Provider failures use exponential backoff from five seconds to a 120-second cap, avoiding a tight failure loop. Quotes are delayed, best-effort Yahoo data rather than guaranteed exchange-real-time prices.
-
-The frontend may display a best-effort quote beside historical charts, but the completed-bar feature pipeline does not merge that quote into the latest daily training bar. This avoids changing an end-of-session model input with an incomplete intraday value.
+A single shared task per ticker broadcasts quotes every 30 seconds to all subscribers, stops when none remain, and is cancelled during shutdown. Provider failures use exponential backoff from five seconds to a 120-second cap. Quotes are delayed, best-effort Yahoo data rather than guaranteed exchange-real-time prices, and the completed-bar feature pipeline never merges them into the latest daily training bar.
 
 \section{Operational and security boundaries}
-CORS origins are configured explicitly with \texttt{FRONTEND\_ORIGINS}. The service has no authentication, database, user account, arbitrary model-loading path, or online-training endpoint. Only catalog tickers are accepted. Runtime state is local to one Uvicorn worker; numerical-library thread counts and estimator parallelism are capped to keep the memory footprint predictable.
-
-These controls are appropriate for a public educational research demonstration, not a hardened trading system. Authentication, rate limiting, secrets management, persistent monitoring, and multi-worker state coordination would be required before treating the API as a production financial service.
+CORS origins are configured explicitly with \texttt{FRONTEND\_ORIGINS}. The service has no authentication, database, user account, arbitrary model-loading path, or online-training endpoint, and accepts only catalog tickers. Runtime state is local to one Uvicorn worker, with numerical-library thread counts and estimator parallelism capped to keep memory predictable. Authentication, rate limiting, secrets management, persistent monitoring, and multi-worker coordination would be required before treating the API as a production financial service.

@@ -1,21 +1,17 @@
 \chapter{Data Acquisition, Validation, and Exploration}\label{ch:data}
 
 \section{Research universe}
-The frozen universe is the frontend watchlist shown in \Cref{tab:universe}. It spans banking, information technology, energy, consumer goods, infrastructure, automobiles, and pharmaceuticals. Sector labels describe the current companies only; sector membership is not supplied as a model feature. Each ticker is downloaded and modeled independently, so no information crosses from one stock's history into another stock's feature vector.
+The frozen universe is the frontend watchlist shown in \Cref{tab:universe}, spanning banking, information technology, energy, consumer goods, infrastructure, automobiles, and pharmaceuticals; sector labels describe the current companies only and are not supplied as a model feature, and each ticker is downloaded and modeled independently so no information crosses from one stock's history into another stock's feature vector.
 
 \input{generated/universe_table.tex}
 
-The identical row counts reflect a shared observation window and a common 200-session warm-up requirement. They do not imply that corporate actions or price behavior are identical across stocks. The last raw session is used only as an inference-origin row after its predecessor target pairs have been constructed.
+The identical row counts reflect a shared observation window and a common 200-session warm-up requirement rather than identical corporate actions or price behavior, and the last raw session is used only as an inference-origin row after its predecessor target pairs have been constructed.
 
 \section{Source and adjustment convention}
-Daily history is acquired with \texttt{yfinance} using \texttt{auto\_adjust=True}, \texttt{actions=False}, and a rolling ten-year request window. The frozen manifest records source version 1.5.1 and pandas version 2.3.3. Under this convention, OHLC values are auto-adjusted prices while volume remains an unadjusted share count. The report consistently calls the predicted quantity \emph{adjusted close}, rather than claiming it is necessarily the directly tradable future closing quote.
-
-Yahoo Finance is an unofficial, provider-managed source. Historical revisions, temporary missing fields, and availability failures remain possible. Freezing the downloaded CSVs makes the reported experiment stable even if a later download returns different history; it does not prove that the provider's original values are error-free \cite{yfinance}.
+Daily history is acquired with \texttt{yfinance} using \texttt{auto\_adjust=True}, \texttt{actions=False}, and a rolling ten-year request window; the frozen manifest records source version 1.5.1 and pandas version 2.3.3, so OHLC values are auto-adjusted prices while volume remains an unadjusted share count, and the report calls the predicted quantity \emph{adjusted close} rather than a necessarily tradable future closing quote. Yahoo Finance is an unofficial, provider-managed source where historical revisions, temporary missing fields, and availability failures remain possible, so freezing the downloaded CSVs keeps the reported experiment stable even if a later download returns different history, without proving that the provider's original values are error-free \cite{yfinance}.
 
 \section{Immutable snapshot and lineage}
-The active snapshot \texttt{\SnapshotID} covers \FirstSession\ through \LastSession. All 15 downloads must validate before publication. The writer first creates a temporary directory, writes normalized CSV files and their manifest, and then atomically renames the directory to its timestamped final location. A separate \filepath{data/latest_snapshot.json} pointer identifies the active manifest.
-
-Each manifest record contains the ticker, filename, row count, first and last sessions, and SHA-256 digest. Loading with checksum verification detects accidental edits before feature generation. A retraining run creates a new snapshot rather than overwriting the old one, preserving the mapping
+The active snapshot \texttt{\SnapshotID} covers \FirstSession\ through \LastSession, and all 15 downloads must validate before publication: the writer creates a temporary directory, writes normalized CSV files and their manifest, then atomically renames the directory to its timestamped final location, while a separate \filepath{data/latest_snapshot.json} pointer identifies the active manifest. Each manifest record contains the ticker, filename, row count, first and last sessions, and SHA-256 digest, so checksum-verified loading detects accidental edits before feature generation and a retraining run creates a new snapshot rather than overwriting the old one, preserving the mapping
 \begin{center}
   \textbf{data snapshot} $\longrightarrow$ \textbf{experiment outputs} $\longrightarrow$ \textbf{model registry}.
 \end{center}
@@ -23,18 +19,16 @@ Each manifest record contains the ticker, filename, row count, first and last se
 \section{Validation rules}
 The shared loader applies structural and numerical checks before any indicator is calculated:
 \begin{itemize}
-  \item exactly the required Open, High, Low, Close, and Volume columns are retained;
-  \item timestamps are parsed, normalized, de-duplicated, and sorted;
-  \item every value must be numeric and finite, adjusted prices must be positive, and volume must be non-negative;
-  \item High cannot fall below Open, Close, or Low, and Low cannot exceed Open, Close, or High;
-  \item at least 500 usable rows are required, although the actual frozen histories contain \RawRowCount.
+  \item exactly the required Open, High, Low, Close, and Volume columns;
+  \item timestamps parsed, normalized, de-duplicated, and sorted;
+  \item all values numeric and finite, adjusted prices positive, volume non-negative;
+  \item High never below Open, Close, or Low, and Low never above Open, Close, or High;
+  \item at least 500 usable rows required, although the frozen histories contain \RawRowCount.
 \end{itemize}
-These rules fail loudly instead of forward-filling an invalid bar. That is important because forward-filled prices would create synthetic zero returns and artificial indicator behavior.
+These rules fail loudly instead of forward-filling an invalid bar, because forward-filled prices would create synthetic zero returns and artificial indicator behavior.
 
 \section{From raw bars to supervised examples}
-Feature construction requires complete rolling windows, including the 200-session simple moving average. Target construction additionally requires a known next observed close. After incomplete warm-up and target rows are removed, each stock contributes \TrainingRowCount\ model rows. The chronological partition then yields \DevelopmentRowCount\ development examples and \TestRowCount\ untouched-test examples per stock.
-
-For a raw sequence of $T$ bars, the conceptual table is
+Feature construction requires complete rolling windows, including the 200-session simple moving average, and target construction additionally requires a known next observed close; after incomplete warm-up and target rows are removed, each stock contributes \TrainingRowCount\ model rows, and the chronological partition yields \DevelopmentRowCount\ development examples and \TestRowCount\ untouched-test examples per stock. The conceptual alignment of a raw sequence of bars:
 \begin{center}
 \begin{tabular}{c c c c}
 \toprule
@@ -45,29 +39,25 @@ $t+1$ & OHLCV through $t+1$ & $\tau(t+2)$ & $\log(C_{\tau(t+2)}/C_{t+1})$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-No random shuffle occurs after this alignment. Sorting and preserving session order are part of the learning problem, not incidental preprocessing.
+No random shuffle occurs after this alignment, because sorting and preserving session order are part of the learning problem, not incidental preprocessing.
 
 \section{Long-run price development}
-\Cref{fig:normalized-prices} normalizes every adjusted-close history to 100 at its first observation. This visualization exposes different cumulative growth paths without allowing high-priced stocks to dominate the axis. It is descriptive only: these full-sample curves are never supplied as features to a model at an earlier date.
+\Cref{fig:normalized-prices} normalizes every adjusted-close history to 100 at its first observation, exposing different cumulative growth paths without letting high-priced stocks dominate the axis. The plot also shows why raw-price RMSE cannot be compared across tickers without context: a model with INR 100 error on a high-priced stock may have a smaller percentage error than a model with INR 5 error on a low-priced stock, so the evaluation reports both INR and relative errors. These full-sample curves are descriptive only and are never supplied as features to a model at an earlier date.
 
-\fullfigure[0.99]{normalized_price_histories.png}{Ten-year adjusted-close development with each stock's first observation normalized to 100. Values are computed directly from the frozen CSV snapshot.}{fig:normalized-prices}
+\fullfigure[0.82]{normalized_price_histories.png}{Ten-year adjusted-close development with each stock's first observation normalized to 100. Values are computed directly from the frozen CSV snapshot.}{fig:normalized-prices}
 
-The plot also demonstrates why raw-price RMSE cannot be compared across tickers without context. A model with INR 100 error on a high-priced stock may have a smaller percentage error than a model with INR 5 error on a low-priced stock. The evaluation therefore reports both INR and relative errors.
-
-\fullfigure[0.93]{individual_price_histories.png}{Individual adjusted-close histories across the 15-stock watchlist. Independent vertical scales preserve each stock's own price trajectory.}{fig:individual-prices}
+\fullfigure[0.60]{individual_price_histories.png}{Individual adjusted-close histories across the 15-stock watchlist. Independent vertical scales preserve each stock's own price trajectory.}{fig:individual-prices}
 
 \section{Cross-stock return dependence}
-Although each predictor is stock-specific, the stocks share market and macroeconomic drivers. \Cref{fig:return-correlation} plots Pearson correlations of daily simple returns over the frozen period. Positive blocks, especially within related industries, motivate a future cross-sectional model but do not invalidate the current separate-model design. They also imply that a portfolio of these forecasts would not contain 15 independent sources of risk.
+Although each predictor is stock-specific, the stocks share market and macroeconomic drivers: \Cref{fig:return-correlation} plots Pearson correlations of daily simple returns over the frozen period, and positive blocks, especially within related industries, motivate a future cross-sectional model without invalidating the current separate-model design, while implying that a portfolio of these forecasts would not contain 15 independent sources of risk.
 
-\fullfigure[0.88]{return_correlation_heatmap.png}{Cross-stock daily-return correlation over the full frozen sample. This is an exploratory full-sample description, not a causal model input.}{fig:return-correlation}
+\fullfigure[0.70]{return_correlation_heatmap.png}{Cross-stock daily-return correlation over the full frozen sample. This is an exploratory full-sample description, not a causal model input.}{fig:return-correlation}
 
 \section{Realized volatility and return sign}
-\Cref{fig:return-risk} compares annualized daily-return volatility with the frequency of positive sessions. Annualized volatility is computed as the sample standard deviation of daily simple returns multiplied by $\sqrt{252}$. The positive-session statistic is a full-sample descriptive proportion, not the directional accuracy of any predictor.
+\Cref{fig:return-risk} compares annualized daily-return volatility with the frequency of positive sessions, where annualized volatility is the sample standard deviation of daily simple returns multiplied by the square root of 252, and the positive-session statistic is a full-sample descriptive proportion, not the directional accuracy of any predictor. A direction classifier evaluated against a naive rule must account for this base rate, so the system instead compares the sign of the actual next-session price change with the sign of the predicted price change, both measured against the same base close, and reports the resulting directional accuracy alongside price errors because neither statistic is sufficient on its own.
 
-\fullfigure[0.98]{return_risk_summary.png}{Descriptive return behavior by stock: annualized daily-return volatility and the percentage of observed positive sessions.}{fig:return-risk}
-
-A direction classifier evaluated against a naive rule must account for this base rate. The forecasting system uses a different diagnostic: it compares the sign of $C_{\tau(t+1)}-C_t$ with the sign of $\widehat C_{\tau(t+1)}-C_t$. The resulting directional accuracy is reported alongside price errors because neither statistic is sufficient on its own.
+\fullfigure[0.82]{return_risk_summary.png}{Descriptive return behavior by stock: annualized daily-return volatility and the percentage of observed positive sessions.}{fig:return-risk}
 
 \begin{warningbox}[Exploratory plots are not validation evidence]
-Full-sample price and correlation charts summarize the dataset after it has been frozen. They are not out-of-sample model results and must not be interpreted as information that was available at every historical forecast origin.
+Full-sample price and correlation charts summarize the dataset after it has been frozen; they are not out-of-sample model results and must not be read as information available at every historical forecast origin.
 \end{warningbox}

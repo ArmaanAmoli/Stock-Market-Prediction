@@ -1,83 +1,57 @@
 \chapter{Chronological Experiment Design}\label{ch:validation}
 
-\section{Why random cross-validation is unsuitable}
-A random split would place later market regimes in training and earlier regimes in validation. It would also allow highly autocorrelated neighboring observations to appear on opposite sides of a split. Neither behavior matches deployment, where every forecast is made after the data used to fit the estimator. The experiment therefore performs all tuning and family selection on ordered data with scikit-learn's \texttt{TimeSeriesSplit} \cite{scikit-learn,sklearn-timeseriessplit}.
-
-For stock $s$, the \TrainingRowCount\ supervised rows are sorted by feature session and divided at
-\begin{equation}
-  n_{\mathrm{dev}}=\left\lfloor0.8\,\TrainingRowCount\right\rfloor=\DevelopmentRowCount.
-\end{equation}
-The remaining \TestRowCount\ rows form one final test block. Across stocks, the development feature dates run from 11 September 2017 through 17 January 2025, and test feature dates run from 20 January 2025 through 20 November 2026. The final test target session is 23 November 2026.
-
-\fullfigure[0.99]{chronological_protocol.png}{Chronological development, expanding-window selection, untouched testing, and the separate production refit. The final test block never chooses a hyperparameter or family.}{fig:chronological-protocol}
-
 \section{Expanding-window development folds}
-\Cref{tab:cv-folds} lists the actual fold boundaries computed from the frozen HDFCBANK.NS development frame; all tickers have the same session index and fold sizes. Each fold trains on an expanding prefix and validates on the next 302 sessions. The initial 307 development rows are used only for first-fold fitting, leaving 1,510 OOF predictions per stock--family candidate.
+All tuning and family selection use ordered data with scikit-learn's \texttt{TimeSeriesSplit} \cite{scikit-learn,sklearn-timeseriessplit}. Per stock, \TrainingRowCount\ supervised rows are sorted by feature session and split at the integer floor of 80\% into \DevelopmentRowCount\ development rows and one final \TestRowCount-row test block; development feature dates run from 11 September 2017 through 17 January 2025, test feature dates from 20 January 2025 through 20 November 2026, and the final test target session is 23 November 2026.
+
+\fullfigure[0.95]{chronological_protocol.png}{Chronological development, expanding-window selection, untouched testing, and the separate production refit. The final test block never chooses a hyperparameter or family.}{fig:chronological-protocol}
+
+\Cref{tab:cv-folds} lists fold boundaries from the frozen HDFCBANK.NS development frame; all tickers share the same session index and fold sizes. Each fold trains on an expanding prefix and validates on the next 302 sessions; the initial 307 development rows fit only the first fold, leaving 1,510 OOF predictions per stock--family candidate. No random shuffle and no gap; the last training target and the first validation base close can be the same observed session, while the validation target stays unknown to the training fit.
 
 \input{generated/cv_folds_table.tex}
 
-There is no random shuffle and no gap between a training prefix and its validation block. For one-session-ahead forecasting, the training target on the last training origin and the validation base close on the first validation origin can refer to the same observed session. This is consistent with consecutive end-of-session forecasts: the validation target itself remains unknown to the training fit.
-
 \section{Candidate tuning objective}
-For family $m$ and candidate parameters $\theta$, fold $k$ produces predicted log returns on validation indices $\mathcal V_k$. These are converted to prices using each row's known base close. The fold score is
-\begin{equation}
-  S_{m,\theta,k}=
-  \sqrt{\frac1{|\mathcal V_k|}
-  \sum_{i\in\mathcal V_k}
-  \left(C_{\tau(i+1)}-C_i e^{\widehat y^{(k)}_{m,\theta,i}}\right)^2}.
-\end{equation}
-The candidate score and tie-breaking rule are
-\begin{equation}
-  \overline S_{m,\theta}=\frac15\sum_{k=1}^{5}S_{m,\theta,k},
-  \qquad
-  (m,\theta)^*=\arg\min\left(\overline S_{m,\theta},
-  \sigma(S_{m,\theta,1:5}),\ \text{candidate index}\right).
-\end{equation}
-Within each family, the implementation minimizes mean fold RMSE, then fold-RMSE standard deviation, then deterministic candidate order. After one best candidate per family has been found, the champion family minimizes mean fold RMSE, with the fixed family order resolving an exact tie.
-
-This objective differs subtly from the pooled OOF RMSE later reported in the metrics table. The former averages five fold-level root errors; the latter takes the root after pooling all 1,510 squared OOF errors. Selection uses the former and never uses test RMSE.
+Each fold predicts log returns on its validation block, converted to prices with each row's known base close; the fold score is the root mean squared price error over that block. The candidate score is the unweighted mean of the five fold scores; the tie-breaking rule is that mean, then the standard deviation of the five fold scores, then the deterministic candidate index. The champion family then minimizes mean fold RMSE, with fixed family order resolving an exact tie; selection uses the mean of five fold-level root errors, never pooled OOF RMSE and never test RMSE.
 
 \section{Selection algorithm}
-The complete per-stock procedure is:
-\begin{enumerate}
+Per-stock procedure:
+\begin{enumerate}[itemsep=1pt,topsep=2pt,parsep=0pt]
   \item Construct the ordered 38-column supervised matrix and next-session log-return target.
-  \item Freeze the final 20\% test block and create five expanding splits inside the initial 80\%.
-  \item For every candidate in every family, fit preprocessing and estimator independently in each fold; predict only the following validation block.
-  \item Retain the best candidate per family by mean fold price RMSE and select one champion family from those six winners.
+  \item Freeze the final 20\% test block; create five expanding splits inside the initial 80\%.
+  \item Fit preprocessing and estimator independently per fold for every candidate; predict only the following validation block.
+  \item Retain the best candidate per family by mean fold price RMSE; select one champion family from those six winners.
   \item Compute champion OOF residuals and simple baselines on development predictions only.
-  \item Fit each family's selected configuration on the complete development block and evaluate it once on the frozen test block for the model-comparison ledger.
-  \item Only after evaluation, refit a separate final estimator on all \TrainingRowCount\ eligible rows for the production package.
+  \item Fit each family's selected configuration on the development block; evaluate once on the frozen test block for the comparison ledger.
+  \item After evaluation, refit a final estimator on all \TrainingRowCount\ eligible rows for the production package.
 \end{enumerate}
 
-The all-six test ledger supports comparison and diagnosis. It must not be used to replace the development-selected champion with whichever family happens to look best on test. Doing so would convert the test set into a tuning set and invalidate its interpretation.
+The all-six test ledger supports comparison and diagnosis only; it must not replace the development-selected champion with the family that looks best on test.
 
 \section{Leakage controls and residual risks}
 \begin{table}[htbp]
 \centering
 \caption{Leakage and validity controls in the implemented experiment.}\label{tab:leakage-controls}
-\small
-\begin{tabularx}{\textwidth}{L{3.7cm}Y Y}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{L{3.2cm}Y Y}
 \toprule
 \textbf{Risk} & \textbf{Control implemented} & \textbf{Remaining boundary} \\
 \midrule
-Future bars in features & Backward-only rolling, shifting, and exponential calculations & Correctness depends on provider timestamps and completed-bar detection \\
-Random regime mixing & Chronological 80/20 partition and ordered folds & One final block does not measure every possible future regime \\
-Preprocessing leakage & Scalers and target transformer are fitted inside each fold's estimator pipeline & Feature formulas are fixed globally by design, not learned per fold \\
-Test-driven model choice & Champion fixed by development fold RMSE before test evaluation & Repeated future experiments would require a new untouched evaluation protocol \\
-Train--serve skew & Shared feature module and artifact feature-order checks & Live provider revisions can still change recent adjusted history \\
-Incomplete current candle & Current-bar exclusion and trailing-OHLCV validation in the serving path & Exceptional closures or delayed providers can make forecasts stale \\
+Future bars in features & Backward-only rolling, shifting, exponential features & Provider timestamps and completed-bar detection \\
+Random regime mixing & Chronological 80/20 split, ordered folds & One block misses some future regimes \\
+Preprocessing leakage & Scalers and target transformer fitted in-fold & Formulas fixed globally, not learned per fold \\
+Test-driven model choice & Champion fixed by development fold RMSE & Repeated experiments need a new untouched protocol \\
+Train--serve skew & Shared feature module, artifact feature-order checks & Live provider revisions change adjusted history \\
+Incomplete current candle & Current-bar exclusion, trailing-OHLCV validation & Exceptional closures or delayed providers can stale forecasts \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \begin{warningbox}[OOF does not mean unbiased final performance]
-The same five development folds evaluate many candidates and choose among them. Their OOF predictions are valid for ordered tuning and residual estimation, but they are not an untouched generalization estimate. The final chronological test block supplies the more credible once-only evaluation.
+The same five development folds evaluate many candidates and choose among them, so their OOF predictions support ordered tuning and residual estimation but are not an untouched generalization estimate; the final chronological test block is the more credible once-only evaluation.
 \end{warningbox}
 
 \section{Permutation-importance protocol}
-Feature importance is computed separately from test evaluation. The development block is divided chronologically into an initial 75\% fit segment and a final 25\% validation segment. The selected champion configuration is fitted on the former. Permutation importance on the latter uses negative log-return RMSE, eight repeats, and seed 42 \cite{scikit-learn}.
-
-A positive importance means that permuting a feature increases validation log-return RMSE on average. It is not a causal effect, a guaranteed economic driver, or a test-set explanation. Correlated features can share or obscure importance, and negative values can occur when a permutation happens to improve validation predictions.
+Feature importance is computed separately from test evaluation: the development block is split chronologically into an initial 75\% fit segment and a final 25\% validation segment, the selected champion is fitted on the former, and permutation importance on the latter uses negative log-return RMSE, eight repeats, and seed 42 \cite{scikit-learn}. A positive importance means permuting a feature raises validation log-return RMSE on average; it is not a causal effect, an economic driver, or a test-set explanation, correlated features can share or obscure importance, and negative values occur when a permutation improves validation predictions.
 
 \section{Production refit is not another backtest}
-The estimator evaluated on test is fitted on development only. The package used for live forecasts is fitted later on all eligible data after model selection and evaluation are complete. Consequently, production artifact metrics cannot be obtained by running the production estimator on the same historical rows: that would mix its training data into evaluation. The registry instead carries forward the separately computed development and test metrics and their provenance.
+The test-evaluated estimator is fitted on development only, while the live-forecast package is fitted later on all eligible data after selection and evaluation. Production artifact metrics cannot be recomputed by running the production estimator on the same historical rows; the registry carries forward the separately computed development and test metrics and their provenance.

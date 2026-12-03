@@ -1,28 +1,31 @@
-\clearpage
+\par\needspace{86mm}
+\vspace{4pt}
 \section{Axis Bank (\texttt{AXISBANK.NS})}\label{sec:stock-axisbank}
-\noindent\textcolor{Muted}{Banking \& Financial Services \textbar\ Development-selected champion: RBF Support Vector Regression}
-\begin{center}
-\captionsetup{hypcap=false}
-\includegraphics[width=0.90\linewidth]{stock_axisbank_dashboard.png}
-\captionof{figure}{AXISBANK.NS research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}\label{fig:stock-axisbank}
-\end{center}
-\vspace{2pt}
-\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak
-\begingroup
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}
+\noindent\textcolor{Muted}{Banking \& Financial Services \textbar\ Development-selected champion: RBF Support Vector Regression}\par
+\noindent%
+\begin{minipage}[t][\stockrowheight][t]{0.34\linewidth}\centering
+\includegraphics[height=0.97\stockrowheight]{stock_axisbank_dashboard.png}
+\end{minipage}%\hfill%
+\begin{minipage}[b][\stockrowheight][t]{0.62\linewidth}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{3.05cm}Y@{}}
 \toprule
-Champion & RBF Support Vector Regression & Parameters & \texttt{C=0.1; epsilon=0.2; gamma="scale"} \\
-OOF RMSE & 14.633 INR & OOF persistence & 14.573 INR \\
-Test RMSE & 18.521 INR & Test persistence & 18.600 INR \\
-Test MAE & 13.024 INR & Test MAPE & 1.068\% \\
-Test $R^2$ & 0.9687 & Directional accuracy & 53.19\% \\
-OOF residual $q_{0.05},q_{0.95}$ & $[-0.030697, 0.030451]$ & Test interval coverage & 94.51\% \\
+\textbf{Champion} & RBF Support Vector Regression \\
+\textbf{Parameters} & \texttt{C=0.1; epsilon=0.2; gamma="scale"} \\
+\textbf{OOF RMSE} & 14.633 INR (persistence 14.573) \\
+\textbf{Test RMSE} & 18.521 INR (persistence 18.600) \\
+\textbf{Test MAE} & 13.024 INR \\
+\textbf{Test MAPE} & 1.068\% \\
+\textbf{Test $R^2$} & 0.9687 \\
+\textbf{Directional accuracy} & 53.19\% \\
+\textbf{Residual quantiles} & $[-0.030697, 0.030451]$ \\
+\textbf{Test coverage} & 94.51\% \\
 \bottomrule
 \end{tabularx}
-\endgroup
-\vspace{4pt}
-\noindent\textbf{Interpretation.} The champion's OOF RMSE was 0.41\% above persistence, while its test RMSE was 0.43\% below persistence; this isolated test improvement is not a stable development/test advantage. Directional accuracy was 53.19\%, above 50\% descriptively. The empirical interval met or exceeded its nominal 90\% level with 94.51\% observed test coverage; this is not a future coverage guarantee.
-
-\noindent\textbf{Development importance diagnostics.} The three largest permutation-importance means are \texttt{month\_cos} ($3.55\times10^{-5}$), \texttt{bollinger\_position\_20} ($3.35\times10^{-5}$), \texttt{return\_1d\_lag\_3} ($1.90\times10^{-5}$). They describe development-validation model dependence, not test influence or causal market mechanisms.
+\end{minipage}\par
+\vspace{1pt}
+{\captionsetup{hypcap=false,skip=2pt}%
+\captionof{figure}{AXISBANK.NS dashboard: ten-year adjusted close, actual versus champion prices for the last 160 displayed test sessions, all-six test MAPE, and residuals over all 455 test sessions.}\label{fig:stock-axisbank}\par}
+\vspace{1pt}
+\noindent\textbf{Interpretation.} OOF RMSE 0.41\% above persistence but test RMSE 0.43\% below; an isolated test improvement, not a stable development/test advantage. Directional accuracy 53.19\%, above 50\%. The empirical interval met or exceeded nominal 90\% (94.51\% observed test coverage). Top development permutation importance: \texttt{month\_cos} ($3.55\times10^{-5}$), \texttt{bollinger\_position\_20} ($3.35\times10^{-5}$), \texttt{return\_1d\_lag\_3} ($1.90\times10^{-5}$).

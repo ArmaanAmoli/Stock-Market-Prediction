@@ -1,61 +1,136 @@
-% Title, abstract, scope, and research-use disclosure.
+% Front page, certificate, acknowledgement, abstract, and scope.
 \hypersetup{pageanchor=false}
+
+% ---------------------------------------------------------------- front page
 \begin{titlepage}
   \thispagestyle{empty}
   \begin{center}
-    \vspace*{8mm}
-    {\color{Blue}\rule{\textwidth}{2.2pt}}\\[10mm]
-    {\small\bfseries\color{Blue}\MakeUppercase{Reproducible Machine-Learning Research}}\\[12mm]
-    {\Huge\bfseries\color{Navy}Next-Session NSE\\[2mm]Stock-Price Prediction\par}
-    \vspace{8mm}
-    {\Large\color{Ink}Causal features, chronological model selection,\\empirical uncertainty, and lightweight inference\par}
-    \vspace{13mm}
-    {\large\color{Muted}Complete Technical Report\par}
-    \vfill
-    \begin{tcolorbox}[width=0.90\textwidth,colback=PaleBlue,colframe=Rule,arc=1.5mm,boxrule=0.5pt]
-      \small
-      \begin{tabular}{@{}p{4.0cm}p{9.0cm}@{}}
-        \textbf{Research universe} & \StockCount\ currently listed large-cap NSE stocks \\
-        \textbf{Forecast target} & Next observed NSE session's adjusted close, in INR \\
-        \textbf{Frozen data snapshot} & \texttt{\SnapshotID} \\
-        \textbf{Experiment identifier} & \texttt{\ExperimentID} \\
-        \textbf{Observed period} & \FirstSession--\LastSession \\
-        \textbf{Report revision} & Complete methodology, results, implementation, and appendices \\
-      \end{tabular}
-    \end{tcolorbox}
-    \vfill
-    {\small\color{Muted}Generated from the repository's versioned data, experiment ledger, and trained-model registry.\par}
+    \vspace*{1mm}
+    \includegraphics[height=25mm]{RGPVLOGO.jpg}
+    \par\vspace{7mm}
+    {\LARGE\bfseries\color{Navy}Stock Price Prediction\par}
     \vspace{5mm}
-    {\color{Blue}\rule{\textwidth}{2.2pt}}
+    {\normalsize Submitted in Partial fulfilment for the award of Bachelor of Technology in\par}
+    \vspace{1.5mm}
+    {\normalsize\bfseries CSE-AIDS\par}
+    \vspace{6mm}
+    {\normalsize Submitted to\par}
+    \vspace{2mm}
+    {\normalsize\bfseries RAJIV GANDHI PROUDYOGIKI VISHWAVIDYALAYA BHOPAL (M.P.)\par}
+    \vspace{9mm}
+    {\large\bfseries\color{Navy}MINOR PROJECT REPORT\par}
+    \vspace{8mm}
+    {\normalsize Submitted by\par}
+    \vspace{3mm}
+    \begin{tabular}{@{}l@{\hspace{7mm}}l@{}}
+      \bfseries Armaan Amoli & \bfseries 0103AD241042 \\
+      \bfseries Aaditya Shrivastava & \bfseries 0103AD241002 \\
+      \bfseries Archi Jain & \bfseries 0103AD241038 \\
+      \bfseries Divyansh Singh Tomar & \bfseries 0103AD241076 \\
+    \end{tabular}\par
+    \vspace{7mm}
+    {\normalsize Under the supervision of\par}
+    \vspace{2mm}
+    {\normalsize\bfseries Prof. Sapna Lonare\par}
+    \vspace{9mm}
+    \includegraphics[height=25mm]{lnctbhopal.png}
+    \par\vspace{6mm}
+    {\normalsize Department of CSE-AIDS\par}
+    \vspace{2mm}
+    {\normalsize\bfseries Lakshmi Narain College of Technology, Bhopal (M.P.)\par}
+    \vspace{3mm}
+    {\normalsize Session 2026-2027\par}
   \end{center}
 \end{titlepage}
 \hypersetup{pageanchor=true}
 
-\chapter*{Abstract}
-\addcontentsline{toc}{chapter}{Abstract}
-This report documents a reproducible system for one-session-ahead stock-price research on \StockCount\ National Stock Exchange of India (NSE) tickers. The supervised-learning target is the next observed session's log return, which is converted back to an adjusted-close forecast in Indian rupees. Each stock is represented by 38 causal price, technical-indicator, candle, volume, and calendar features computed only from completed daily bars available at the forecast origin.
+% --------------------------------------------------------------- certificate
+\clearpage
+\thispagestyle{empty}
+\phantomsection
+\addcontentsline{toc}{chapter}{Certificate}
+\begin{center}
+  \vspace*{2mm}
+  {\large\bfseries\color{Navy}LAKSHMI NARAIN COLLEGE OF TECHNOLOGY,\par}
+  \vspace{1.5mm}
+  {\large\bfseries\color{Navy}BHOPAL\par}
+  \vspace{3mm}
+  {\normalsize\bfseries DEPARTMENT OF CSE-AIDS\par}
+  \vspace{7mm}
+  \includegraphics[height=26mm]{lnctbhopal.png}
+  \par\vspace{9mm}
+  {\Large\bfseries\color{Navy}CERTIFICATE\par}
+\end{center}
+\vspace{8mm}
 
-The experiment compares ordinary Linear Regression, Ridge Regression, target-scaled radial-basis-function Support Vector Regression, Random Forest, Extra Trees, and Histogram Gradient Boosting. A frozen rolling ten-year snapshot provides \RawRowCount\ raw daily observations and \TrainingRowCount\ fully warmed supervised examples per stock. For each stock, the oldest 80\% of examples is used for five-fold expanding-window tuning and family selection; the most recent 20\% is held out until evaluation. The candidate ledger records \CandidateCount\ development-only searches and \CombinationCount\ final stock--family evaluations.
+This is to certify that the work embodied in this project work entitled \textbf{``Stock Price Prediction''} has been satisfactorily completed by \textbf{Armaan Amoli (0103AD241042)}, \textbf{Aaditya Shrivastava (0103AD241002)}, \textbf{Archi Jain (0103AD241038)} and \textbf{Divyansh Singh Tomar (0103AD241076)}. It is a Bonafide piece of work, carried out under the guidance in Department of CSE-AIDS, Lakshmi Narain College of Technology, Bhopal for the partial fulfilment of the Bachelor of Technology during the academic year 2026-2027.
 
-The observed champion forecasts have a mean untouched-test MAPE of \MeanChampionTestMAPE, mean directional accuracy of \MeanChampionDirection, and mean empirical-interval coverage of \MeanIntervalCoverage. These summary statistics do \emph{not} establish a trading advantage: persistence has lower development out-of-fold RMSE for \PersistenceOOFWins\ of \StockCount\ stocks and lower untouched-test RMSE for \PersistenceTestWins\ of \StockCount. The report therefore treats the work as a rigorously evaluated forecasting system and a negative benchmark result, not as evidence of profitable prediction.
+\vfill
+\noindent\begin{minipage}[t]{0.48\textwidth}
+  \begin{center}
+    \normalsize Supervised By\par
+    \vspace{4mm}
+    \normalsize\bfseries Sapna Lonare\par
+    \vspace{1.5mm}
+    \normalsize Professor\par
+  \end{center}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+  \begin{center}
+    \normalsize Approved By\par
+    \vspace{4mm}
+    \normalsize\bfseries Dr. Tripti Saxena\par
+    \vspace{1.5mm}
+    \normalsize Professor and Head of Department\par
+    \normalsize CSE-AIDS\par
+  \end{center}
+\end{minipage}\par
+\vspace{8mm}
+
+% ----------------------------------------------------------- acknowledgement
+\clearpage
+\thispagestyle{empty}
+\phantomsection
+\addcontentsline{toc}{chapter}{Acknowledgement}
+\begin{center}
+  \vspace*{2mm}
+  {\large\bfseries\color{Navy}LAKSHMI NARAIN COLLEGE OF TECHNOLOGY,\par}
+  \vspace{1.5mm}
+  {\large\bfseries\color{Navy}BHOPAL\par}
+  \vspace{3mm}
+  {\normalsize\bfseries DEPARTMENT OF CSE-AIDS\par}
+  \vspace{7mm}
+  \includegraphics[height=26mm]{lnctbhopal.png}
+  \par\vspace{9mm}
+  {\Large\bfseries\color{Navy}ACKNOWLEDGEMENT\par}
+\end{center}
+\vspace{8mm}
+
+We express our deep sense of gratitude to \textbf{Prof. Sapna Lonare (Guide)}, Department of CSE-AIDS, L.N.C.T., Bhopal, whose kindness, valuable guidance and timely help encouraged us to complete this project.
+
+A special thank goes to \textbf{Dr. Tripti Saxena (HOD)} who helped us in completing this project work. She exchanged her interesting ideas and thoughts which made this project work successful.
+
+We would also thank our institute and all the faculty members without whom this project work would have been a distant reality.
+
+% -------------------------------------------------------------------- abstract
+\chapter*{Abstract and Executive Summary}
+\addcontentsline{toc}{chapter}{Abstract and Executive Summary}
+This report documents a reproducible system for one-session-ahead stock-price research on \StockCount\ National Stock Exchange of India (NSE) tickers. The supervised target is the next observed session's log return, converted back to an adjusted-close forecast in Indian rupees, from 38 causal price, technical-indicator, candle, volume, and calendar features computed only from completed daily bars available at the forecast origin. A frozen rolling ten-year snapshot provides \RawRowCount\ raw daily observations and \TrainingRowCount\ fully warmed supervised examples per stock; the oldest 80\% is used for five-fold expanding-window tuning and family selection and the most recent 20\% is held out until evaluation. The candidate ledger records \CandidateCount\ development-only searches and \CombinationCount\ final stock--family evaluations across six classical families.
+
+The observed champion forecasts have a mean untouched-test MAPE of \MeanChampionTestMAPE, mean directional accuracy of \MeanChampionDirection, and mean empirical-interval coverage of \MeanIntervalCoverage. These summary statistics do \emph{not} establish a trading advantage: persistence has lower development out-of-fold RMSE for \PersistenceOOFWins\ of \StockCount\ stocks and lower untouched-test RMSE for \PersistenceTestWins\ of \StockCount. The work is therefore a rigorously evaluated forecasting system and a negative benchmark result, not evidence of profitable prediction.
 
 \begin{warningbox}[Research-use disclosure]
 All forecasts and intervals are experimental. They are not investment advice, trading instructions, guarantees, or calibrated probabilities of profit. Adjusted historical prices can be revised by the data provider; live forecasts can be stale when fresh completed bars are unavailable.
 \end{warningbox}
 
-\chapter*{Executive Summary}
-\addcontentsline{toc}{chapter}{Executive Summary}
 \section*{Research question}
-Given an own-stock OHLCV history through completed NSE session $t$, can a classical regression model predict the adjusted close at the next observed session more accurately than simple development-only baselines?
-
-\section*{Implemented answer}
-The repository implements the complete path from immutable data acquisition to a research dashboard. Training uses shared feature code and chronological validation. Only the development-selected champion for each stock is promoted to the lightweight inference registry. At request time, the API rebuilds features from recent completed bars, applies the same estimator, reconstructs price from predicted log return, and returns provenance, evaluation metrics, an empirical interval, and explicit warnings.
+Given an own-stock OHLCV history through a completed NSE session, can a classical regression model predict the adjusted close at the next observed session more accurately than simple development-only baselines?
 
 \begin{table}[htbp]
 \centering
 \caption{Study design at a glance.}\label{tab:executive-design}
-\small
-\begin{tabularx}{\textwidth}{p{4.1cm}X}
+\footnotesize
+\begin{tabularx}{\textwidth}{p{3.6cm}X}
 \toprule
 \textbf{Dimension} & \textbf{Implemented choice} \\
 \midrule
@@ -75,5 +150,5 @@ Serving & Fifteen compressed champions, lazy bounded loading, freshness state, a
 A low percentage error on a price level is compatible with little or no directional skill. Because the previous close is already a strong one-session forecast, every sophisticated model must be compared with persistence. That comparison is unfavorable in this experiment and remains visible in both the API and this report.
 \end{findingbox}
 
-\section*{Document scope and reproducibility}
-This complete technical report contains data and feature methods, model definitions, validation protocol, metrics, aggregate results, 15 per-stock studies, production inference, frontend behavior, verification/deployment evidence, limitations, and reproducibility appendices. All values derive from snapshot \texttt{\SnapshotID} and experiment \texttt{\ExperimentID}; generated tables read those artifacts directly.
+\section*{Document scope and provenance}
+The report covers data and feature methods, model definitions, validation protocol, metrics, aggregate results, 15 per-stock studies, production inference, frontend behavior, verification/deployment evidence, limitations, and two appendices. All values derive from snapshot \texttt{\SnapshotID} and experiment \texttt{\ExperimentID}; generated tables read those artifacts directly.

@@ -1,57 +1,30 @@
 \chapter{Problem Formulation and System Overview}\label{ch:introduction}
 
-\section{Motivation}
-A one-session stock-price forecast appears simple: consume recent market history and emit a number. A credible implementation is substantially more demanding. Daily observations are ordered, market closures make the next calendar day different from the next trading session, common technical indicators require warm-up history, and random train--test splitting can leak future regimes into training. Price-level accuracy can also look impressive merely because consecutive closes are highly correlated.
+\section{Motivation and forecasting contract}
+A credible one-session forecast must respect the ordered, holiday-aware trading calendar, the indicator warm-up history, and the leakage risk of random train--test splits. The aim is a traceable experiment in which every forecast has a known information set, every selected model has a development-only justification, and every test score is recomputable from a frozen artifact.
 
-The project addresses those issues as an integrated research and software problem. The aim is not to maximize a visually attractive forecast chart. It is to construct a traceable experiment in which every forecast has a known information set, every selected model has a development-only justification, and every reported test score can be recomputed from a frozen artifact.
-
-\section{Forecasting contract}
-Let $\tau(t)$ denote observed trading session $t$ for one ticker, and let $C_t>0$ be its auto-adjusted closing price in INR. At the end of session $t$, the model has a feature vector $\vec x_t\in\mathbb R^{38}$ derived from data no later than $t$. The response is the log return to the next observed session:
-\begin{equation}
-  y_t = \log\!\left(\frac{C_{\tau(t+1)}}{C_t}\right),
-  \qquad
-  \widehat y_t = f_{\theta}(\vec x_t).
-  \label{eq:target-return}
-\end{equation}
-The user-facing point forecast is reconstructed as
-\begin{equation}
-  \widehat C_{\tau(t+1)} = C_t\exp(\widehat y_t).
-  \label{eq:price-reconstruction}
-\end{equation}
-The final supervised row of a raw history has no known $y_t$ and is therefore excluded from training. During inference that same latest complete row is valid: its future target is precisely what the deployed model is asked to estimate.
+For one ticker, write $C_t$ for its positive auto-adjusted closing price in INR at observed trading session $t$, at whose end the model has a 38-column feature vector derived from data no later than that session. The response is the log return to the next observed session, $y_t = \log(C_{\tau(t+1)}/C_t)$, whose estimate $\widehat y_t = f_{\theta}(\vec x_t)$ gives the point forecast $\widehat C_{\tau(t+1)} = C_t\exp(\widehat y_t)$. The final supervised row of a raw history has no known target and is excluded from training, whereas during inference that same latest complete row is valid, since its future target is what the deployed model is asked to estimate.
 
 \begin{definitionbox}[Why ``next observed session'' rather than ``tomorrow'']
-Training pairs consecutive rows in the observed exchange calendar. Weekends and exchange holidays therefore do not create artificial targets. In serving, the API additionally maps the latest completed session to an expected next NSE session and reports that date explicitly.
+Training pairs consecutive rows in the observed exchange calendar, so weekends and exchange holidays create no artificial targets, and at serving time the API additionally maps the latest completed session to an expected next NSE session and reports that date explicitly.
 \end{definitionbox}
 
-\section{Why model returns and report prices}
-Raw price levels differ by orders of magnitude across the watchlist and contain strong trends. A direct level model can exploit the level itself without learning a useful increment. Log returns provide a common, approximately scale-free response: a 1\% move has the same representation regardless of whether the underlying price is INR 100 or INR 5,000. They also make the persistence baseline exact: predicting zero log return means predicting the current close.
-
-Price remains the evaluation and presentation unit because it is interpretable to users. The transformation $C_t\exp(\widehat y_t)$ ensures a positive price forecast for every finite predicted return. Model tuning nevertheless scores price RMSE, not log-return RMSE, so selection directly matches the primary forecast product.
-
-\begin{keybox}[A deliberate two-unit design]
-The estimator learns log returns; candidate selection and final metrics operate on reconstructed INR prices. Directional metrics compare both actual and predicted prices with the same base close $C_t$.
-\end{keybox}
+Raw price levels differ by orders of magnitude across the watchlist and contain strong trends, so a direct level model can exploit the level itself instead of learning a useful increment. Log returns provide a common, approximately scale-free response and make the persistence baseline exact: predicting zero log return means predicting the current close. Price remains the evaluation and presentation unit because it is interpretable, and multiplying the current close by the exponential of the predicted log return ensures a positive forecast, while tuning scores price RMSE. Candidate selection and final metrics therefore operate on reconstructed INR prices, and directional metrics compare actual and predicted prices against the same base close.
 
 \section{Research and engineering requirements}
 The implementation follows six concrete requirements:
 \begin{enumerate}
-  \item \textbf{Causality:} a feature at $t$ cannot depend on a bar after $t$, and incomplete current bars cannot become training or serving inputs.
+  \item \textbf{Causality:} features cannot depend on later bars, and incomplete current bars never become inputs.
   \item \textbf{Reproducibility:} raw CSV snapshots, checksums, experiment ledgers, model packages, and active-registry pointers are versioned separately.
   \item \textbf{Ordered evaluation:} hyperparameters and model families are selected using only expanding development folds; the latest 20\% is not used for selection.
-  \item \textbf{Meaningful baselines:} persistence and historical-average returns are evaluated with the same price metrics as learned models.
-  \item \textbf{Honest uncertainty:} residual bands are described as empirical and heuristic, with observed test coverage reported separately.
+  \item \textbf{Meaningful baselines:} persistence and historical-average returns use the same price metrics as learned models.
+  \item \textbf{Honest uncertainty:} residual bands are empirical and heuristic, with observed test coverage reported separately.
   \item \textbf{Serving parity:} research and inference call the same feature implementation and preserve the artifact's ordered feature list.
 \end{enumerate}
 
-\section{End-to-end architecture}
-\Cref{fig:system-architecture} separates the offline experiment from the online request path. Offline training is computationally broad: it searches six families for every stock and retains all 90 fitted pipelines in a local archive. The deployed registry is intentionally narrow: it contains only 15 compressed champion packages. This prevents an experiment archive from becoming an unbounded production memory requirement.
+\section{End-to-end architecture, scope, and non-goals}
+\Cref{fig:system-architecture} separates the offline experiment from the online request path: offline training searches six families for every stock, evaluates candidates on expanding folds, records metrics, and atomically promotes checked champions. The deployed registry holds only 15 compressed champion packages; the online path fetches recent bars, removes incomplete data, reconstructs the latest feature row, lazily loads a champion, and returns a typed research response presented alongside baseline warnings.
 
-\fullfigure[0.99]{system_architecture.png}{Offline research and lightweight inference architecture. The figure is generated from the implemented project structure and registry configuration.}{fig:system-architecture}
+\fullfigure[0.92]{system_architecture.png}{Offline research and lightweight inference architecture, generated from the project structure and registry.}{fig:system-architecture}
 
-The offline path freezes a rolling ten-year data snapshot, constructs supervised examples, evaluates candidates, records metrics, and atomically promotes checked champions. The online path fetches recent bars, removes incomplete data, reconstructs the latest feature row, lazily loads a champion, and returns a typed research response. A Next.js dashboard presents the forecast alongside baseline warnings rather than converting it into a buy/sell signal.
-
-\section{Scope and non-goals}
-The study uses only own-stock daily OHLCV and calendar features. It does not include news, order-book state, corporate guidance, macroeconomic variables, fundamentals, market-wide predictors, intraday execution, transaction costs, portfolio construction, or trading-strategy backtests. The 15 currently listed large-cap stocks constitute a fixed research watchlist, not a survivorship-bias-free historical NSE universe.
-
-Consequently, a successful software demonstration must not be confused with demonstrated market efficiency violation. The primary scientific output is a reproducible comparison against strong naive forecasts; the primary software output is a bounded and inspectable inference service.
+The study uses only own-stock daily OHLCV and calendar features, excluding news, order-book state, corporate guidance, macroeconomic variables, fundamentals, market-wide predictors, intraday execution, transaction costs, portfolio construction, and trading-strategy backtests; the 15 currently listed large-cap stocks constitute a fixed research watchlist, not a survivorship-bias-free historical NSE universe. A successful software demonstration must therefore not be confused with a demonstrated market-efficiency violation: the scientific output is a reproducible comparison against strong naive forecasts, and the software output is a bounded, inspectable inference service.

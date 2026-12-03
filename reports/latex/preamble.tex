@@ -2,7 +2,8 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{microtype}
-\usepackage[a4paper,top=22mm,bottom=24mm,left=22mm,right=20mm,headsep=7mm]{geometry}
+\usepackage{multicol}
+\usepackage[a4paper,top=16mm,bottom=17mm,left=17mm,right=16mm,headsep=5mm]{geometry}
 \usepackage{amsmath,amssymb,mathtools,bm}
 \usepackage{graphicx}
 \usepackage[table,dvipsnames]{xcolor}
@@ -22,7 +23,7 @@
 \usepackage{cleveref}
 
 \input{generated/facts.tex}
-\graphicspath{{../figures/}{../verification/}}
+\graphicspath{{../figures/}{../verification/}{../College Logo/}}
 
 \definecolor{Ink}{HTML}{172033}
 \definecolor{Muted}{HTML}{526077}
@@ -44,6 +45,14 @@
 \setlength{\emergencystretch}{2em}
 \setlist{itemsep=3pt,topsep=5pt,parsep=1pt}
 \renewcommand{\arraystretch}{1.18}
+\raggedbottom
+\renewcommand{\topfraction}{0.94}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.78}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 3pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \renewcommand{\vec}[1]{\bm{#1}}
@@ -54,7 +63,7 @@
   linkcolor=Navy,
   citecolor=Green,
   urlcolor=Blue,
-  pdftitle={Next-Session NSE Stock-Price Prediction: Technical Report},
+  pdftitle={Stock Price Prediction: Technical Report},
   pdfauthor={Stock Market Prediction Project},
   pdfsubject={Reproducible classical machine learning for next-session NSE adjusted-close forecasts},
   pdfkeywords={NSE, stock-price prediction, time-series validation, causal features, scikit-learn, FastAPI}
@@ -74,39 +83,89 @@
 \titleformat{\chapter}[display]
   {\normalfont\bfseries\color{Navy}}
   {\filleft\large\MakeUppercase{\chaptertitlename}\ \thechapter}
-  {8pt}
-  {\titlerule[1.2pt]\vspace{7pt}\Huge\raggedright}
-\titlespacing*{\chapter}{0pt}{-12pt}{24pt}
+  {6pt}
+  {\titlerule[1.2pt]\vspace{4pt}\Huge\raggedright}
+\titlespacing*{\chapter}{0pt}{-14pt}{16pt}
 \titleformat{\section}{\Large\bfseries\color{Navy}}{\thesection}{0.7em}{}
 \titleformat{\subsection}{\large\bfseries\color{Ink}}{\thesubsection}{0.7em}{}
 \titleformat{\subsubsection}{\normalsize\bfseries\color{Ink}}{\thesubsubsection}{0.7em}{}
-\titlespacing*{\section}{0pt}{18pt}{8pt}
-\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries\color{Ink}}{\theparagraph}{0.6em}{}
+\titlespacing*{\paragraph}{0pt}{5pt}{0.6em}
+\titlespacing*{\section}{0pt}{12pt}{5pt}
+\titlespacing*{\subsection}{0pt}{11pt}{4pt}
 
 \captionsetup{font=small,labelfont={bf,color=Navy},textfont={color=Muted},skip=7pt}
 \captionsetup[table]{position=top}
 \setcounter{tocdepth}{2}
 \setcounter{secnumdepth}{3}
 
+% Compact but legible table of contents. The number box must be wide enough for
+% two-digit section numbers ("11.10") or the title collides with the number.
+\makeatletter
+\renewcommand*\l@chapter[2]{%
+  \ifnum \c@tocdepth >\m@ne
+    \addpenalty{-\@highpenalty}%
+    \vskip 0.5em \@plus\p@
+    \setlength\@tempdima{2.6em}%
+    \begingroup
+      \parindent \z@ \rightskip \@pnumwidth
+      \parfillskip -\@pnumwidth
+      \leavevmode \bfseries
+      \advance\leftskip\@tempdima
+      \hskip -\leftskip
+      #1\nobreak\hfil \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+      \penalty\@highpenalty
+    \endgroup
+  \fi}
+\renewcommand*\l@section[2]{%
+  \ifnum \c@tocdepth >\z@
+    \addpenalty\@secpenalty
+    \addvspace{0.26em \@plus\p@}%
+    \@tempdima 3.1em
+    \begingroup
+      \parindent \z@ \rightskip \@pnumwidth
+      \parfillskip -\@pnumwidth
+      \leavevmode
+      \advance\leftskip\@tempdima
+      \hskip -\leftskip
+      #1\nobreak\hfil \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+    \endgroup
+  \fi}
+\renewcommand*\l@subsection[2]{%
+  \ifnum \c@tocdepth >\@ne
+    \addpenalty\@secpenalty
+    \addvspace{0.18em \@plus\p@}%
+    \@tempdima 3.9em
+    \begingroup
+      \parindent \z@ \rightskip \@pnumwidth
+      \parfillskip -\@pnumwidth
+      \leavevmode
+      \advance\leftskip\@tempdima
+      \hskip -\leftskip
+      #1\nobreak\hfil \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+    \endgroup
+  \fi}
+\makeatother
+
 \newtcolorbox{keybox}[1][Key design decision]{
   enhanced,breakable,colback=PaleBlue,colframe=Blue,coltitle=Navy,
   title={#1},fonttitle=\bfseries,boxrule=0.65pt,arc=1.5mm,
-  left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=10pt,after skip=10pt
+  left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=6pt,after skip=6pt
 }
 \newtcolorbox{warningbox}[1][Interpretation boundary]{
   enhanced,breakable,colback=PaleAmber,colframe=Amber,coltitle=Amber,
   title={#1},fonttitle=\bfseries,boxrule=0.65pt,arc=1.5mm,
-  left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=10pt,after skip=10pt
+  left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=6pt,after skip=6pt
 }
 \newtcolorbox{findingbox}[1][Observed finding]{
   enhanced,breakable,colback=PaleGreen,colframe=Green,coltitle=Green,
   title={#1},fonttitle=\bfseries,boxrule=0.65pt,arc=1.5mm,
-  left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=10pt,after skip=10pt
+  left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=6pt,after skip=6pt
 }
 \newtcolorbox{definitionbox}[1][Definition]{
   enhanced,breakable,colback=CodeBg,colframe=Rule,coltitle=Ink,
   title={#1},fonttitle=\bfseries,boxrule=0.5pt,arc=1.5mm,
-  left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=10pt,after skip=10pt
+  left=3mm,right=3mm,top=2mm,bottom=2mm,before skip=6pt,after skip=6pt
 }
 
 \newcommand{\fullfigure}[4][0.96]{%
@@ -117,6 +176,10 @@
     \label{#4}
   \end{figure}%
 }
+% Fixed height for the per-stock dashboard/metrics row so that the two
+% side-by-side minipages share one top edge instead of baseline-aligning.
+\newlength{\stockrowheight}
+\setlength{\stockrowheight}{38mm}
 \newcommand{\filepath}[1]{\path{#1}}
 \newcommand{\ticker}[1]{\path{#1}}
 \newcommand{\RMSE}{\operatorname{RMSE}}

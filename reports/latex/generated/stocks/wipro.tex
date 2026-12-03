@@ -1,28 +1,31 @@
-\clearpage
+\par\needspace{86mm}
+\vspace{4pt}
 \section{Wipro (\texttt{WIPRO.NS})}\label{sec:stock-wipro}
-\noindent\textcolor{Muted}{IT \& Technology \textbar\ Development-selected champion: RBF Support Vector Regression}
-\begin{center}
-\captionsetup{hypcap=false}
-\includegraphics[width=0.90\linewidth]{stock_wipro_dashboard.png}
-\captionof{figure}{WIPRO.NS research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}\label{fig:stock-wipro}
-\end{center}
-\vspace{2pt}
-\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak
-\begingroup
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}
+\noindent\textcolor{Muted}{IT \& Technology \textbar\ Development-selected champion: RBF Support Vector Regression}\par
+\noindent%
+\begin{minipage}[t][\stockrowheight][t]{0.34\linewidth}\centering
+\includegraphics[height=0.97\stockrowheight]{stock_wipro_dashboard.png}
+\end{minipage}%\hfill%
+\begin{minipage}[b][\stockrowheight][t]{0.62\linewidth}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{3.05cm}Y@{}}
 \toprule
-Champion & RBF Support Vector Regression & Parameters & \texttt{C=0.1; epsilon=0.2; gamma="scale"} \\
-OOF RMSE & 3.397 INR & OOF persistence & 3.390 INR \\
-Test RMSE & 3.742 INR & Test persistence & 3.728 INR \\
-Test MAE & 2.698 INR & Test MAPE & 1.224\% \\
-Test $R^2$ & 0.9881 & Directional accuracy & 49.89\% \\
-OOF residual $q_{0.05},q_{0.95}$ & $[-0.027580, 0.026418]$ & Test interval coverage & 91.65\% \\
+\textbf{Champion} & RBF Support Vector Regression \\
+\textbf{Parameters} & \texttt{C=0.1; epsilon=0.2; gamma="scale"} \\
+\textbf{OOF RMSE} & 3.397 INR (persistence 3.390) \\
+\textbf{Test RMSE} & 3.742 INR (persistence 3.728) \\
+\textbf{Test MAE} & 2.698 INR \\
+\textbf{Test MAPE} & 1.224\% \\
+\textbf{Test $R^2$} & 0.9881 \\
+\textbf{Directional accuracy} & 49.89\% \\
+\textbf{Residual quantiles} & $[-0.027580, 0.026418]$ \\
+\textbf{Test coverage} & 91.65\% \\
 \bottomrule
 \end{tabularx}
-\endgroup
-\vspace{4pt}
-\noindent\textbf{Interpretation.} Persistence had lower RMSE in both evaluations: the champion was 0.20\% higher in OOF and 0.37\% higher on test. Directional accuracy was 49.89\%, at or below 50\% descriptively. The empirical interval met or exceeded its nominal 90\% level with 91.65\% observed test coverage; this is not a future coverage guarantee.
-
-\noindent\textbf{Development importance diagnostics.} The three largest permutation-importance means are \texttt{month\_sin} ($3.49\times10^{-5}$), \texttt{return\_1d\_lag\_3} ($1.09\times10^{-5}$), \texttt{lower\_wick} ($8.21\times10^{-6}$). They describe development-validation model dependence, not test influence or causal market mechanisms.
+\end{minipage}\par
+\vspace{1pt}
+{\captionsetup{hypcap=false,skip=2pt}%
+\captionof{figure}{WIPRO.NS dashboard: ten-year adjusted close, actual versus champion prices for the last 160 displayed test sessions, all-six test MAPE, and residuals over all 455 test sessions.}\label{fig:stock-wipro}\par}
+\vspace{1pt}
+\noindent\textbf{Interpretation.} Persistence had lower RMSE in both evaluations (champion +0.20\% OOF, +0.37\% test). Directional accuracy 49.89\%, at or below 50\%. The empirical interval met or exceeded nominal 90\% (91.65\% observed test coverage). Top development permutation importance: \texttt{month\_sin} ($3.49\times10^{-5}$), \texttt{return\_1d\_lag\_3} ($1.09\times10^{-5}$), \texttt{lower\_wick} ($8.21\times10^{-6}$).

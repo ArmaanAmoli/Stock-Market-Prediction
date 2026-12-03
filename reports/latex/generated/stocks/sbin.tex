@@ -1,28 +1,31 @@
-\clearpage
+\par\needspace{86mm}
+\vspace{4pt}
 \section{State Bank of India (\texttt{SBIN.NS})}\label{sec:stock-sbin}
-\noindent\textcolor{Muted}{Banking \& Financial Services \textbar\ Development-selected champion: Random Forest}
-\begin{center}
-\captionsetup{hypcap=false}
-\includegraphics[width=0.90\linewidth]{stock_sbin_dashboard.png}
-\captionof{figure}{SBIN.NS research dashboard. Top-left: full ten-year adjusted-close history. Top-right: actual and champion prices for the most recent 160 displayed test sessions. Bottom-left: all-six test MAPE comparison. Bottom-right: residuals over all 455 test sessions. Metrics below always use the complete development OOF and test ledgers.}\label{fig:stock-sbin}
-\end{center}
-\vspace{2pt}
-\noindent\textbf{Selected model and full-sample evaluation}\par\nopagebreak
-\begingroup
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\noindent\begin{tabularx}{\textwidth}{L{2.65cm}Y L{2.65cm}Y}
+\noindent\textcolor{Muted}{Banking \& Financial Services \textbar\ Development-selected champion: Random Forest}\par
+\noindent%
+\begin{minipage}[t][\stockrowheight][t]{0.34\linewidth}\centering
+\includegraphics[height=0.97\stockrowheight]{stock_sbin_dashboard.png}
+\end{minipage}%\hfill%
+\begin{minipage}[b][\stockrowheight][t]{0.62\linewidth}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{3.05cm}Y@{}}
 \toprule
-Champion & Random Forest & Parameters & \texttt{max\_depth=4; max\_features=1.0; min\_samples\_leaf=5} \\
-OOF RMSE & 8.613 INR & OOF persistence & 8.653 INR \\
-Test RMSE & 13.360 INR & Test persistence & 13.259 INR \\
-Test MAE & 9.363 INR & Test MAPE & 1.000\% \\
-Test $R^2$ & 0.9898 & Directional accuracy & 53.41\% \\
-OOF residual $q_{0.05},q_{0.95}$ & $[-0.034217, 0.030873]$ & Test interval coverage & 96.70\% \\
+\textbf{Champion} & Random Forest \\
+\textbf{Parameters} & \texttt{max\_depth=4; max\_features=1.0; min\_samples\_leaf=5} \\
+\textbf{OOF RMSE} & 8.613 INR (persistence 8.653) \\
+\textbf{Test RMSE} & 13.360 INR (persistence 13.259) \\
+\textbf{Test MAE} & 9.363 INR \\
+\textbf{Test MAPE} & 1.000\% \\
+\textbf{Test $R^2$} & 0.9898 \\
+\textbf{Directional accuracy} & 53.41\% \\
+\textbf{Residual quantiles} & $[-0.034217, 0.030873]$ \\
+\textbf{Test coverage} & 96.70\% \\
 \bottomrule
 \end{tabularx}
-\endgroup
-\vspace{4pt}
-\noindent\textbf{Interpretation.} The champion's OOF RMSE was 0.46\% below persistence, but its test RMSE was 0.76\% above persistence; the development advantage did not persist in the test regime. Directional accuracy was 53.41\%, above 50\% descriptively. The empirical interval met or exceeded its nominal 90\% level with 96.70\% observed test coverage; this is not a future coverage guarantee.
-
-\noindent\textbf{Development importance diagnostics.} The three largest permutation-importance means are \texttt{bollinger\_position\_20} ($1.69\times10^{-4}$), \texttt{lower\_wick} ($2.28\times10^{-5}$), \texttt{volatility\_60d} ($2.18\times10^{-5}$). They describe development-validation model dependence, not test influence or causal market mechanisms.
+\end{minipage}\par
+\vspace{1pt}
+{\captionsetup{hypcap=false,skip=2pt}%
+\captionof{figure}{SBIN.NS dashboard: ten-year adjusted close, actual versus champion prices for the last 160 displayed test sessions, all-six test MAPE, and residuals over all 455 test sessions.}\label{fig:stock-sbin}\par}
+\vspace{1pt}
+\noindent\textbf{Interpretation.} OOF RMSE 0.46\% below persistence but test RMSE 0.76\% above; the development advantage did not persist in the test regime. Directional accuracy 53.41\%, above 50\%. The empirical interval met or exceeded nominal 90\% (96.70\% observed test coverage). Top development permutation importance: \texttt{bollinger\_position\_20} ($1.69\times10^{-4}$), \texttt{lower\_wick} ($2.28\times10^{-5}$), \texttt{volatility\_60d} ($2.18\times10^{-5}$).
