@@ -1,5 +1,12 @@
 # Stock Market Prediction — NSE Research System
 
+## Project Members (Students)
+
+- Armaan Amoli
+- Aaditya Shrivastava
+- Archi Jain
+- Divyansh Singh Tomar
+
 A reproducible next-session adjusted-close forecasting project for 15 NSE stocks. It combines immutable market-data snapshots, causal feature engineering, chronological classical-ML evaluation, a lightweight FastAPI inference service, and a responsive Next.js research dashboard.
 
 > **Research use only.** The current models do not demonstrate a reliable trading advantage. Persistence has lower untouched-test RMSE for 13 of 15 stocks. Forecasts and empirical intervals are not financial advice or guaranteed prices.
