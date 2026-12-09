@@ -167,37 +167,127 @@ We express our deep sense of gratitude to \textbf{Prof. Sapna Lonare (Guide)}, D
 \hline
 \textbf{S.NO.} & \textbf{TOPICS} & \textbf{PAGES} \\
 \hline
-1. & \hyperref[ch:abstract]{Abstract and Executive Summary} & 5 \\
+1. & \hyperref[ch:abstract]{Abstract and Executive Summary} & 6 \\
 \hline
-2. & \hyperref[ch:intro]{Problem Formulation and System Overview} & 6 \\
+2. & \hyperref[ch:intro]{Problem Formulation and System Overview} & 7 \\
 \hline
-3. & \hyperref[ch:data]{Data Acquisition, Validation, and Exploration} & 8 \\
+3. & \hyperref[ch:data]{Data Acquisition, Validation, and Exploration} & 9 \\
 \hline
-4. & \hyperref[ch:features]{Causal Feature Engineering} & 12 \\
+4. & \hyperref[ch:features]{Causal Feature Engineering} & 13 \\
 \hline
-5. & \hyperref[ch:validation]{Chronological Experiment Design} & 15 \\
+5. & \hyperref[ch:validation]{Chronological Experiment Design} & 16 \\
 \hline
-6. & \hyperref[ch:models]{Regression Models and Hyperparameter Search} & 17 \\
+6. & \hyperref[ch:models]{Regression Models and Hyperparameter Search} & 18 \\
 \hline
-7. & \hyperref[ch:metrics]{Evaluation Metrics, Baselines, and Uncertainty} & 18 \\
+7. & \hyperref[ch:metrics]{Evaluation Metrics, Baselines, and Uncertainty} & 19 \\
 \hline
-8. & \hyperref[ch:results]{Aggregate Empirical Results} & 20 \\
+8. & \hyperref[ch:results]{Aggregate Empirical Results} & 21 \\
 \hline
-9. & \hyperref[ch:stocks]{Per-Stock Forecast Studies} & 25 \\
+9. & \hyperref[ch:stocks]{Per-Stock Forecast Studies} & 26 \\
 \hline
-10. & \hyperref[ch:production]{Production Inference and API Design} & 31 \\
+10. & \hyperref[ch:production]{Production Inference and API Design} & 32 \\
 \hline
-11. & \hyperref[ch:frontend]{Frontend Research Dashboard} & 33 \\
+11. & \hyperref[ch:frontend]{Frontend Research Dashboard} & 34 \\
 \hline
-12. & \hyperref[ch:verification]{Verification, Deployment, Limitations, and Conclusion} & 35 \\
+12. & \hyperref[ch:verification]{Verification, Deployment, Limitations, and Conclusion} & 36 \\
 \hline
-13. & \hyperref[ch:appendixa]{Appendix A: Complete Feature Dictionary} & 38 \\
+13. & \hyperref[ch:appendixa]{Appendix A: Complete Feature Dictionary} & 39 \\
 \hline
-14. & \hyperref[ch:appendixb]{Appendix B: Reproducibility Matrix} & 39 \\
+14. & \hyperref[ch:appendixb]{Appendix B: Reproducibility Matrix} & 40 \\
 \hline
-15. & \hyperref[ch:references]{References} & 40 \\
+15. & \hyperref[ch:references]{References} & 41 \\
 \hline
-\multicolumn{2}{|l|}{\textbf{Total}} & \textbf{40 Pages} \\
+\multicolumn{2}{|l|}{\textbf{Total}} & \textbf{41 Pages} \\
+\hline
+\end{tabular}
+\end{center}
+
+% ----------------------------------------------------------- list of figures
+\clearpage
+\thispagestyle{empty}
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Figures}
+\begin{center}
+\vspace*{8mm}
+{\LARGE\bfseries LIST OF FIGURES\par}
+\end{center}
+\vspace{10mm}
+
+\begin{center}
+\large
+\begin{tabular}{|c|l|c|}
+\hline
+\textbf{S.NO.} & \textbf{FIGURE} & \textbf{PAGES} \\
+\hline
+1. & \hyperref[fig:system-architecture]{Figure 1.1: Offline research and lightweight inference architecture} & 7 \\
+\hline
+2. & \hyperref[fig:normalized-prices]{Figure 2.1: Ten-year adjusted-close development (normalized to 100)} & 9 \\
+\hline
+3. & \hyperref[fig:individual-prices]{Figure 2.2: Individual adjusted-close histories across 15-stock watchlist} & 10 \\
+\hline
+4. & \hyperref[fig:return-correlation]{Figure 2.3: Cross-stock daily-return correlation} & 10 \\
+\hline
+5. & \hyperref[fig:return-risk]{Figure 2.4: Descriptive return behavior by stock (volatility \& positive sessions)} & 11 \\
+\hline
+6. & \hyperref[fig:feature-examples]{Figure 3.1: Representative RELIANCE.NS features} & 13 \\
+\hline
+7. & \hyperref[fig:feature-correlation]{Figure 3.2: Correlation among selected RELIANCE.NS feature columns} & 14 \\
+\hline
+8. & \hyperref[fig:chronological-protocol]{Figure 4.1: Chronological development, expanding-window selection, untouched testing} & 16 \\
+\hline
+9. & \hyperref[fig:champion-distribution]{Figure 7.1: Number of development-selected champions by model family} & 21 \\
+\hline
+10. & \hyperref[fig:family-mape]{Figure 7.2: Mean development OOF and untouched-test MAPE by model family} & 22 \\
+\hline
+11. & \hyperref[fig:model-stock-heatmap]{Figure 7.3: Untouched-test MAPE stock–family heatmap} & 23 \\
+\hline
+12. & \hyperref[fig:champion-error-direction]{Figure 7.4: Champion test MAPE and directional accuracy by stock} & 24 \\
+\hline
+13. & \hyperref[fig:champion-persistence]{Figure 7.5: Champion and persistence test RMSE by stock} & 24 \\
+\hline
+14. & \hyperref[fig:interval-coverage]{Figure 7.6: Observed test coverage of development-calibrated empirical residual intervals} & 24 \\
+\hline
+15. & \hyperref[fig:residual-diagnostics]{Figure 7.7: Champion development OOF diagnostics (actual vs predicted returns)} & 24 \\
+\hline
+16. & \hyperref[fig:feature-importance]{Figure 7.8: Development-only permutation importance for four representative stocks} & 25 \\
+\hline
+17. & \hyperref[fig:stock-hdfcbank]{Figure 8.1: HDFCBANK.NS dashboard} & 27 \\
+\hline
+18. & \hyperref[fig:stock-icicibank]{Figure 8.2: ICICIBANK.NS dashboard} & 27 \\
+\hline
+19. & \hyperref[fig:stock-sbin]{Figure 8.3: SBIN.NS dashboard} & 27 \\
+\hline
+20. & \hyperref[fig:stock-kotakbank]{Figure 8.4: KOTAKBANK.NS dashboard} & 28 \\
+\hline
+21. & \hyperref[fig:stock-axisbank]{Figure 8.5: AXISBANK.NS dashboard} & 28 \\
+\hline
+22. & \hyperref[fig:stock-tcs]{Figure 8.6: TCS.NS dashboard} & 28 \\
+\hline
+23. & \hyperref[fig:stock-infy]{Figure 8.7: INFY.NS dashboard} & 29 \\
+\hline
+24. & \hyperref[fig:stock-wipro]{Figure 8.8: WIPRO.NS dashboard} & 29 \\
+\hline
+25. & \hyperref[fig:stock-hcltech]{Figure 8.9: HCLTECH.NS dashboard} & 29 \\
+\hline
+26. & \hyperref[fig:stock-reliance]{Figure 8.10: RELIANCE.NS dashboard} & 30 \\
+\hline
+27. & \hyperref[fig:stock-itc]{Figure 8.11: ITC.NS dashboard} & 30 \\
+\hline
+28. & \hyperref[fig:stock-hindunilvr]{Figure 8.12: HINDUNILVR.NS dashboard} & 30 \\
+\hline
+29. & \hyperref[fig:stock-lt]{Figure 8.13: LT.NS dashboard} & 31 \\
+\hline
+30. & \hyperref[fig:stock-maruti]{Figure 8.14: MARUTI.NS dashboard} & 31 \\
+\hline
+31. & \hyperref[fig:stock-sunpharma]{Figure 8.15: SUNPHARMA.NS dashboard} & 31 \\
+\hline
+32. & \hyperref[fig:deployment-flow]{Figure 9.1: Production request lifecycle} & 32 \\
+\hline
+33. & \hyperref[fig:frontend-desktop]{Figure 10.1: Production desktop dashboard captured during browser verification} & 35 \\
+\hline
+34. & \hyperref[fig:runtime-footprint]{Figure 11.1: Observed Docker memory and model counts} & 36 \\
+\hline
+\multicolumn{2}{|l|}{\textbf{Total}} & \textbf{34 Figures} \\
 \hline
 \end{tabular}
 \end{center}
