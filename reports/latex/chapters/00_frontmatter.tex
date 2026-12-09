@@ -166,40 +166,43 @@ We express our deep sense of gratitude to \textbf{Prof. Sapna Lonare (Guide)}, D
 \hline
 \textbf{S.NO.} & \textbf{TOPICS} & \textbf{PAGES} \\
 \hline
-1. & Introduction & \\
+1. & \hyperref[ch:abstract]{Abstract and Executive Summary} & 5 \\
 \hline
-2. & Data & \\
+2. & \hyperref[ch:intro]{Chapter 1: Problem Formulation and System Overview} & 6 \\
 \hline
-3. & Features & \\
+3. & \hyperref[ch:data]{Chapter 2: Data Acquisition, Validation, and Exploration} & 8 \\
 \hline
-4. & Validation & \\
+4. & \hyperref[ch:features]{Chapter 3: Causal Feature Engineering} & 12 \\
 \hline
-5. & Models & \\
+5. & \hyperref[ch:validation]{Chapter 4: Chronological Experiment Design} & 15 \\
 \hline
-6. & Metrics \& Uncertainty & \\
+6. & \hyperref[ch:models]{Chapter 5: Regression Models and Hyperparameter Search} & 17 \\
 \hline
-7. & Results & \\
+7. & \hyperref[ch:metrics]{Chapter 6: Evaluation Metrics, Baselines, and Uncertainty} & 18 \\
 \hline
-8. & Stock Studies & \\
+8. & \hyperref[ch:results]{Chapter 7: Aggregate Empirical Results} & 20 \\
 \hline
-9. & Production Inference & \\
+9. & \hyperref[ch:stocks]{Chapter 8: Per-Stock Forecast Studies} & 25 \\
 \hline
-10. & Frontend Dashboard & \\
+10. & \hyperref[ch:production]{Chapter 9: Production Inference and API Design} & 31 \\
 \hline
-11. & Verification \& Deployment & \\
+11. & \hyperref[ch:frontend]{Chapter 10: Frontend Research Dashboard} & 33 \\
 \hline
-A. & Appendix A: Features & \\
+12. & \hyperref[ch:verification]{Chapter 11: Verification, Deployment, Limitations, and Conclusion} & 35 \\
 \hline
-B. & Appendix B: Reproducibility & \\
+13. & \hyperref[ch:appendixa]{Appendix A: Complete Feature Dictionary} & 38 \\
 \hline
- & References & \\
+14. & \hyperref[ch:appendixb]{Appendix B: Reproducibility Matrix} & 39 \\
 \hline
-\multicolumn{2}{|l|}{\textbf{Total}} & \textbf{Approx. 25-30 Pages} \\
+15. & \hyperref[ch:references]{References} & 40 \\
+\hline
+\multicolumn{2}{|l|}{\textbf{Total}} & \textbf{40 Pages} \\
 \hline
 \end{tabular}
 \end{center}
 
 % -------------------------------------------------------------------- abstract
+\phantomsection\label{ch:abstract}
 \chapter*{Abstract and Executive Summary}
 \addcontentsline{toc}{chapter}{Abstract and Executive Summary}
 This report documents a reproducible system for one-session-ahead stock-price research on \StockCount\ National Stock Exchange of India (NSE) tickers. The supervised target is the next observed session's log return, converted back to an adjusted-close forecast in Indian rupees, from 38 causal price, technical-indicator, candle, volume, and calendar features computed only from completed daily bars available at the forecast origin. A frozen rolling ten-year snapshot provides \RawRowCount\ raw daily observations and \TrainingRowCount\ fully warmed supervised examples per stock; the oldest 80\% is used for five-fold expanding-window tuning and family selection and the most recent 20\% is held out until evaluation. The candidate ledger records \CandidateCount\ development-only searches and \CombinationCount\ final stock--family evaluations across six classical families.
