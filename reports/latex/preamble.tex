@@ -6,6 +6,7 @@
 \usepackage[a4paper,top=16mm,bottom=17mm,left=17mm,right=16mm,headsep=5mm]{geometry}
 \usepackage{amsmath,amssymb,mathtools,bm}
 \usepackage{graphicx}
+\usepackage{tikz}
 \usepackage[table,dvipsnames]{xcolor}
 \usepackage{booktabs,longtable,array,tabularx,multirow}
 \usepackage{caption}
@@ -197,3 +198,12 @@
   xleftmargin=2mm,xrightmargin=2mm
 }
 \lstset{style=projectcode}
+
+\AddToHook{shipout/background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[black,line width=0.8pt]
+      ([xshift=5mm,yshift=-5mm]current page.north west)
+      rectangle
+      ([xshift=-5mm,yshift=5mm]current page.south east);
+  \end{tikzpicture}%
+}
